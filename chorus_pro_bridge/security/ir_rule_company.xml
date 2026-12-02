@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="rule_chorus_pro_connection_company" model="ir.access">
+        <field name="name">Chorus Pro Connection multi-company</field>
+        <field name="model_id" ref="model_chorus_pro_connection"/>
+        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="operation">crud</field>
+    </record>
+    <record id="rule_chorus_pro_submission_company" model="ir.access">
+        <field name="name">Chorus Pro Submission multi-company</field>
+        <field name="model_id" ref="model_chorus_pro_submission"/>
+        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="operation">crud</field>
+    </record>
+    <record id="rule_chorus_pro_status_log_company" model="ir.access">
+        <field name="name">Chorus Pro Status Log multi-company</field>
+        <field name="model_id" ref="model_chorus_pro_status_log"/>
+        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="operation">crud</field>
+    </record>
+</odoo>
