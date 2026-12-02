@@ -1,28 +1,26 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Chorus Pro Bridge',
-    'version': '18.0.1.0.0',
-    'summary': 'Prepare, submit and track Chorus Pro invoice submissions for French public-sector customers with status follow-up.',
-    'description': '''Chorus Pro Bridge - Submit and track public-sector invoices
-===========================================================
-Supplying the French public sector requires invoices to be deposited and
-tracked in Chorus Pro. Teams often manage submissions manually, losing
-visibility on statuses, rejections and payment progress.
+    'version': '18.0.2.0.0',
+    'summary': 'Send and track Chorus Pro invoices from Odoo with PISTE API sync, detailed statuses, and rejection reasons.',
+    'description': """Chorus Pro Bridge - PISTE API integration
+========================================
+Send French public-sector invoices to Chorus Pro through the PISTE API,
+track their lifecycle automatically, and surface rejection reasons on the
+invoice.
 
-Chorus Pro Bridge centralizes submission profiles and lets users prepare
-invoice deposits linked to customer invoices. Each submission stores the
-engagement and service codes, payload snapshot, Chorus reference and a
-clear lifecycle (draft, ready, submitted, accepted, rejected, paid). A
-status log records every update so accounting and sales can follow public
-payments without leaving Odoo.
-
-* Submission profiles with service/recipient settings and environment.
-* Deposit records linked to customer invoices and public partners.
-* Engagement code, service code and deposit references.
-* Lifecycle tracking with rejection reason and payment state.
-* Status history log with timestamps and messages.
-* Retry/refresh preparation actions for rejected submissions.
-* Multi-company, no external Python dependency.''',
+* PISTE/Chorus Pro connection per company (qualification/production).
+* OAuth2 token handling and connection test.
+* Submit customer invoices to Chorus Pro from Odoo.
+* Automatic status synchronization (cron) with detailed Chorus statuses:
+  deposited, made available, service done, mandated, registered,
+  payment in progress, rejected, suspended, paid.
+* Rejection reason/comment stored on submission and visible on invoice.
+* Engagement code and service code on partner and invoice, transmitted
+  to Chorus Pro.
+* Status history log and chatter traceability.
+* Works alongside Odoo native e-invoicing for private customers.
+* No external Python dependency (uses urllib).""",
     'author': 'Farid SLIMANI',
     'website': 'https://apps.odoo.com/apps/modules/browse?author=Farid%20SLIMANI',
     'support': 'imazighenapps@gmail.com',
@@ -30,23 +28,20 @@ payments without leaving Odoo.
     'license': 'OPL-1',
     'price': 149.0,
     'currency': 'EUR',
-    'depends': [
-        'base',
-        'mail',
-        'account',
-    ],
+    'depends': ['base', 'mail', 'account'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
         'security/ir_rule_company.xml',
         'data/sequence.xml',
-        'views/chorus_pro_connection_0_views.xml',
-        'views/chorus_pro_submission_1_views.xml',
+        'data/ir_cron.xml',
+        'views/chorus_connection_views.xml',
+        'views/chorus_submission_views.xml',
+        'views/account_move_views.xml',
+        'views/res_partner_views.xml',
         'views/menus.xml',
     ],
-    'images': [
-        'static/description/banner.png',
-    ],
+    'images': ['static/description/banner.png', 'static/description/01_connection_list.png', 'static/description/02_connection_form.png', 'static/description/03_submissions_list.png', 'static/description/04_submission_form.png', 'static/description/05_submission_history.png', 'static/description/06_invoice_chorus_tab.png'],
     'installable': True,
     'application': False,
     'auto_install': False,

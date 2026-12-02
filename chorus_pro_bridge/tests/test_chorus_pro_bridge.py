@@ -1,81 +1,74 @@
 # -*- coding: utf-8 -*-
-from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from unittest.mock import patch
+from odoo.tests.common import TransactionCase
+from odoo.exceptions import UserError
 
 
-@tagged("post_install", "-at_install")
 class TestChorusProBridge(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.conn = cls.env["chorus.pro.connection"].create({
-            "name": "Chorus Test", "login": "tech@login",
+        cls.partner = cls.env['res.partner'].create({
+            'name': 'Public Hospital',
+            'chorus_public_entity': True,
+            'chorus_service_code': 'SVC01',
+            'chorus_engagement_code': 'EJ001',
+            'chorus_recipient_code': 'REC001',
         })
-        cls.partner = cls.env["res.partner"].create({"name": "Public Entity"})
-        cls.sub = cls.env["chorus.pro.submission"].create({
-            "name": "CHR-TEST-001",
-            "connection_id": cls.conn.id,
-            "partner_id": cls.partner.id,
-            "engagement_code": "EJ123",
-            "amount_total": 500.0,
+        cls.product = cls.env['product.product'].create({'name': 'Service', 'type': 'service'})
+        cls.move = cls.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': cls.partner.id,
+            'invoice_line_ids': [(0, 0, {'product_id': cls.product.id, 'quantity': 1, 'price_unit': 100})],
         })
-
-    def test_01_activate_requires_login(self):
-        c = self.env["chorus.pro.connection"].create({"name": "No Login"})
-        with self.assertRaises(UserError):
-            c.action_activate()
-        c.login = "u"
-        self.assertTrue(c.action_activate())
-        self.assertEqual(c.state, "active")
-
-    def test_02_prepare_requires_engagement(self):
-        s = self.env["chorus.pro.submission"].create({
-            "name": "CHR-TEST-002", "connection_id": self.conn.id,
-            "amount_total": 10.0,
+        cls.move.action_post()
+        cls.connection = cls.env['chorus.pro.connection'].create({
+            'name': 'Qualif',
+            'environment': 'qualification',
+            'client_id': 'id',
+            'client_secret': 'secret',
+            'technical_login': 'tech',
+            'technical_password': 'pwd',
         })
+        cls.connection.action_activate()
+
+    def test_create_submission_from_invoice_defaults(self):
+        sub = self.env['chorus.pro.submission'].create({
+            'connection_id': self.connection.id,
+            'move_id': self.move.id,
+            'company_id': self.move.company_id.id,
+        })
+        self.assertEqual(sub.partner_id, self.partner)
+        self.assertEqual(sub.engagement_code, 'EJ001')
+        self.assertEqual(sub.service_code, 'SVC01')
+        self.assertEqual(sub.amount_total, self.move.amount_total)
+
+    def test_prepare_and_mock_submit_sync(self):
+        sub = self.env['chorus.pro.submission'].create({
+            'connection_id': self.connection.id,
+            'move_id': self.move.id,
+            'company_id': self.move.company_id.id,
+        })
+        sub.action_prepare()
+        self.assertEqual(sub.state, 'ready')
+        with patch('odoo.addons.chorus_pro_bridge.models.chorus_api.ChorusProClient.submit_invoice', return_value={'numeroFactureCPP': 'CPP123', 'statutCourant': 'DEPOSEE'}):
+            sub.action_submit()
+        self.assertEqual(sub.state, 'deposited')
+        self.assertEqual(sub.chorus_number, 'CPP123')
+        self.assertEqual(self.move.chorus_state, 'deposited')
+        with patch('odoo.addons.chorus_pro_bridge.models.chorus_api.ChorusProClient.fetch_invoice_status', return_value={'statutCourant': 'REJETEE', 'motifRejet': 'Bad SIRET'}):
+            sub.action_sync_status()
+        self.assertEqual(sub.state, 'rejected')
+        self.assertEqual(sub.rejection_reason, 'Bad SIRET')
+        self.assertEqual(self.move.chorus_rejection_reason, 'Bad SIRET')
+
+    def test_missing_engagement_blocks_prepare(self):
+        sub = self.env['chorus.pro.submission'].create({
+            'connection_id': self.connection.id,
+            'move_id': self.move.id,
+            'company_id': self.move.company_id.id,
+            'engagement_code': False,
+        })
+        sub.engagement_code = False
         with self.assertRaises(UserError):
-            s.action_prepare()
-
-    def test_03_prepare_and_submit(self):
-        self.conn.action_activate()
-        self.sub.action_prepare()
-        self.assertEqual(self.sub.state, "ready")
-        self.sub.action_submit()
-        self.assertEqual(self.sub.state, "submitted")
-        self.assertTrue(self.sub.chorus_number)
-
-    def test_04_submit_requires_active_connection(self):
-        self.sub.action_prepare()
-        with self.assertRaises(UserError):
-            self.sub.action_submit()
-
-    def test_05_accept_then_paid(self):
-        self.conn.action_activate()
-        self.sub.action_prepare()
-        self.sub.action_submit()
-        self.sub.action_mark_accepted()
-        self.assertEqual(self.sub.state, "accepted")
-        self.sub.action_mark_paid()
-        self.assertEqual(self.sub.state, "paid")
-
-    def test_06_reject_then_reprepare(self):
-        self.conn.action_activate()
-        self.sub.action_prepare()
-        self.sub.action_submit()
-        self.sub.action_mark_rejected()
-        self.assertEqual(self.sub.state, "rejected")
-        self.sub.action_prepare()
-        self.assertEqual(self.sub.state, "ready")
-
-    def test_07_status_logs_created(self):
-        self.conn.action_activate()
-        self.sub.action_prepare()
-        self.sub.action_submit()
-        self.assertTrue(self.sub.status_log_ids)
-
-    def test_08_negative_amount(self):
-        with self.assertRaises(ValidationError):
-            self.env["chorus.pro.submission"].create({
-                "name": "CHR-NEG", "connection_id": self.conn.id,
-                "amount_total": -1.0,
-            })
+            sub.action_prepare()

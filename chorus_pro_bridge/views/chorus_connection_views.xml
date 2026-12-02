@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_chorus_pro_connection_list" model="ir.ui.view">
+        <field name="name">chorus.pro.connection.list</field>
+        <field name="model">chorus.pro.connection</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="environment"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-danger="state == 'error'"/>
+                <field name="last_test_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_chorus_pro_connection_form" model="ir.ui.view">
+        <field name="name">chorus.pro.connection.form</field>
+        <field name="model">chorus.pro.connection</field>
+        <field name="arch" type="xml">
+            <form string="Chorus Pro Connection">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection" class="btn-primary"/>
+                    <button name="action_activate" type="object" string="Activate" class="btn-secondary" invisible="state == 'active'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Connection name"/></h1></div>
+                    <group>
+                        <group string="Configuration">
+                            <field name="company_id"/>
+                            <field name="environment"/>
+                            <field name="oauth_url" placeholder="Default PISTE OAuth URL"/>
+                            <field name="api_base_url" placeholder="Default Chorus Pro API base URL"/>
+                            <field name="submit_path" placeholder="/cpro/factures/v1/deposer/facture"/>
+                            <field name="status_path" placeholder="/cpro/factures/v1/consulter/facture"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="PISTE Credentials">
+                            <field name="client_id" password="True"/>
+                            <field name="client_secret" password="True"/>
+                            <field name="technical_login"/>
+                            <field name="technical_password" password="True"/>
+                        </group>
+                    </group>
+                    <group string="Last Test">
+                        <field name="last_test_date"/>
+                        <field name="last_test_message" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_chorus_pro_connection" model="ir.actions.act_window">
+        <field name="name">Connections</field>
+        <field name="res_model">chorus.pro.connection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
