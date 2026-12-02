@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_chorus_pro_submission_list" model="ir.ui.view">
+        <field name="name">chorus.pro.submission.list</field>
+        <field name="model">chorus.pro.submission</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state in ('rejected','error')" decoration-warning="state == 'suspended'" decoration-success="state in ('paid','registered','payment_in_progress','mandated','service_done','made_available','deposited')">
+                <field name="name"/>
+                <field name="submission_date"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="engagement_code"/>
+                <field name="service_code"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="chorus_number"/>
+                <field name="state" widget="badge"/>
+                <field name="last_sync_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_chorus_pro_submission_form" model="ir.ui.view">
+        <field name="name">chorus.pro.submission.form</field>
+        <field name="model">chorus.pro.submission</field>
+        <field name="arch" type="xml">
+            <form string="Chorus Pro Submission">
+                <header>
+                    <button name="action_prepare" type="object" string="Prepare" class="btn-primary" invisible="state not in ('draft','rejected','error','suspended')"/>
+                    <button name="action_submit" type="object" string="Submit to Chorus Pro" class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_sync_status" type="object" string="Sync Status" class="btn-secondary" invisible="state in ('draft','ready')"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" invisible="state in ('draft','paid')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ready,deposited,made_available,service_done,mandated,registered,payment_in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Submission">
+                            <field name="connection_id"/>
+                            <field name="company_id"/>
+                            <field name="submission_date"/>
+                            <field name="chorus_number"/>
+                            <field name="chorus_status_raw" readonly="1"/>
+                        </group>
+                        <group string="Invoice">
+                            <field name="move_id"/>
+                            <field name="partner_id"/>
+                            <field name="amount_total"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group string="Chorus References">
+                            <field name="engagement_code"/>
+                            <field name="service_code"/>
+                            <field name="recipient_code"/>
+                            <field name="market_number"/>
+                        </group>
+                        <group string="Sync / Rejection">
+                            <field name="last_sync_date"/>
+                            <field name="last_sync_message"/>
+                            <field name="rejection_reason" invisible="state not in ('rejected','suspended')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Status History">
+                            <field name="status_log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="status"/>
+                                    <field name="chorus_status_raw"/>
+                                    <field name="message"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Payload / Response">
+                            <field name="payload" readonly="1" nolabel="1"/>
+                        </page>
+                        <page string="Comment">
+                            <field name="comment"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_chorus_pro_submission_search" model="ir.ui.view">
+        <field name="name">chorus.pro.submission.search</field>
+        <field name="model">chorus.pro.submission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="chorus_number"/>
+                <field name="engagement_code"/>
+                <filter name="deposited" string="Deposited" domain="[('state','=','deposited')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state','=','rejected')]"/>
+                <filter name="suspended" string="Suspended" domain="[('state','=','suspended')]"/>
+                <filter name="paid" string="Paid" domain="[('state','=','paid')]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
+                <filter name="group_partner" string="Customer" context="{'group_by':'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_chorus_pro_submission" model="ir.actions.act_window">
+        <field name="name">Chorus Pro Submissions</field>
+        <field name="res_model">chorus.pro.submission</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

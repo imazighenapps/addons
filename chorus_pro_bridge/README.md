@@ -1,38 +1,31 @@
-# Chorus Pro Bridge
+# Chorus Pro Bridge (Odoo 19)
 
-Submit and track public-sector invoices
+Send and track French public-sector invoices to Chorus Pro via PISTE API.
 
-## The problem
+## What this version covers
 
-Public-sector invoices must be submitted and monitored in Chorus Pro outside Odoo, leading to lost status updates, unclear rejections and delayed payment follow-up.
+- PISTE connection per company (qualification/production), OAuth2 credentials, connection test, configurable API paths (submit/status) with defaults.
+- Submission linked to customer invoice/partner with EJ (engagement code), service code, recipient code.
+- Submit invoice to Chorus Pro API (/deposer/facture endpoint, configurable base URL).
+- Automatic status sync cron (hourly) and manual "Sync Status" button.
+- Detailed statuses: Draft, Ready, Deposited, In Transit, Made Available to Recipient, Service Done, Mandated/DP Validated, Made Available to Accountant, Registered, Payment in Progress, Completed, Paid, Rejected, Suspended, Error.
+- Rejection reason/comment stored on submission and visible on invoice.
+- Engagement/service/recipient codes on partner and invoice, propagated to submission.
+- Status history log with raw Chorus status and message.
+- Multi-company rules, access groups, chatter.
 
-## The solution
+## Official references used
 
-Prepare, submit and track Chorus Pro invoice submissions for French public-sector customers with status follow-up.
+- PISTE OAuth2/API help (dev.chorus-pro.gouv.fr, KB0011554): OAuth token URLs, Authorization: Bearer, cpro-account: base64(logintechnique:password).
+- CPPStatut invoice status codes (FEN1200A/CPPStatut_V1_18.xsd): 01 D?pos?e, 02 En cours d'acheminement, 03 Mise ? disposition destinataire, 04/05 Rejet?e, 06 Suspendue, 07 Service fait, 08 Mandat?e/DP valid?e, 09 Mise ? disposition comptable, 10 Comptabilis?e, 11 Mise en paiement, 12 Compl?t?e.
 
-## Main features
+## Important
 
-- Chorus Pro connection profile per company (sandbox/production).
-- Submission records linked to customer invoices and partners.
-- Engagement, service code and recipient references.
-- Statuses: draft, ready, submitted, accepted, rejected, paid.
-- Status history log with messages and timestamps.
-- Prepare, submit, mark status and reset actions.
-- Rejection reason tracking for corrective action.
-- No external Python dependency (API calls abstracted).
+Chorus Pro/PISTE contracts and endpoint paths can vary by environment and API version. Validate endpoint paths and payload mapping in **PISTE qualification/sandbox** before production. The API client is configurable (oauth_url, pi_base_url) and uses stdlib urllib only.
 
 ## Installation
 
-1. Install the module from the Apps list.
-2. Open the **Chorus Pro Bridge** menu.
-3. Create your first record and follow the guided empty state.
-
-## Compatibility
-
-- Odoo 19.0 Community and Enterprise.
-- Odoo 18.0 and 20.0 versions are provided separately.
-- No external Python dependency.
-
-## License
-
-OPL-1 (Odoo Proprietary License).
+1. Install module in Odoo 19.
+2. Configure a Chorus Pro connection (PISTE credentials, technical account).
+3. Test connection and activate.
+4. On a posted customer invoice, fill Chorus codes and click **Send to Chorus Pro**.
