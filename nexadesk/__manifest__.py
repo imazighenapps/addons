@@ -18,7 +18,7 @@
         ],
     },
 
-    'images': ['static/description/img.gif'],
+    'images': ['static/description/img.png'],
     'installable': True,
     'application': False,
     'auto_install': False,
