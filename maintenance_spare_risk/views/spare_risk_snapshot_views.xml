@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spare_risk_snapshot_list" model="ir.ui.view">
+        <field name="name">spare.risk.snapshot.list</field>
+        <field name="model">spare.risk.snapshot</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="risk_level == 'critical'" decoration-warning="risk_level == 'high'">
+                <field name="name"/>
+                <field name="snapshot_date"/>
+                <field name="profile_id"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="on_hand_qty"/>
+                <field name="incoming_qty"/>
+                <field name="available_qty"/>
+                <field name="risk_score"/>
+                <field name="risk_level" widget="badge"/>
+                <field name="recommendation_type"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_snapshot_form" model="ir.ui.view">
+        <field name="name">spare.risk.snapshot.form</field>
+        <field name="model">spare.risk.snapshot</field>
+        <field name="arch" type="xml">
+            <form string="Risk Snapshot">
+                <header>
+                    <button name="action_mark_reviewed" type="object" string="Mark Reviewed" class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_mark_actioned" type="object" string="Mark Actioned" invisible="state == 'actioned'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,reviewed,actioned"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Context">
+                            <field name="profile_id"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="warehouse_id" readonly="1"/>
+                            <field name="snapshot_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Risk">
+                            <field name="on_hand_qty"/>
+                            <field name="incoming_qty"/>
+                            <field name="available_qty"/>
+                            <field name="alternative_count"/>
+                            <field name="risk_score"/>
+                            <field name="risk_level" widget="badge"/>
+                            <field name="recommendation_type"/>
+                            <field name="recommendation_id"/>
+                        </group>
+                    </group>
+                    <group string="Explainable Breakdown">
+                        <field name="breakdown" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_snapshot_search" model="ir.ui.view">
+        <field name="name">spare.risk.snapshot.search</field>
+        <field name="model">spare.risk.snapshot</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="profile_id"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <filter name="critical" string="Critical" domain="[('risk_level','=','critical')]"/>
+                <filter name="high" string="High" domain="[('risk_level','=','high')]"/>
+                <filter name="to_review" string="To Review" domain="[('state','=','new')]"/>
+                <separator/>
+                <filter name="group_risk" string="Risk Level" context="{'group_by':'risk_level'}"/>
+                <filter name="group_warehouse" string="Warehouse" context="{'group_by':'warehouse_id'}"/>
+                <filter name="group_date" string="Date" context="{'group_by':'snapshot_date:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_snapshot_pivot" model="ir.ui.view">
+        <field name="name">spare.risk.snapshot.pivot</field>
+        <field name="model">spare.risk.snapshot</field>
+        <field name="arch" type="xml">
+            <pivot string="Risk Analysis">
+                <field name="warehouse_id" type="row"/>
+                <field name="risk_level" type="col"/>
+                <field name="risk_score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_snapshot_graph" model="ir.ui.view">
+        <field name="name">spare.risk.snapshot.graph</field>
+        <field name="model">spare.risk.snapshot</field>
+        <field name="arch" type="xml">
+            <graph string="Risk Analysis" type="bar">
+                <field name="snapshot_date" interval="day"/>
+                <field name="risk_score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_spare_risk_snapshot" model="ir.actions.act_window">
+        <field name="name">Risk Snapshots</field>
+        <field name="res_model">spare.risk.snapshot</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+</odoo>

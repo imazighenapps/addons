@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spare_recommendation_list" model="ir.ui.view">
+        <field name="name">spare.recommendation.list</field>
+        <field name="model">spare.recommendation</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="risk_level == 'critical'" decoration-warning="risk_level == 'high'">
+                <field name="name"/>
+                <field name="profile_id"/>
+                <field name="product_id"/>
+                <field name="recommendation_type"/>
+                <field name="risk_level" widget="badge"/>
+                <field name="quantity"/>
+                <field name="suggested_vendor_id"/>
+                <field name="responsible_id"/>
+                <field name="due_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_spare_recommendation_form" model="ir.ui.view">
+        <field name="name">spare.recommendation.form</field>
+        <field name="model">spare.recommendation</field>
+        <field name="arch" type="xml">
+            <form string="Recommendation">
+                <header>
+                    <button name="action_ack" type="object" string="Acknowledge" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Mark Done" class="btn-primary" invisible="state not in ('draft','ack')"/>
+                    <button name="action_open_replenishment_hint" type="object" string="Open Product / Replenish" invisible="state in ('done','cancelled')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('done','cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ack,done,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="profile_id"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="snapshot_id"/>
+                            <field name="recommendation_type"/>
+                            <field name="risk_level"/>
+                        </group>
+                        <group>
+                            <field name="quantity"/>
+                            <field name="suggested_vendor_id"/>
+                            <field name="responsible_id"/>
+                            <field name="due_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" nolabel="1" placeholder="Explain why this action is recommended. No automatic purchase order is created."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_spare_recommendation_search" model="ir.ui.view">
+        <field name="name">spare.recommendation.search</field>
+        <field name="model">spare.recommendation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="profile_id"/>
+                <field name="product_id"/>
+                <field name="responsible_id"/>
+                <filter name="open" string="Open" domain="[('state','in',['draft','ack'])]"/>
+                <filter name="critical" string="Critical" domain="[('risk_level','=','critical')]"/>
+                <separator/>
+                <filter name="group_type" string="Type" context="{'group_by':'recommendation_type'}"/>
+                <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                <filter name="group_risk" string="Risk Level" context="{'group_by':'risk_level'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_spare_recommendation_kanban" model="ir.ui.view">
+        <field name="name">spare.recommendation.kanban</field>
+        <field name="model">spare.recommendation</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="risk_level"/>
+                <field name="recommendation_type"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="fw-bold"><field name="product_id"/></div>
+                        <div><field name="recommendation_type"/></div>
+                        <div>Risk: <field name="risk_level"/></div>
+                        <div>Qty: <field name="quantity"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_spare_recommendation" model="ir.actions.act_window">
+        <field name="name">Recommendations</field>
+        <field name="res_model">spare.recommendation</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="context">{"search_default_open": 1}</field>
+    </record>
+</odoo>

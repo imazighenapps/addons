@@ -28,8 +28,8 @@ Log every machine stop with its reason and compute the availability, MTBF and MT
 
 ## Compatibility
 
-- Odoo 19.0 Community and Enterprise.
-- Odoo 18.0 and 20.0 versions are provided separately.
+- Odoo 20.0 Community and Enterprise.
+- Odoo 18.0 and 19.0 versions are provided separately.
 - No external Python dependency.
 
 ## License

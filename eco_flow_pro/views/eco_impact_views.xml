@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_eco_impact_list" model="ir.ui.view">
+    <field name="name">eco.impact.list</field>
+    <field name="model">eco.impact</field>
+    <field name="arch" type="xml"><list><field name="eco_id"/><field name="discipline"/><field name="reviewer_id"/><field name="risk_level"/><field name="cost_impact"/><field name="lead_time_impact_days"/><field name="conclusion"/></list></field>
+  </record>
+  <record id="view_eco_impact_form" model="ir.ui.view">
+    <field name="name">eco.impact.form</field>
+    <field name="model">eco.impact</field>
+    <field name="arch" type="xml"><form><sheet><group><field name="eco_id"/><field name="discipline"/><field name="reviewer_id"/><field name="risk_level"/><field name="cost_impact"/><field name="lead_time_impact_days"/><field name="conclusion"/></group></sheet></form></field>
+  </record>
+  <record id="action_eco_impact" model="ir.actions.act_window">
+    <field name="name">Impact Matrix</field>
+    <field name="res_model">eco.impact</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

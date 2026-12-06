@@ -29,8 +29,8 @@ Turn every bill of materials correction into a tracked engineering change reques
 
 ## Compatibility
 
-- Odoo 19.0 Community and Enterprise.
-- Odoo 18.0 and 20.0 versions are provided separately.
+- Odoo 20.0 Community and Enterprise.
+- Odoo 18.0 and 19.0 versions are provided separately.
 - No external Python dependency.
 
 ## License

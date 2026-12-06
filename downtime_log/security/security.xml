@@ -11,4 +11,30 @@
         <field name="implied_ids" eval="[(4, ref('downtime_log.group_downtimelog_user'))]"/>
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
+
+    <record id="rule_downtime_machine_company" model="ir.rule">
+        <field name="name">Downtime Machine: company</field>
+        <field name="model_id" ref="model_downtime_machine"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_downtime_event_company" model="ir.rule">
+        <field name="name">Downtime Event: company</field>
+        <field name="model_id" ref="model_downtime_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_downtime_category_company" model="ir.rule">
+        <field name="name">Downtime Category: company</field>
+        <field name="model_id" ref="model_downtime_category"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_downtime_cause_company" model="ir.rule">
+        <field name="name">Downtime Cause: company</field>
+        <field name="model_id" ref="model_downtime_cause"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_downtime_loss_rule_company" model="ir.rule">
+        <field name="name">Downtime Loss Rule: company</field>
+        <field name="model_id" ref="model_downtime_loss_rule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
 </odoo>

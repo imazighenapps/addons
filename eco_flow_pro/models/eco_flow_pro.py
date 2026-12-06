@@ -6,7 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 class EcoRequest(models.Model):
     _name = "eco.request"
     _description = "Engineering Change Request"
-    _inherit = ["mail.thread"]
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "id desc"
 
     name = fields.Char(
@@ -53,6 +53,28 @@ class EcoRequest(models.Model):
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company, required=True)
 
+    # --- v2 Impact / Governance ---
+    impact_ids = fields.One2many("eco.impact", "eco_id", string="Impact Matrix", copy=True)
+    affected_object_ids = fields.One2many("eco.affected.object", "eco_id", string="Affected Objects", copy=True)
+    approval_ids = fields.One2many("eco.approval", "eco_id", string="Approvals", copy=True)
+    task_ids = fields.One2many("eco.task", "eco_id", string="Implementation Tasks", copy=True)
+    snapshot_ids = fields.One2many("eco.snapshot", "eco_id", string="Snapshots", copy=False)
+    impact_count = fields.Integer(compute="_compute_governance_counts")
+    affected_count = fields.Integer(compute="_compute_governance_counts")
+    approval_count = fields.Integer(compute="_compute_governance_counts")
+    task_count = fields.Integer(compute="_compute_governance_counts")
+    snapshot_count = fields.Integer(compute="_compute_governance_counts")
+    approvals_blocked = fields.Boolean(compute="_compute_governance_counts")
+    tasks_blocked = fields.Boolean(compute="_compute_governance_counts")
+    impact_confirmed = fields.Boolean(compute="_compute_governance_counts")
+    require_impact_confirmation = fields.Boolean(string="Require Impact Confirmation", default=True,
+        help="Block approval/apply until affected objects are reviewed and confirmed/not impacted.")
+    require_approval_completion = fields.Boolean(string="Require Configurable Approvals", default=True)
+    require_task_completion = fields.Boolean(string="Require Task Completion Before Apply", default=False)
+    risk_level = fields.Selection([
+        ("low", "Low"), ("medium", "Medium"), ("high", "High"), ("critical", "Critical")
+    ], compute="_compute_risk_level", store=True)
+
     _name_company_uniq = models.Constraint(
         "UNIQUE(name, company_id)",
         "The engineering change number must be unique per company.")
@@ -63,12 +85,41 @@ class EcoRequest(models.Model):
             if vals.get("name", "/") == "/":
                 vals["name"] = self.env["ir.sequence"].next_by_code(
                     "eco.request") or "/"
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        for rec in records:
+            rec._create_snapshot("Created")
+        return records
 
     @api.depends("line_ids")
     def _compute_line_count(self):
         for eco in self:
             eco.line_count = len(eco.line_ids)
+
+    @api.depends(
+        "impact_ids", "affected_object_ids", "affected_object_ids.impact_status",
+        "approval_ids", "approval_ids.decision", "approval_ids.required",
+        "task_ids", "task_ids.state", "task_ids.verification_required",
+        "snapshot_ids")
+    def _compute_governance_counts(self):
+        for eco in self:
+            eco.impact_count = len(eco.impact_ids)
+            eco.affected_count = len(eco.affected_object_ids)
+            eco.approval_count = len(eco.approval_ids)
+            eco.task_count = len(eco.task_ids)
+            eco.snapshot_count = len(eco.snapshot_ids)
+            required_approvals = eco.approval_ids.filtered(lambda a: a.required)
+            eco.approvals_blocked = any(a.decision != 'approved' for a in required_approvals) if required_approvals else False
+            required_tasks = eco.task_ids.filtered(lambda t: t.verification_required)
+            eco.tasks_blocked = any(t.state != 'done' for t in required_tasks) if required_tasks else False
+            eco.impact_confirmed = bool(eco.affected_object_ids) and all(a.impact_status in ('confirmed', 'not_impacted') for a in eco.affected_object_ids)
+
+    @api.depends("impact_ids.risk_level")
+    def _compute_risk_level(self):
+        order = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+        rev = {v: k for k, v in order.items()}
+        for eco in self:
+            levels = [order.get(i.risk_level, 0) for i in eco.impact_ids]
+            eco.risk_level = rev.get(max(levels), "low") if levels else "low"
 
     @api.constrains("bom_id", "product_tmpl_id")
     def _check_bom_template(self):
@@ -88,7 +139,68 @@ class EcoRequest(models.Model):
                 "The engineering change \"%s\" has already been applied: "
                 "its target BOM and lines can no longer be changed.",
                 locked[0].name))
-        return super().write(vals)
+        res = super().write(vals)
+        tracked = {'state', 'title', 'bom_id', 'product_tmpl_id', 'date_effectivity'}
+        if tracked.intersection(vals.keys()):
+            for rec in self:
+                rec._create_snapshot("Updated")
+        return res
+
+    def _create_snapshot(self, label):
+        self.ensure_one()
+        self.env['eco.snapshot'].sudo().create({
+            'eco_id': self.id,
+            'name': f"{self.name} - {label}",
+            'state': self.state,
+            'payload_json': self.env['eco.snapshot']._serialize(self),
+            'note': label,
+        })
+
+    def action_snapshot(self):
+        for rec in self:
+            rec._create_snapshot("Manual Snapshot")
+        return True
+
+    def action_generate_impact_matrix(self):
+        for eco in self:
+            if not eco.impact_ids:
+                eco.env['eco.impact'].create([
+                    {'eco_id': eco.id, 'discipline': 'engineering', 'risk_level': 'medium'},
+                    {'eco_id': eco.id, 'discipline': 'manufacturing', 'risk_level': 'medium'},
+                    {'eco_id': eco.id, 'discipline': 'quality', 'risk_level': 'low'},
+                    {'eco_id': eco.id, 'discipline': 'procurement', 'risk_level': 'low'},
+                ])
+            if not eco.affected_object_ids:
+                bom = eco._get_bom()
+                if bom:
+                    eco.env['eco.affected.object'].create({
+                        'eco_id': eco.id,
+                        'object_type': 'bom',
+                        'reference': f'mrp.bom,{bom.id}',
+                        'display_name_snapshot': bom.display_name,
+                        'relation_type': 'direct',
+                    })
+                eco.env['eco.affected.object'].create({
+                    'eco_id': eco.id,
+                    'object_type': 'product_tmpl',
+                    'reference': f'product.template,{eco.product_tmpl_id.id}',
+                    'display_name_snapshot': eco.product_tmpl_id.display_name,
+                    'relation_type': 'direct',
+                })
+            if not eco.approval_ids:
+                eco.env['eco.approval'].create([
+                    {'eco_id': eco.id, 'sequence': 10, 'name': 'Engineering Approval', 'required': True,
+                     'approver_group_id': self.env.ref('eco_flow_pro.group_ecoflowpro_manager', raise_if_not_found=False).id},
+                    {'eco_id': eco.id, 'sequence': 20, 'name': 'Quality/Operations Approval', 'required': True,
+                     'approver_group_id': self.env.ref('eco_flow_pro.group_ecoflowpro_manager', raise_if_not_found=False).id},
+                ])
+            if not eco.task_ids:
+                eco.env['eco.task'].create([
+                    {'eco_id': eco.id, 'sequence': 10, 'name': 'Validate impact analysis', 'verification_required': True},
+                    {'eco_id': eco.id, 'sequence': 20, 'name': 'Update documentation / evidence', 'verification_required': True},
+                ])
+            eco._create_snapshot("Impact Matrix Generated")
+        return True
 
     def _get_bom(self):
         """The BOM to update: the selected one, or the first BOM of the
@@ -107,6 +219,28 @@ class EcoRequest(models.Model):
                     "Add at least one change line before submitting the "
                     "engineering change \"%s\".", eco.title))
 
+    def _check_governance_before_approve(self):
+        for eco in self:
+            if eco.require_impact_confirmation and eco.affected_object_ids and not eco.impact_confirmed:
+                raise UserError(_(
+                    "All affected objects must be confirmed or marked not impacted before approving %s.",
+                    eco.name))
+
+    def _check_governance_before_apply(self):
+        for eco in self:
+            if eco.require_approval_completion and eco.approvals_blocked:
+                raise UserError(_(
+                    "All required approval steps must be approved before applying %s.",
+                    eco.name))
+            if eco.require_impact_confirmation and eco.affected_object_ids and not eco.impact_confirmed:
+                raise UserError(_(
+                    "Affected objects must be confirmed before applying %s.",
+                    eco.name))
+            if eco.require_task_completion and eco.tasks_blocked:
+                raise UserError(_(
+                    "Required implementation tasks must be completed before applying %s.",
+                    eco.name))
+
     def action_submit(self):
         for eco in self:
             if eco.state != "draft":
@@ -117,6 +251,7 @@ class EcoRequest(models.Model):
             eco.message_post(body=_(
                 "Engineering change submitted for review by %s with %s "
                 "line(s).", self.env.user.name, len(eco.line_ids)))
+            eco._create_snapshot("Submitted")
         return True
 
     def action_approve(self):
@@ -125,12 +260,14 @@ class EcoRequest(models.Model):
                 raise UserError(_(
                     "Only an engineering change under review can be "
                     "approved."))
+            eco._check_governance_before_approve()
             eco.write({
                 "state": "approved",
                 "approver_id": self.env.user.id,
             })
             eco.message_post(body=_(
                 "Engineering change approved by %s.", self.env.user.name))
+            eco._create_snapshot("Approved")
         return True
 
     def action_refuse(self):
@@ -145,6 +282,7 @@ class EcoRequest(models.Model):
             })
             eco.message_post(body=_(
                 "Engineering change refused by %s.", self.env.user.name))
+            eco._create_snapshot("Refused")
         return True
 
     def action_apply(self):
@@ -153,6 +291,7 @@ class EcoRequest(models.Model):
                 raise UserError(_(
                     "Only an approved engineering change can be applied to "
                     "a bill of materials."))
+            eco._check_governance_before_apply()
             bom = eco._get_bom()
             if not bom:
                 raise UserError(_(
@@ -200,8 +339,9 @@ class EcoRequest(models.Model):
             })
             eco.message_post(body=_(
                 "BOM \"%s\" updated: %s quantity change(s), %s line(s) "
-                "added, %s line(s) removed.", bom.display_name, changed,
-                added, removed))
+                "added, %s line(s) removed. No MO/PO were modified automatically.",
+                bom.display_name, changed, added, removed))
+            eco._create_snapshot("Applied")
         return True
 
     def action_reset(self):
@@ -214,6 +354,7 @@ class EcoRequest(models.Model):
             eco.message_post(body=_(
                 "Engineering change reset to draft by %s.",
                 self.env.user.name))
+            eco._create_snapshot("Reset to Draft")
         return True
 
 

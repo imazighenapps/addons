@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="rule_supplier_asn_company" model="ir.rule">
+    <field name="name">supplier.asn: own company only</field>
+    <field name="model_id" ref="model_supplier_asn"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_supplier_asn_line_company" model="ir.rule">
+    <field name="name">supplier.asn.line: own company only</field>
+    <field name="model_id" ref="model_supplier_asn_line"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_supplier_asn_receipt_company" model="ir.rule">
+    <field name="name">supplier.asn.receipt: own company only</field>
+    <field name="model_id" ref="model_supplier_asn_receipt"/>
+    <field name="domain_force">[('asn_id.company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_supplier_delivery_issue_company" model="ir.rule">
+    <field name="name">supplier.delivery.issue: own company only</field>
+    <field name="model_id" ref="model_supplier_delivery_issue"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_supplier_delivery_scorecard_company" model="ir.rule">
+    <field name="name">supplier.delivery.scorecard: own company only</field>
+    <field name="model_id" ref="model_supplier_delivery_scorecard"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+</odoo>

@@ -1,5 +1,11 @@
-id,name,model_id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
-access_downtime_machine_user,downtime.machine User,downtime.machine,downtime_log.group_downtimelog_user,1,1,1,0
-access_downtime_machine_manager,downtime.machine Manager,downtime.machine,downtime_log.group_downtimelog_manager,1,1,1,1
-access_downtime_event_user,downtime.event User,downtime.event,downtime_log.group_downtimelog_user,1,1,1,0
-access_downtime_event_manager,downtime.event Manager,downtime.event,downtime_log.group_downtimelog_manager,1,1,1,1
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_downtime_machine_user,downtime.machine User,model_downtime_machine,downtime_log.group_downtimelog_user,1,1,1,0
+access_downtime_machine_manager,downtime.machine Manager,model_downtime_machine,downtime_log.group_downtimelog_manager,1,1,1,1
+access_downtime_event_user,downtime.event User,model_downtime_event,downtime_log.group_downtimelog_user,1,1,1,0
+access_downtime_event_manager,downtime.event Manager,model_downtime_event,downtime_log.group_downtimelog_manager,1,1,1,1
+access_downtime_category_user,downtime.category User,model_downtime_category,downtime_log.group_downtimelog_user,1,0,0,0
+access_downtime_category_manager,downtime.category Manager,model_downtime_category,downtime_log.group_downtimelog_manager,1,1,1,1
+access_downtime_cause_user,downtime.cause User,model_downtime_cause,downtime_log.group_downtimelog_user,1,0,0,0
+access_downtime_cause_manager,downtime.cause Manager,model_downtime_cause,downtime_log.group_downtimelog_manager,1,1,1,1
+access_downtime_loss_rule_user,downtime.loss.rule User,model_downtime_loss_rule,downtime_log.group_downtimelog_user,1,0,0,0
+access_downtime_loss_rule_manager,downtime.loss.rule Manager,model_downtime_loss_rule,downtime_log.group_downtimelog_manager,1,1,1,1

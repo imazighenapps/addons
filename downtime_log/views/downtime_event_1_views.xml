@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-
     <record id="view_downtime_event_list" model="ir.ui.view">
         <field name="name">downtime.event.list</field>
         <field name="model">downtime.event</field>
         <field name="arch" type="xml">
-            <list string="Stop Events" decoration-muted="state in ('cancelled', 'refused')" decoration-success="state in ('paid', 'done', 'approved', 'active')" decoration-warning="state in ('submitted', 'pending', 'blocked')" decoration-info="state in ('confirmed', 'sent')">
+            <list string="Stop Events" decoration-muted="state == 'closed'" decoration-warning="state == 'confirmed'" decoration-info="state == 'analyzed'">
                 <field name="start_at"/>
+                <field name="name"/>
                 <field name="machine_id"/>
-                <field name="reason"/>
+                <field name="workcenter_id"/>
+                <field name="production_id"/>
+                <field name="category_id"/>
+                <field name="cause_id"/>
                 <field name="duration_minutes"/>
-                <field name="end_at"/>
+                <field name="loss_quantity"/>
+                <field name="loss_cost"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -20,29 +24,47 @@
         <field name="name">downtime.event.form</field>
         <field name="model">downtime.event</field>
         <field name="arch" type="xml">
-            <form string="Stop Events">
+            <form string="Stop Event">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_analyze" type="object" string="Analyze" class="btn-primary" invisible="state not in ('confirmed','closed')"/>
+                    <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state not in ('confirmed','analyzed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,analyzed,closed"/>
+                </header>
                 <sheet>
-                    <div class="oe_title">
-                        <h1><field name="name" placeholder=""/></h1>
-                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
                     <group>
                         <group string="Stop">
-    <field name="name"/>
-    <field name="machine_id"/>
-    <field name="reason"/>
-    <field name="company_id"/>
+                            <field name="machine_id"/>
+                            <field name="equipment_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="production_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="Timing">
-    <field name="start_at"/>
-    <field name="end_at"/>
-    <field name="duration_minutes"/>
-    <field name="state"/>
+                            <field name="start_at"/>
+                            <field name="end_at"/>
+                            <field name="duration_minutes" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Cause &amp; Impact">
+                            <field name="category_id"/>
+                            <field name="cause_id"/>
+                            <field name="reason"/>
+                            <field name="loss_rule_id"/>
+                            <field name="loss_quantity" readonly="1"/>
+                            <field name="loss_cost" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Analysis">
+                            <field name="impact_note"/>
+                            <field name="analysis_note"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Note" name="note">
-                            <field name="note"/>
-                        </page>
+                        <page string="Notes"><field name="note"/></page>
                     </notebook>
                 </sheet>
                 <chatter/>
@@ -57,47 +79,53 @@
             <search>
                 <field name="name"/>
                 <field name="machine_id"/>
-                <field name="reason"/>
-                <filter name="running" string="Running" domain="[('state','=','open')]"/>
+                <field name="cause_id"/>
+                <field name="category_id"/>
+                <field name="workcenter_id"/>
+                <field name="production_id"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="analyzed" string="Analyzed" domain="[('state','=','analyzed')]"/>
                 <filter name="closed" string="Closed" domain="[('state','=','closed')]"/>
                 <separator/>
-                <filter name="group_machine" string="Machine" context="{'group_by': 'machine_id'}"/>
-                <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
-                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_machine" string="Machine" context="{'group_by':'machine_id'}"/>
+                <filter name="group_category" string="Category" context="{'group_by':'category_id'}"/>
+                <filter name="group_cause" string="Cause" context="{'group_by':'cause_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
             </search>
         </field>
     </record>
 
-    <record id="view_downtime_event_kanban" model="ir.ui.view">
-        <field name="name">downtime.event.kanban</field>
+    <record id="view_downtime_event_pivot" model="ir.ui.view">
+        <field name="name">downtime.event.pivot</field>
         <field name="model">downtime.event</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" sample="1">
-                <field name="state"/>
-                <field name="machine_id"/>
-                <field name="reason"/>
-                <field name="start_at"/>
-                <field name="duration_minutes"/>
-                <templates>
-                    <t t-name="card">
-                        <field name="state" class="fw-bold"/>
-                        <field name="machine_id"/>
-                        <field name="reason"/>
-                        <field name="start_at"/>
-                        <field name="duration_minutes"/>
-                    </t>
-                </templates>
-            </kanban>
+            <pivot string="Downtime Loss Intelligence">
+                <field name="machine_id" type="row"/>
+                <field name="category_id" type="col"/>
+                <field name="duration_minutes" type="measure"/>
+                <field name="loss_quantity" type="measure"/>
+                <field name="loss_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_downtime_event_graph" model="ir.ui.view">
+        <field name="name">downtime.event.graph</field>
+        <field name="model">downtime.event</field>
+        <field name="arch" type="xml">
+            <graph string="Downtime Loss Intelligence" type="bar">
+                <field name="start_at" interval="day"/>
+                <field name="duration_minutes" type="measure"/>
+                <field name="loss_cost" type="measure"/>
+            </graph>
         </field>
     </record>
 
     <record id="action_downtime_event" model="ir.actions.act_window">
         <field name="name">Stop Events</field>
         <field name="res_model">downtime.event</field>
-        <field name="view_mode">kanban,list,form</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Log every machine stop with its reason, duration and closure status.</p>
-        </field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_downtime_event_search"/>
     </record>
-
 </odoo>
