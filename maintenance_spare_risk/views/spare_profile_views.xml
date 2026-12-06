@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spare_risk_profile_list" model="ir.ui.view">
+        <field name="name">spare.risk.profile.list</field>
+        <field name="model">spare.risk.profile</field>
+        <field name="arch" type="xml">
+            <list string="Spare Risk Profiles" decoration-danger="risk_level == 'critical'" decoration-warning="risk_level == 'high'" decoration-info="risk_level == 'medium'">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="criticality" widget="badge"/>
+                <field name="min_qty"/>
+                <field name="safety_qty"/>
+                <field name="target_qty"/>
+                <field name="lead_time_days"/>
+                <field name="risk_score"/>
+                <field name="risk_level" widget="badge"/>
+                <field name="last_snapshot_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_profile_form" model="ir.ui.view">
+        <field name="name">spare.risk.profile.form</field>
+        <field name="model">spare.risk.profile</field>
+        <field name="arch" type="xml">
+            <form string="Spare Risk Profile">
+                <header>
+                    <button name="action_compute_risk_snapshot" type="object" string="Compute Risk" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_equipment_links" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="equipment_count" widget="statinfo" string="Equipment"/>
+                        </button>
+                        <button name="action_open_snapshots" type="object" class="oe_stat_button" icon="fa-line-chart">
+                            <field name="risk_score" widget="statinfo" string="Risk Score"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Spare Part">
+                            <field name="active" invisible="1"/>
+                            <field name="product_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="warehouse_id"/>
+                            <field name="location_id"/>
+                            <field name="criticality"/>
+                            <field name="vendor_id"/>
+                        </group>
+                        <group string="Risk Policy">
+                            <field name="min_qty"/>
+                            <field name="safety_qty"/>
+                            <field name="target_qty"/>
+                            <field name="lead_time_days"/>
+                            <field name="risk_level" widget="badge" readonly="1"/>
+                            <field name="last_snapshot_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Equipment Links" name="equipment_links">
+                            <field name="equipment_link_ids">
+                                <list editable="bottom">
+                                    <field name="equipment_id"/>
+                                    <field name="min_qty"/>
+                                    <field name="preferred_vendor_id"/>
+                                    <field name="is_alternative_available"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Alternative Suppliers" name="vendors">
+                            <field name="alternative_vendor_ids">
+                                <list editable="bottom">
+                                    <field name="vendor_id"/>
+                                    <field name="lead_time_days"/>
+                                    <field name="price"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="active"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recommendations" name="recommendations">
+                            <field name="recommendation_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="recommendation_type"/>
+                                    <field name="risk_level" widget="badge"/>
+                                    <field name="quantity"/>
+                                    <field name="responsible_id"/>
+                                    <field name="due_date"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Snapshots" name="snapshots">
+                            <field name="snapshot_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="snapshot_date"/>
+                                    <field name="on_hand_qty"/>
+                                    <field name="incoming_qty"/>
+                                    <field name="available_qty"/>
+                                    <field name="risk_score"/>
+                                    <field name="risk_level" widget="badge"/>
+                                    <field name="recommendation_type"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal notes, maintenance context, sourcing constraints..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_profile_search" model="ir.ui.view">
+        <field name="name">spare.risk.profile.search</field>
+        <field name="model">spare.risk.profile</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="vendor_id"/>
+                <filter name="critical" string="Critical" domain="[('risk_level','=','critical')]"/>
+                <filter name="high" string="High Risk" domain="[('risk_level','=','high')]"/>
+                <filter name="needs_action" string="Needs Action" domain="[('risk_level','in',['high','critical'])]"/>
+                <separator/>
+                <filter name="group_warehouse" string="Warehouse" context="{'group_by':'warehouse_id'}"/>
+                <filter name="group_criticality" string="Criticality" context="{'group_by':'criticality'}"/>
+                <filter name="group_risk" string="Risk Level" context="{'group_by':'risk_level'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_spare_risk_profile_kanban" model="ir.ui.view">
+        <field name="name">spare.risk.profile.kanban</field>
+        <field name="model">spare.risk.profile</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="risk_level" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="risk_level"/>
+                <field name="risk_score"/>
+                <field name="warehouse_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="fw-bold"><field name="product_id"/></div>
+                        <div><field name="warehouse_id"/></div>
+                        <div>Score: <field name="risk_score"/></div>
+                        <div>Lead time: <field name="lead_time_days"/> days</div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_spare_risk_profile" model="ir.actions.act_window">
+        <field name="name">Spare Risk Profiles</field>
+        <field name="res_model">spare.risk.profile</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_spare_risk_profile_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a spare part risk profile</p>
+            <p>Link critical spare parts to equipment, define safety targets, and compute explainable risk snapshots.</p>
+        </field>
+    </record>
+</odoo>

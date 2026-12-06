@@ -40,7 +40,7 @@ class TestEcoFlowPro(TransactionCase):
         })
         cls.bom = cls.env["mrp.bom"].create({
             "product_tmpl_id": cls.tmpl.id,
-            "product_uom_id": cls.uom_unit.id,
+            "uom_id": cls.uom_unit.id,
             "product_qty": 1.0,
         })
         cls.env["mrp.bom.line"].create({

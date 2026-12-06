@@ -32,7 +32,7 @@ class TestAccessRights(TransactionCase):
 @tagged("post_install", "-at_install")
 class TestCompanyIsolation(TransactionCase):
     """Company A must never read the rows of company B."""
-    MODELS = ['downtime.machine', 'downtime.event']
+    MODELS = ['downtime.machine', 'downtime.event', 'downtime.category', 'downtime.cause', 'downtime.loss.rule']
 
     def _rules(self):
         name = "ir.access" if "ir.access" in self.env.registry else "ir.rule"

@@ -1,8 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="rule_eco_request_company" model="ir.rule">
-        <field name="name">eco.request: own company only</field>
-        <field name="model_id" ref="model_eco_request"/>
-        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
-    </record>
+  <record id="rule_eco_request_company" model="ir.rule">
+    <field name="name">eco.request: own company only</field>
+    <field name="model_id" ref="model_eco_request"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_eco_impact_company" model="ir.rule">
+    <field name="name">eco.impact: own company only</field>
+    <field name="model_id" ref="model_eco_impact"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_eco_affected_object_company" model="ir.rule">
+    <field name="name">eco.affected.object: own company only</field>
+    <field name="model_id" ref="model_eco_affected_object"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_eco_approval_company" model="ir.rule">
+    <field name="name">eco.approval: own company only</field>
+    <field name="model_id" ref="model_eco_approval"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_eco_task_company" model="ir.rule">
+    <field name="name">eco.task: own company only</field>
+    <field name="model_id" ref="model_eco_task"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
+  <record id="rule_eco_snapshot_company" model="ir.rule">
+    <field name="name">eco.snapshot: own company only</field>
+    <field name="model_id" ref="model_eco_snapshot"/>
+    <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+  </record>
 </odoo>

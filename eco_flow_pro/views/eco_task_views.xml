@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_eco_task_list" model="ir.ui.view">
+    <field name="name">eco.task.list</field>
+    <field name="model">eco.task</field>
+    <field name="arch" type="xml"><list><field name="eco_id"/><field name="name"/><field name="responsible_id"/><field name="deadline"/><field name="verification_required"/><field name="state"/><field name="completed_date"/></list></field>
+  </record>
+  <record id="view_eco_task_form" model="ir.ui.view">
+    <field name="name">eco.task.form</field>
+    <field name="model">eco.task</field>
+    <field name="arch" type="xml"><form><sheet><group><field name="eco_id"/><field name="name"/><field name="responsible_id"/><field name="deadline"/><field name="verification_required"/><field name="state"/><field name="completed_date"/></group></sheet></form></field>
+  </record>
+  <record id="action_eco_task" model="ir.actions.act_window">
+    <field name="name">Implementation Tasks</field>
+    <field name="res_model">eco.task</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>
