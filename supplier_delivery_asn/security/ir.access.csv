@@ -1,0 +1,18 @@
+id,name,model_id,group_id/id,operation,domain
+access_supplier_asn_user,supplier.asn User,supplier.asn,supplier_delivery_asn.group_supplier_asn_user,crud,
+access_supplier_asn_manager,supplier.asn Manager,supplier.asn,supplier_delivery_asn.group_supplier_asn_manager,crud,
+access_supplier_asn_line_user,supplier.asn.line User,supplier.asn.line,supplier_delivery_asn.group_supplier_asn_user,crud,
+access_supplier_asn_line_manager,supplier.asn.line Manager,supplier.asn.line,supplier_delivery_asn.group_supplier_asn_manager,crud,
+access_supplier_asn_receipt_user,supplier.asn.receipt User,supplier.asn.receipt,supplier_delivery_asn.group_supplier_asn_user,cr,
+access_supplier_asn_receipt_manager,supplier.asn.receipt Manager,supplier.asn.receipt,supplier_delivery_asn.group_supplier_asn_manager,crud,
+access_supplier_delivery_issue_user,supplier.delivery.issue User,supplier.delivery.issue,supplier_delivery_asn.group_supplier_asn_user,crud,
+access_supplier_delivery_issue_manager,supplier.delivery.issue Manager,supplier.delivery.issue,supplier_delivery_asn.group_supplier_asn_manager,crud,
+rule_supplier_asn_company,supplier.asn: own company only,supplier.asn,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_supplier_asn_line_company,supplier.asn.line: own company only,supplier.asn.line,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_supplier_asn_receipt_company,supplier.asn.receipt: own company only,supplier.asn.receipt,,crud,"[('asn_id.company_id', 'in', company_ids + [False])]"
+rule_supplier_delivery_issue_company,supplier.delivery.issue: own company only,supplier.delivery.issue,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_supplier_delivery_scorecard_user,supplier.delivery.scorecard User,supplier.delivery.scorecard,supplier_delivery_asn.group_supplier_asn_user,crud,
+access_supplier_delivery_scorecard_manager,supplier.delivery.scorecard Manager,supplier.delivery.scorecard,supplier_delivery_asn.group_supplier_asn_manager,crud,
+access_supplier_asn_import_wizard_user,supplier.asn.import.wizard User,supplier.asn.import.wizard,supplier_delivery_asn.group_supplier_asn_user,crud,
+access_supplier_asn_import_line_user,supplier.asn.import.line User,supplier.asn.import.line,supplier_delivery_asn.group_supplier_asn_user,crud,
+rule_supplier_delivery_scorecard_company,supplier.delivery.scorecard: own company only,supplier.delivery.scorecard,,crud,"[('company_id', 'in', company_ids + [False])]"

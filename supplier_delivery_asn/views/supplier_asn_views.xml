@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_supplier_asn_list" model="ir.ui.view">
+    <field name="name">supplier.asn.list</field>
+    <field name="model">supplier.asn</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="supplier_reference"/>
+        <field name="partner_id"/>
+        <field name="shipment_date"/>
+        <field name="eta"/>
+        <field name="carrier"/>
+        <field name="tracking_reference"/>
+        <field name="on_time"/>
+        <field name="completeness_pct"/>
+        <field name="otif"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_supplier_asn_form" model="ir.ui.view">
+    <field name="name">supplier.asn.form</field>
+    <field name="model">supplier.asn</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state!='draft'"/>
+          <button name="action_in_transit" type="object" string="In Transit" invisible="state!='confirmed'"/>
+          <button name="action_reconcile" type="object" string="Reconcile Receipts" class="btn-primary" invisible="state in ('draft','cancelled','closed')"/>
+          <button name="action_push_vendor_score" type="object" string="Push to VendorScore" invisible="state not in ('received','closed')"/>
+          <button name="action_close" type="object" string="Close" invisible="state not in ('received','in_transit')"/>
+          <button name="action_cancel" type="object" string="Cancel" invisible="state in ('closed','cancelled')"/>
+          <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_transit,received,closed"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+          <group>
+            <group>
+              <field name="partner_id"/>
+              <field name="supplier_reference"/>
+              <field name="purchase_ids" widget="many2many_tags"/>
+              <field name="warehouse_id"/>
+              <field name="company_id" groups="base.group_multi_company"/>
+            </group>
+            <group>
+              <field name="shipment_date"/>
+              <field name="eta"/>
+              <field name="date_reference"/>
+              <field name="on_time_tolerance_days"/>
+              <field name="qty_tolerance_pct"/>
+              <field name="carrier"/>
+              <field name="tracking_reference"/>
+            </group>
+          </group>
+          <group string="Delivery KPIs">
+            <group>
+              <field name="actual_receipt_date" readonly="1"/>
+              <field name="delay_days" readonly="1"/>
+              <field name="on_time" readonly="1"/>
+            </group>
+            <group>
+              <field name="completeness_pct" readonly="1"/>
+              <field name="in_full" readonly="1"/>
+              <field name="otif" readonly="1"/>
+              <field name="kpi_note" readonly="1"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Lines">
+              <field name="line_ids">
+                <list editable="bottom">
+                  <field name="purchase_id"/>
+                  <field name="purchase_line_id"/>
+                  <field name="product_id"/>
+                  <field name="product_uom_id"/>
+                  <field name="announced_qty"/>
+                  <field name="received_qty" readonly="1"/>
+                  <field name="variance_qty" readonly="1"/>
+                  <field name="line_state" widget="badge" readonly="1"/>
+                </list>
+              </field>
+            </page>
+            <page string="Issues">
+              <field name="issue_ids"/>
+            </page>
+            <page string="Notes"><field name="note"/></page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="view_supplier_asn_search" model="ir.ui.view">
+    <field name="name">supplier.asn.search</field>
+    <field name="model">supplier.asn</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/><field name="partner_id"/><field name="supplier_reference"/><field name="tracking_reference"/>
+        <filter name="expected" string="Expected" domain="[('state','in',['confirmed','in_transit'])]"/>
+        <filter name="group_partner" string="Supplier" context="{'group_by':'partner_id'}"/>
+        <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_supplier_asn" model="ir.actions.act_window">
+    <field name="name">Supplier ASNs</field>
+    <field name="res_model">supplier.asn</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

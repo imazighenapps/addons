@@ -1,6 +1,21 @@
 id,name,model_id,group_id/id,operation,domain
-access_eco_request_user,eco.request User,eco.request,eco_flow_pro.group_ecoflowpro_user,crud,
+access_eco_request_user,eco.request User,eco.request,eco_flow_pro.group_ecoflowpro_user,cru,
 access_eco_request_manager,eco.request Manager,eco.request,eco_flow_pro.group_ecoflowpro_manager,crud,
-access_eco_line_user,eco.line User,eco.line,eco_flow_pro.group_ecoflowpro_user,crud,
+access_eco_line_user,eco.line User,eco.line,eco_flow_pro.group_ecoflowpro_user,cru,
 access_eco_line_manager,eco.line Manager,eco.line,eco_flow_pro.group_ecoflowpro_manager,crud,
+access_eco_impact_user,eco.impact User,eco.impact,eco_flow_pro.group_ecoflowpro_user,crud,
+access_eco_impact_manager,eco.impact Manager,eco.impact,eco_flow_pro.group_ecoflowpro_manager,crud,
+access_eco_affected_object_user,eco.affected.object User,eco.affected.object,eco_flow_pro.group_ecoflowpro_user,crud,
+access_eco_affected_object_manager,eco.affected.object Manager,eco.affected.object,eco_flow_pro.group_ecoflowpro_manager,crud,
+access_eco_approval_user,eco.approval User,eco.approval,eco_flow_pro.group_ecoflowpro_user,cru,
+access_eco_approval_manager,eco.approval Manager,eco.approval,eco_flow_pro.group_ecoflowpro_manager,crud,
+access_eco_task_user,eco.task User,eco.task,eco_flow_pro.group_ecoflowpro_user,crud,
+access_eco_task_manager,eco.task Manager,eco.task,eco_flow_pro.group_ecoflowpro_manager,crud,
+access_eco_snapshot_user,eco.snapshot User,eco.snapshot,eco_flow_pro.group_ecoflowpro_user,r,
+access_eco_snapshot_manager,eco.snapshot Manager,eco.snapshot,eco_flow_pro.group_ecoflowpro_manager,cr,
 rule_eco_request_company,eco.request: own company only,eco.request,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_eco_impact_company,eco.impact: own company only,eco.impact,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_eco_affected_object_company,eco.affected.object: own company only,eco.affected.object,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_eco_approval_company,eco.approval: own company only,eco.approval,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_eco_task_company,eco.task: own company only,eco.task,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_eco_snapshot_company,eco.snapshot: own company only,eco.snapshot,,crud,"[('company_id', 'in', company_ids + [False])]"

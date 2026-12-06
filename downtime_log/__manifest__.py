@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Downtime',
-    'version': '20.0.1.0.0',
-    'summary': 'Log every machine stop with its reason and compute the availability, MTBF and MTTR the plant really runs at.',
-    'description': '''Downtime - Availability, Measured
+    'version': '20.0.2.0.0',
+    'summary': 'Track production downtime, causes, losses, and availability with explainable workflows and loss intelligence reports.',
+    'description': '''Downtime & Loss Intelligence
 =================================
 Unplanned stops are often discussed from memory, which makes it hard to
 know how much time a machine really lost and which reasons repeat most.
@@ -34,16 +34,27 @@ timeline that turns scattered interruptions into actionable metrics.
     'depends': [
         'base',
         'mail',
+        'mrp',
+        'maintenance',
     ],
     'data': [
         'security/security.xml',
         'security/ir.access.csv',
+        'data/sequence.xml',
+        'views/downtime_category_views.xml',
+        'views/downtime_cause_views.xml',
+        'views/downtime_loss_rule_views.xml',
         'views/downtime_machine_0_views.xml',
         'views/downtime_event_1_views.xml',
         'views/menus.xml',
     ],
     'images': [
         'static/description/banner.png',
+        'static/description/screenshot_01_events.png',
+        'static/description/screenshot_02_event_form.png',
+        'static/description/screenshot_03_machines.png',
+        'static/description/screenshot_04_causes_categories.png',
+        'static/description/screenshot_05_loss_analysis.png',
     ],
     'installable': True,
     'application': False,

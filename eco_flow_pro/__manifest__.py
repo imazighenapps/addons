@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'EcoFlowPro',
-    'version': '20.0.1.0.0',
-    'summary': 'Turn every bill of materials correction into a tracked engineering change request with review, approval and one-click application on the BOM.',
+    'version': '20.0.2.0.0',
+    'summary': 'Govern engineering changes with impact matrix, affected objects, configurable approvals, implementation tasks, and immutable snapshots.',
     'description': '''EcoFlowPro - Engineering Change Orders on Bills of Materials
 ============================================================
 Before mass production, engineering teams adjust bills of materials all
@@ -45,6 +45,8 @@ mail and mrp, and needs no Enterprise module.
         'base',
         'mail',
         'mrp',
+        'purchase',
+        'stock',
     ],
     'data': [
         'security/security.xml',
@@ -52,10 +54,22 @@ mail and mrp, and needs no Enterprise module.
         'data/sequence.xml',
         'views/eco_request_0_views.xml',
         'views/eco_line_1_views.xml',
+        'views/eco_impact_views.xml',
+        'views/eco_affected_object_views.xml',
+        'views/eco_approval_views.xml',
+        'views/eco_task_views.xml',
+        'views/eco_snapshot_views.xml',
         'views/menus.xml',
     ],
     'images': [
         'static/description/banner.png',
+        'static/description/screenshot_01_list.png',
+        'static/description/screenshot_02_form_main.png',
+        'static/description/screenshot_03_impact.png',
+        'static/description/screenshot_04_affected.png',
+        'static/description/screenshot_05_approvals.png',
+        'static/description/screenshot_06_tasks.png',
+        'static/description/screenshot_07_snapshots.png',
     ],
     'installable': True,
     'application': False,

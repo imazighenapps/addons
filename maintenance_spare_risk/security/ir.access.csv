@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_spare_risk_profile_user,spare.risk.profile User,spare.risk.profile,maintenance_spare_risk.group_spare_risk_user,crud,
+access_spare_risk_profile_manager,spare.risk.profile Manager,spare.risk.profile,maintenance_spare_risk.group_spare_risk_manager,crud,
+access_spare_equipment_link_user,spare.equipment.link User,spare.equipment.link,maintenance_spare_risk.group_spare_risk_user,crud,
+access_spare_equipment_link_manager,spare.equipment.link Manager,spare.equipment.link,maintenance_spare_risk.group_spare_risk_manager,crud,
+access_spare_risk_snapshot_user,spare.risk.snapshot User,spare.risk.snapshot,maintenance_spare_risk.group_spare_risk_user,cru,
+access_spare_risk_snapshot_manager,spare.risk.snapshot Manager,spare.risk.snapshot,maintenance_spare_risk.group_spare_risk_manager,crud,
+access_spare_recommendation_user,spare.recommendation User,spare.recommendation,maintenance_spare_risk.group_spare_risk_user,crud,
+access_spare_recommendation_manager,spare.recommendation Manager,spare.recommendation,maintenance_spare_risk.group_spare_risk_manager,crud,
+access_spare_vendor_option_user,spare.vendor.option User,spare.vendor.option,maintenance_spare_risk.group_spare_risk_user,crud,
+access_spare_vendor_option_manager,spare.vendor.option Manager,spare.vendor.option,maintenance_spare_risk.group_spare_risk_manager,crud,
+rule_spare_risk_profile_company,spare.risk.profile: own company only,spare.risk.profile,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_spare_equipment_link_company,spare.equipment.link: own company only,spare.equipment.link,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_spare_risk_snapshot_company,spare.risk.snapshot: own company only,spare.risk.snapshot,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_spare_recommendation_company,spare.recommendation: own company only,spare.recommendation,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_spare_vendor_option_company,spare.vendor.option: own company only,spare.vendor.option,,crud,"[('company_id', 'in', company_ids + [False])]"
