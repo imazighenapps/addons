@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_rent_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;">
+                    <h2 style="text-align:center;">Rent Receipt (Quittance)</h2>
+                    <p style="text-align:center;color:#555;">
+                        Period: <t t-esc="o.period_start"/> to <t t-esc="o.period_end"/>
+                    </p>
+                    <table style="width:100%;border-collapse:collapse;margin-top:24px;">
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;"><strong>Landlord</strong></td>
+                            <td style="padding:8px;border:1px solid #ddd;"><t t-esc="o.company_id.name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;"><strong>Tenant</strong></td>
+                            <td style="padding:8px;border:1px solid #ddd;"><t t-esc="o.tenant_id.display_name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;"><strong>Property</strong></td>
+                            <td style="padding:8px;border:1px solid #ddd;"><t t-esc="o.property_name or o.lease_id.name"/></td>
+                        </tr>
+                    </table>
+                    <table style="width:100%;border-collapse:collapse;margin-top:24px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Description</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px;border:1px solid #ddd;">Rent</td>
+                                <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % o.rent_amount"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px;border:1px solid #ddd;">Charges provision</td>
+                                <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % o.charges_amount"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px;border:1px solid #ddd;"><strong>Total for the period</strong></td>
+                                <td style="padding:8px;border:1px solid #ddd;text-align:right;"><strong><t t-esc="'%.2f' % o.amount_total"/></strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p style="margin-top:16px;">
+                        <t t-if="o.paid">
+                            Paid on <t t-esc="o.paid_date"/>
+                            <t t-if="o.payment_method">by <t t-esc="dict(o._fields['payment_method'].selection).get(o.payment_method, o.payment_method)"/></t>.
+                            This receipt is issued for the full period above.
+                        </t>
+                        <t t-else="">
+                            Amount due on <t t-esc="o.due_date"/>.
+                        </t>
+                    </p>
+                    <p style="color:#888;font-size:12px;margin-top:32px;">Generated with Rent Quittance Pro.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_rent_receipt_action" model="ir.actions.report">
+        <field name="name">Rent Receipt</field>
+        <field name="model">rent.receipt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">rent_quittance.report_rent_receipt</field>
+        <field name="binding_model_id" ref="model_rent_receipt"/>
+        <field name="print_report_name">'Quittance - ' + (object.period_start or '')</field>
+    </record>
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_rent.lease_user,rent.lease User,rent.lease,account.group_account_user,crud,
+access_rent.lease_manager,rent.lease Manager,rent.lease,account.group_account_manager,crud,
+access_rent.receipt_user,rent.receipt User,rent.receipt,account.group_account_user,crud,
+access_rent.receipt_manager,rent.receipt Manager,rent.receipt,account.group_account_manager,crud,
+rule_rent.lease_company,rent.lease: own company only,rent.lease,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_rent.receipt_company,rent.receipt: own company only,rent.receipt,,crud,"[('company_id', 'in', company_ids + [False])]"
