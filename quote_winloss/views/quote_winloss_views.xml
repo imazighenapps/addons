@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_quote_lost_reason_tree" model="ir.ui.view">
+        <field name="name">quote.lost.reason.tree</field>
+        <field name="model">quote.lost.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_quote_lost_reason" model="ir.actions.act_window">
+        <field name="name">Lost Reasons</field>
+        <field name="res_model">quote.lost.reason</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_quote_lost_reason" name="Lost Reasons" parent="sale.menu_sale_config" action="action_quote_lost_reason" sequence="50"/>
+
+    <record id="view_order_form_quote_winloss" model="ir.ui.view">
+        <field name="name">sale.order.form.quote.winloss</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_mark_quote_lost" type="object" string="Mark Lost" class="btn-secondary"
+                        invisible="state in ('sale','done','cancel')"/>
+                <button name="action_schedule_followup" type="object" string="Schedule Follow-up" class="btn-secondary"
+                        invisible="state in ('sale','done','cancel')"/>
+            </xpath>
+            <xpath expr="//field[@name='client_order_ref']" position="after">
+                <field name="quote_win_state" readonly="1"/>
+                <field name="quote_followup_date"/>
+                <field name="quote_lost_reason_id" options="{'no_create_edit': False}"/>
+                <field name="quote_lost_date" readonly="1"/>
+                <field name="quote_lost_note" placeholder="Why was this quotation lost?"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_quotation_tree_quote_winloss" model="ir.ui.view">
+        <field name="name">sale.order.tree.quote.winloss</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='state']" position="after">
+                <field name="quote_win_state" optional="show"/>
+                <field name="quote_lost_reason_id" optional="show"/>
+                <field name="quote_followup_date" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_search_quote_winloss" model="ir.ui.view">
+        <field name="name">sale.order.search.quote.winloss</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Open Quotes" name="q_open" domain="[('quote_win_state','=','open')]"/>
+                <filter string="Won" name="q_won" domain="[('quote_win_state','=','won')]"/>
+                <filter string="Lost" name="q_lost" domain="[('quote_win_state','=','lost')]"/>
+                <separator/>
+                <filter string="Follow-up Today" name="q_followup_today" domain="[('quote_followup_date','=',context_today())]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Win/Loss" name="grp_win_state" context="{'group_by':'quote_win_state'}"/>
+                    <filter string="Lost Reason" name="grp_lost_reason" context="{'group_by':'quote_lost_reason_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_quote_winloss_analysis" model="ir.actions.act_window">
+        <field name="name">Quote Win/Loss</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="domain">[('state','in',['draft','sent','sale','cancel'])]</field>
+        <field name="context">{'search_default_grp_win_state': 1}</field>
+    </record>
+
+    <menuitem id="menu_quote_winloss_analysis" name="Quote Win/Loss" parent="sale.menu_sale_report" action="action_quote_winloss_analysis" sequence="60"/>
+</odoo>
+
