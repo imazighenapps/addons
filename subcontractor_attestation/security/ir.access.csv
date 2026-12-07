@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_subcontractor.subcontractor_user,subcontractor.subcontractor User,subcontractor.subcontractor,sales_team.group_sale_salesman,crud,
+access_subcontractor.subcontractor_manager,subcontractor.subcontractor Manager,subcontractor.subcontractor,account.group_account_manager,crud,
+access_subcontractor.attestation_user,subcontractor.attestation User,subcontractor.attestation,sales_team.group_sale_salesman,crud,
+access_subcontractor.attestation_manager,subcontractor.attestation Manager,subcontractor.attestation,account.group_account_manager,crud,
+rule_subcontractor.attestation_company,subcontractor.attestation: own company only,subcontractor.attestation,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_subcontractor.subcontractor_company,subcontractor.subcontractor: own company only,subcontractor.subcontractor,,crud,"[('company_id', 'in', company_ids + [False])]"
