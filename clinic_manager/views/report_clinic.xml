@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_clinic_prescription">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;">
+                    <h2 style="text-align:center;">Prescription</h2>
+                    <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;width:50%;"><strong>Patient</strong><br/><t t-esc="o.patient_id.name"/></td>
+                            <td style="padding:8px;border:1px solid #ddd;"><strong>Doctor</strong><br/>Dr <t t-esc="o.doctor_id.name"/><br/>Date: <t t-esc="o.date"/></td>
+                        </tr>
+                    </table>
+                    <table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:13px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Medicine</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Dosage</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Frequency</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Duration</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Instructions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids" t-as="line">
+                                <tr>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="line.medicine_name"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="line.dosage or '-'"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="line.frequency or '-'"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="line.duration or '-'"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="line.instructions or '-'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p style="margin-top:32px;">Doctor signature:</p>
+                    <div style="border:1px solid #ddd;height:110px;width:45%;margin-top:8px;"></div>
+                    <p style="color:#888;font-size:12px;margin-top:24px;">Generated with Clinic Manager Pro.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_clinic_prescription_action" model="ir.actions.report">
+        <field name="name">Prescription</field>
+        <field name="model">clinic.prescription</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">clinic_manager.report_clinic_prescription</field>
+        <field name="binding_model_id" ref="model_clinic_prescription"/>
+        <field name="print_report_name">'Prescription - ' + (object.patient_id.name or '')</field>
+    </record>
+
+    <template id="report_clinic_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;text-align:center;">
+                    <h2>Medical Certificate</h2>
+                    <p style="margin-top:32px;font-size:15px;">
+                        I, the undersigned, Dr <t t-esc="o.doctor_id.name"/>, certify that
+                        <strong><t t-esc="o.patient_id.name"/></strong> was examined on <t t-esc="o.date"/>
+                        and requires a work stoppage from <strong><t t-esc="o.certificate_start"/></strong>
+                        to <strong><t t-esc="o.certificate_end_date"/></strong>
+                        (<t t-esc="o.certificate_days"/> day(s)).
+                    </p>
+                    <p style="margin-top:48px;">Doctor signature:</p>
+                    <div style="border:1px solid #ddd;height:110px;width:45%;margin:8px auto;"></div>
+                    <p style="color:#888;font-size:12px;margin-top:24px;">Generated with Clinic Manager Pro.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_clinic_certificate_action" model="ir.actions.report">
+        <field name="name">Medical Certificate</field>
+        <field name="model">clinic.consultation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">clinic_manager.report_clinic_certificate</field>
+        <field name="binding_model_id" ref="model_clinic_consultation"/>
+        <field name="print_report_name">'Medical Certificate - ' + (object.patient_id.name or '')</field>
+    </record>
+</odoo>
