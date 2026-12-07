@@ -1,67 +1,179 @@
-﻿<!DOCTYPE html>
-<html lang=\"en\">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset=\"UTF-8\"/>
-<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>
-<title>Factur-X Pro - E-invoice XML for Odoo</title>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Factur-X Pro - E-invoice XML for Odoo invoices</title>
+<style>
+  .oc-page { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a2e; }
+  .oc-page *, .oc-page *::before, .oc-page *::after { box-sizing: border-box; }
+  .oc-page .container, .oc-page .container-fluid { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 15px; }
+  .oc-page .container-fluid { max-width: 100%; }
+  .oc-page .row { display: flex; flex-wrap: wrap; margin: 0 -12px; }
+  .oc-page [class*="col-"] { padding: 0 12px; }
+  .oc-page .col-6 { width: 50%; }
+  .oc-page .col-md-3 { width: 25%; }
+  .oc-page .col-md-4 { width: 33.3333%; }
+  .oc-page .col-md-5 { width: 41.6667%; }
+  .oc-page .col-md-6 { width: 50%; }
+  .oc-page .col-md-7 { width: 58.3333%; }
+  .oc-page .img-fluid { max-width: 100%; height: auto; display: block; }
+  .oc-page .d-flex { display: flex; }
+  .oc-page .justify-content-center { justify-content: center; }
+  .oc-page .flex-wrap { flex-wrap: wrap; }
+  .oc-page .align-items-center { align-items: center; }
+  .oc-page .flex-row-reverse { flex-direction: row-reverse; }
+  .oc-page .text-center { text-align: center; }
+  .oc-page .text-muted { color: #6b7280; }
+  .oc-page .mb-2 { margin-bottom: 8px; }
+  .oc-page .mb-3 { margin-bottom: 16px; }
+  .oc-page .mb-4 { margin-bottom: 24px; }
+  .oc-page .mt-2 { margin-top: 8px; }
+  .oc-page .mt-5 { margin-top: 48px; }
+  .oc-page .pl-md-4 { padding-left: 24px; }
+  @media (max-width: 767px) {
+    .oc-page .col-6, .oc-page .col-md-3, .oc-page .col-md-4,
+    .oc-page .col-md-5, .oc-page .col-md-6, .oc-page .col-md-7 { width: 100%; }
+    .oc-page .flex-row-reverse { flex-direction: row; }
+  }
+</style>
 </head>
 <body>
-<div class=\"oc-page\" style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#1a1a2e;\">
-<section style=\"background-color:#05080f;padding:60px 20px 50px;text-align:center;border-radius:8px;margin-bottom:0;\">
-  <div style=\"margin-bottom:16px;\"><span style=\"background-color:rgba(22,163,74,0.14);color:#16A34A;border:1px solid rgba(22,163,74,0.38);padding:6px 18px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;\">Accounting &#8226; Odoo 18 &#8226; 19 &#8226; 20</span></div>
-  <h1 style=\"color:#ffffff;font-size:2.8rem;font-weight:900;letter-spacing:-1px;margin-bottom:16px;line-height:1.15;\">Factur-X Pro</h1>
-  <p style=\"color:rgba(255,255,255,0.75);font-size:1.15rem;max-width:760px;margin:0 auto 30px;line-height:1.7;\">Generate Factur-X / CII (EN 16931) XML for posted customer invoices and refunds, with compliance checks and one-click download.</p>
-  <div style=\"display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:36px;\">
-    <span style=\"background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;\">CII / EN 16931 XML generation</span>
-    <span style=\"background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;\">Missing-data compliance checks</span>
-    <span style=\"background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;\">Attachment + download on invoice</span>
-    <span style=\"background-color:rgba(16,185,129,0.18);color:#d1fae5;border:1px solid rgba(16,185,129,0.35);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:700;\">Community &amp; Enterprise</span>
-  </div>
-  <div style=\"max-width:900px;margin:0 auto;\">
-    <img src=\"screenshot_01_facturx.png\" alt=\"Factur-X Pro - Invoice with Factur-X XML\" style=\"width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 20px 60px rgba(0,0,0,0.5);\"/>
-    <p style=\"color:rgba(255,255,255,0.35);font-size:12px;margin-top:10px;text-align:center;letter-spacing:1px;text-transform:uppercase;\">Posted invoice with Factur-X generation</p>
+<div class="oc-page">
+
+<section class="container-fluid" style="background-color:#05080f;padding:60px 20px 50px;text-align:center;border-radius:8px;margin-bottom:0;">
+  <div class="mb-3"><span style="background-color:#16A34A26;color:#4ADE80;border:1px solid #16A34A66;padding:6px 18px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Accounting &#8226; E-invoicing &#8226; Odoo 18 &#8226; 19 &#8226; 20</span></div>
+  <h1 style="color:#ffffff;font-size:2.8rem;font-weight:900;letter-spacing:-1px;margin-bottom:16px;line-height:1.15;">Factur-X Pro</h1>
+  <p style="color:rgba(255,255,255,0.75);font-size:1.15rem;max-width:760px;margin:0 auto 30px;line-height:1.7;">Generate a Factur-X / CII (EN 16931) XML file from posted customer invoices and refunds, with compliance checks before export and a downloadable attachment stored on the invoice.</p>
+  <div class="d-flex justify-content-center flex-wrap" style="gap:12px;margin-bottom:36px;"><span style="background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">CII / EN 16931 XML in one click</span><span style="background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Compliance checks with missing-data feedback</span><span style="background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">XML attachment stored on the invoice</span><span style="background-color:rgba(16,185,129,0.18);color:#d1fae5;border:1px solid rgba(16,185,129,0.35);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Community &amp; Enterprise</span></div>
+  <div style="max-width:900px;margin:0 auto;">
+    <img src="screenshot_01_facturx.png" alt="Factur-X Pro" class="img-fluid" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 20px 60px rgba(0,0,0,0.5);"/>
+    <p style="color:rgba(255,255,255,0.35);font-size:12px;margin-top:10px;text-align:center;letter-spacing:1px;text-transform:uppercase;">Posted invoice with Factur-X actions</p>
   </div>
 </section>
 
-<section style=\"background-color:#f8faff;border-radius:12px;padding:40px;margin:24px 0 8px;\">
-  <div style=\"max-width:1140px;margin:0 auto;\">
-    <div style=\"background-color:#ffffff;border:1px solid #e9ecef;border-radius:18px;padding:30px 32px;border-left:6px solid #16A34A;\">
-      <span style=\"color:#16A34A;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;\">The challenge</span>
-      <h2 style=\"font-weight:800;color:#1a1a2e;font-size:1.5rem;margin:6px 0 10px;\">E-invoicing data must be complete and structured</h2>
-      <p style=\"color:#6b7280;font-size:15px;line-height:1.75;margin:0;\">Customers and platforms increasingly require structured electronic invoices. Missing VAT, address or invoice references cause rejections and manual rework. Factur-X Pro generates the XML from the invoice you already posted and tells you exactly what is missing before export.</p>
+<section class="container mt-5 mb-4">
+  <div class="text-center mb-4"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;">Built for the teams who need it</h2><p class="text-muted" style="max-width:620px;margin:8px auto 0;font-size:15px;">E-invoice XML for Odoo invoices</p></div>
+  <div class="row"><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">Accountants</div></div></div><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">Finance teams</div></div></div><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">SMBs ready for e-invoicing</div></div></div><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">Odoo integrators</div></div></div></div>
+</section>
+
+<section style="background-color:#f8faff;border-radius:12px;padding:40px;margin-bottom:8px;">
+  <div class="container">
+    <div style="background-color:#ffffff;border:1px solid #e9ecef;border-radius:18px;padding:30px 32px;border-left:6px solid #16A34A;">
+      <span style="color:#16A34A;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;">The challenge</span>
+      <h2 style="font-weight:800;color:#1a1a2e;font-size:1.5rem;margin:6px 0 10px;">E-invoicing data must be complete and structured</h2>
+      <p class="text-muted" style="font-size:15px;line-height:1.75;margin:0;">Customers and platforms increasingly require structured electronic invoices. A missing VAT number, an incomplete address or a wrong reference means rejection and manual rework. Factur-X Pro builds the XML from the invoice you already posted and tells you exactly which fields to fix before you send it.</p>
     </div>
   </div>
 </section>
 
-<section style=\"background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;\">
-  <div style=\"max-width:1140px;margin:0 auto;\">
-    <div style=\"text-align:center;margin-bottom:28px;\"><h2 style=\"font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;\">Everything included</h2><p style=\"color:#6b7280;font-size:14px;\">No external API. No IAP. Works with standard Odoo Accounting.</p></div>
-    <div style=\"display:flex;flex-wrap:wrap;margin:0 -12px;\">
-      <div style=\"width:33.333%;padding:0 12px;box-sizing:border-box;margin-bottom:16px;\"><h5 style=\"font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #16A34A;padding-bottom:8px;margin-bottom:14px;\">Generation</h5><ul style=\"list-style:none;padding:0;margin:0;\"><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Generate CII/EN 16931 XML from posted invoices.</li><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Customer invoices and refunds supported.</li><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>XML stored as attachment on the invoice.</li></ul></div>
-      <div style=\"width:33.333%;padding:0 12px;box-sizing:border-box;margin-bottom:16px;\"><h5 style=\"font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #10b981;padding-bottom:8px;margin-bottom:14px;\">Compliance</h5><ul style=\"list-style:none;padding:0;margin:0;\"><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Checks company/customer VAT and addresses.</li><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Checks invoice number, date, currency, lines.</li><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Clear missing-field message before generation.</li></ul></div>
-      <div style=\"width:33.333%;padding:0 12px;box-sizing:border-box;margin-bottom:16px;\"><h5 style=\"font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #8b5cf6;padding-bottom:8px;margin-bottom:14px;\">Usability</h5><ul style=\"list-style:none;padding:0;margin:0;\"><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>One-click Generate / Download buttons.</li><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Status visible on the invoice form.</li><li style=\"margin-bottom:8px;font-size:13px;color:#4b5563;\"><span style=\"color:#10b981;font-weight:800;margin-right:8px;\">&#10003;</span>Works on Odoo Community &amp; Enterprise.</li></ul></div>
+
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-5 mb-4 mb-md-0">
+        <span style="background-color:#f0fdf4;color:#16A34A;border:1px solid rgba(16,185,129,.3);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;margin-bottom:16px;">Feature 01</span>
+        <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:14px;line-height:1.3;">Generate from the posted invoice</h2>
+        <p class="text-muted" style="font-size:14px;line-height:1.7;margin-bottom:16px;">Post the invoice as usual, then generate the Factur-X XML directly from the invoice form. The XML follows the CII / EN 16931 structure (seller, buyer, lines, taxes, totals, due date) and is stored as an attachment.</p>
+        <ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>One-click generation on posted customer invoices and refunds</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>EN 16931 / CII structured XML (parties, lines, taxes, totals)</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>XML stored as an attachment on the invoice</li></ul>
+      </div>
+      <div class="col-md-7">
+        <img src="screenshot_01_facturx.png" alt="Factur-X Pro - generate XML from a posted invoice" class="img-fluid" loading="lazy" style="width:100%;border-radius:10px;border:1px solid #dbe4ff;box-shadow:0 8px 32px rgba(59,130,246,0.12);"/>
+        <p class="text-muted" style="font-size:12px;margin-top:8px;text-align:center;">Factur-X Pro - generate XML from a posted invoice</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="row align-items-center flex-row-reverse">
+      <div class="col-md-5 mb-4 mb-md-0 pl-md-4">
+        <span style="background-color:#f0fdf4;color:#16A34A;border:1px solid rgba(16,185,129,.3);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;margin-bottom:16px;">Feature 02</span>
+        <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:14px;line-height:1.3;">Compliance checks before export</h2>
+        <p class="text-muted" style="font-size:14px;line-height:1.7;margin-bottom:16px;">Before generating anything, the module checks the data required for a valid electronic invoice: company and customer VAT, addresses, country, invoice number and date, currency and invoice lines. Missing fields are listed clearly.</p>
+        <ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Company VAT and address checks</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Customer address, country and VAT checks</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Invoice date, number, currency and lines verified</li></ul>
+      </div>
+      <div class="col-md-7">
+        <img src="screenshot_02_report.png" alt="Factur-X Pro - the invoice your XML is built from" class="img-fluid" loading="lazy" style="width:100%;border-radius:10px;border:1px solid #dbe4ff;box-shadow:0 8px 32px rgba(59,130,246,0.12);"/>
+        <p class="text-muted" style="font-size:12px;margin-top:8px;text-align:center;">Factur-X Pro - the invoice your XML is built from</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-5 mb-4 mb-md-0">
+        <span style="background-color:#f0fdf4;color:#16A34A;border:1px solid rgba(16,185,129,.3);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;margin-bottom:16px;">Feature 03</span>
+        <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:14px;line-height:1.3;">Download and keep the XML</h2>
+        <p class="text-muted" style="font-size:14px;line-height:1.7;margin-bottom:16px;">Once generated, download the XML any time from the invoice, or keep it attached for audit and sharing with your customer, accountant or platform.</p>
+        <ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Download button on the invoice form</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Status visible: not generated / missing data / generated</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>No external service, no IAP, no subscription</li></ul>
+      </div>
+      <div class="col-md-7">
+        <img src="banner.png" alt="Factur-X Pro - ready for e-invoicing" class="img-fluid" loading="lazy" style="width:100%;border-radius:10px;border:1px solid #dbe4ff;box-shadow:0 8px 32px rgba(59,130,246,0.12);"/>
+        <p class="text-muted" style="font-size:12px;margin-top:8px;text-align:center;">Factur-X Pro - ready for e-invoicing</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section style=\"background-color:#f8faff;border-radius:12px;padding:40px;margin-bottom:8px;\">
-  <div style=\"max-width:1140px;margin:0 auto;\">
-    <h2 style=\"font-weight:800;color:#1a1a2e;font-size:1.5rem;text-align:center;margin-bottom:28px;\">Technical specifications</h2>
-    <div style=\"display:flex;flex-wrap:wrap;margin:0 -12px;\">
-      <div style=\"width:50%;padding:0 12px;box-sizing:border-box;\"><table style=\"width:100%;font-size:13px;border-collapse:collapse;\"><tr style=\"border-bottom:1px solid #e2e8f0;\"><td style=\"padding:10px 0;color:#6b7280;font-weight:600;width:45%;\">Compatibility</td><td style=\"padding:10px 0;color:#1a1a2e;font-weight:700;\">Odoo 18.0 &#8226; 19.0 &#8226; 20.0 (Community &amp; Enterprise)</td></tr><tr style=\"border-bottom:1px solid #e2e8f0;\"><td style=\"padding:10px 0;color:#6b7280;font-weight:600;\">License</td><td style=\"padding:10px 0;color:#1a1a2e;font-weight:700;\">OPL-1</td></tr><tr><td style=\"padding:10px 0;color:#6b7280;font-weight:600;\">Dependencies</td><td style=\"padding:10px 0;color:#1a1a2e;font-weight:700;\">account</td></tr></table></div>
-      <div style=\"width:50%;padding:0 12px;box-sizing:border-box;\"><table style=\"width:100%;font-size:13px;border-collapse:collapse;\"><tr style=\"border-bottom:1px solid #e2e8f0;\"><td style=\"padding:10px 0;color:#6b7280;font-weight:600;width:45%;\">Version</td><td style=\"padding:10px 0;color:#1a1a2e;font-weight:700;\">19.0.1.0.0</td></tr><tr style=\"border-bottom:1px solid #e2e8f0;\"><td style=\"padding:10px 0;color:#6b7280;font-weight:600;\">Category</td><td style=\"padding:10px 0;color:#1a1a2e;font-weight:700;\">Accounting / E-invoicing</td></tr><tr><td style=\"padding:10px 0;color:#6b7280;font-weight:600;\">External services</td><td style=\"padding:10px 0;color:#1a1a2e;font-weight:700;\">None</td></tr></table></div>
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="text-center mb-4"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;">Everything included</h2><p class="text-muted" style="font-size:14px;">No add-ons, no hidden costs. All features are included in one module.</p></div>
+    <div class="row"><div class="col-md-4 mb-4"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #16A34A;padding-bottom:8px;margin-bottom:14px;">Daily operations</h5><ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Generate XML on posted invoices</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Refunds supported</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Attachment history on the invoice</li></ul></div><div class="col-md-4 mb-4"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #10b981;padding-bottom:8px;margin-bottom:14px;">Compliance</h5><ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>VAT and address validation</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Clear missing-field messages</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>EN 16931 totals and tax breakdown</li></ul></div><div class="col-md-4 mb-4"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #8b5cf6;padding-bottom:8px;margin-bottom:14px;">Usability</h5><ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Buttons in the invoice header</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Status fields on the form</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#16A34A;font-weight:800;margin-right:8px;">&#10003;</span>Community & Enterprise</li></ul></div></div>
+  </div>
+</section>
+
+
+<section style="background-color:#f8faff;border-radius:12px;padding:48px 40px;margin-bottom:8px;">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;">A closer look</h2>
+      <p class="text-muted" style="font-size:14px;">Real screens captured on a live Odoo database.</p>
+    </div>
+    <div class="row"><div class="col-md-6 mb-4"><div style="background:#ffffff;border:1px solid #e9eef7;border-radius:12px;padding:14px;height:100%;box-shadow:0 4px 16px rgba(15,23,42,0.04);"><div style="padding:10px 14px;background-color:#16A34A22;border-radius:8px;margin-bottom:12px;"><div style="font-size:16px;line-height:22px;font-weight:700;color:#151765;margin:0;">Invoice form with Factur-X buttons</div></div><a href="screenshot_01_facturx.png" target="_blank" rel="noopener" style="display:block;text-decoration:none;"><img src="screenshot_01_facturx.png" alt="Invoice form with Factur-X buttons" class="img-fluid" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:8px;border:1px solid #e0e7ff;display:block;"/></a></div></div><div class="col-md-6 mb-4"><div style="background:#ffffff;border:1px solid #e9eef7;border-radius:12px;padding:14px;height:100%;box-shadow:0 4px 16px rgba(15,23,42,0.04);"><div style="padding:10px 14px;background-color:#16A34A22;border-radius:8px;margin-bottom:12px;"><div style="font-size:16px;line-height:22px;font-weight:700;color:#151765;margin:0;">Invoice report (XML source data)</div></div><a href="screenshot_02_report.png" target="_blank" rel="noopener" style="display:block;text-decoration:none;"><img src="screenshot_02_report.png" alt="Invoice report (XML source data)" class="img-fluid" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:8px;border:1px solid #e0e7ff;display:block;"/></a></div></div></div>
+  </div>
+</section>
+
+<section style="background-color:#f8faff;border-radius:12px;padding:40px;margin-bottom:8px;">
+  <div class="container">
+    <h2 style="font-weight:800;color:#1a1a2e;font-size:1.5rem;text-align:center;margin-bottom:28px;">Technical specifications</h2>
+    <div class="row">
+      <div class="col-md-6 mb-3"><table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Compatibility</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Odoo 18.0 &#8226; 19.0 &#8226; 20.0 (Community &amp; Enterprise)</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">License</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">OPL-1 (Odoo Proprietary)</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Category</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Accounting / E-invoicing</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Dependencies</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">base, account</td></tr>
+        <tr><td style="padding:10px 0;color:#6b7280;font-weight:600;">External services</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">None required</td></tr>
+      </table></div>
+      <div class="col-md-6 mb-3"><table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Version</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">18.0.1.0.0 / 19.0.1.0.0 / 20.0.1.0.0</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Support &amp; updates</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Included</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Demo data</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Ready to test</td></tr>
+        <tr><td style="padding:10px 0;color:#6b7280;font-weight:600;">Editions</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Community &amp; Enterprise</td></tr>
+      </table></div>
     </div>
   </div>
 </section>
 
-<section style=\"background-color:#0d1b35;border-radius:12px;padding:48px 40px;text-align:center;\">
-  <div style=\"max-width:1140px;margin:0 auto;\">
-    <h2 style=\"color:#ffffff;font-weight:800;font-size:1.6rem;margin-bottom:12px;\">Professional support included</h2>
-    <p style=\"color:rgba(255,255,255,0.6);font-size:15px;max-width:520px;margin:0 auto 20px;line-height:1.7;\">Support, bug fixes and updates. Contact: imazighenapps@gmail.com</p>
-    <span style=\"display:inline-block;background-color:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-weight:700;font-size:0.95rem;padding:12px 26px;border-radius:12px;\">OPL-1 &#8226; Odoo 18.0 &#8226; 19.0 &#8226; 20.0</span>
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="text-center mb-4"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;">Up and running in 4 steps</h2></div>
+    <div class="row"><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#16A34A22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#16A34A;border:2px solid #16A34A66;padding:0;">1</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Install the module</div><div style="font-size:13px;color:#6b7280;text-align:center;">Copy the folder into your addons path and install it from Apps.</div></div><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#16A34A22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#16A34A;border:2px solid #16A34A66;padding:0;">2</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Configure once</div><div style="font-size:13px;color:#6b7280;text-align:center;">Set your company data, bank account or lost reasons. Sensible defaults are provided.</div></div><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#16A34A22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#16A34A;border:2px solid #16A34A66;padding:0;">3</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Run your daily work</div><div style="font-size:13px;color:#6b7280;text-align:center;">Use the dedicated buttons and menus: generate, track, follow up.</div></div><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#16A34A22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#16A34A;border:2px solid #16A34A66;padding:0;">4</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Review and export</div><div style="font-size:13px;color:#6b7280;text-align:center;">Download what you need, filter by status and follow the history.</div></div></div>
   </div>
 </section>
-<footer style=\"text-align:center;padding:24px 0 10px;color:#8b96a8;font-size:12px;\">Factur-X Pro &#8226; Built by Farid SLIMANI &#8226; Odoo 18 &#8226; 19 &#8226; 20</footer>
+
+<section style="background-color:#0d1b35;border-radius:12px;padding:48px 40px;text-align:center;">
+  <div class="container">
+    <h2 style="color:#ffffff;font-weight:800;font-size:1.6rem;margin-bottom:12px;">Professional support included</h2>
+    <p style="color:rgba(255,255,255,0.6);font-size:15px;max-width:520px;margin:0 auto 28px;line-height:1.7;">Purchase includes full support, bug fixes and updates. We respond quickly and help every customer get the most out of the module.</p>
+    <div style="color:#ffffff;font-weight:700;font-size:15px;margin-bottom:20px;">imazighenapps@gmail.com</div>
+    <span style="display:inline-block;background-color:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-weight:700;font-size:0.95rem;padding:12px 26px;border-radius:12px;">OPL-1 &#8226; Odoo 18.0 &#8226; 19.0 &#8226; 20.0 (Community &amp; Enterprise)</span>
+  </div>
+</section>
+
+<footer style="text-align:center;padding:34px 0 10px;color:#8b96a8;font-size:12px;">Factur-X Pro &#8226; Built by Farid SLIMANI &#8226; Odoo 18 &#8226; 19 &#8226; 20</footer>
+
 </div>
 </body>
 </html>

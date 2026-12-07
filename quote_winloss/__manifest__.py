@@ -27,6 +27,7 @@ Know why quotations are lost and follow up at the right time.
         'security/ir.model.access.csv',
         'views/quote_winloss_views.xml',
     ],
+    'images': ['static/description/banner.png'],
     'installable': True,
     'application': False,
     'auto_install': False,
