@@ -169,6 +169,7 @@ class AccountMove(models.Model):
         return xml
 
     def action_generate_facturx(self):
+        notifications = []
         for move in self:
             if move.move_type not in ("out_invoice", "out_refund"):
                 raise UserError(_("Factur-X generation is available only for customer invoices and refunds."))
@@ -180,7 +181,9 @@ class AccountMove(models.Model):
                     "facturx_state": "missing",
                     "facturx_missing_fields": ", ".join(missing),
                 })
-                raise UserError(_("Missing required data for Factur-X: %s") % ", ".join(missing))
+                notifications.append("%s: %s" % (
+                    move.name or _("Invoice"), ", ".join(missing)))
+                continue
             xml = move._facturx_xml()
             fname = (move.name or "invoice").replace("/", "-") + "_facturx.xml"
             attachment = self.env["ir.attachment"].create({
@@ -196,6 +199,17 @@ class AccountMove(models.Model):
                 "facturx_missing_fields": False,
                 "facturx_attachment_id": attachment.id,
             })
+        if notifications:
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "type": "warning",
+                    "title": _("Missing data for Factur-X"),
+                    "message": "\n".join(notifications),
+                    "sticky": True,
+                },
+            }
         return True
 
     def action_download_facturx(self):
