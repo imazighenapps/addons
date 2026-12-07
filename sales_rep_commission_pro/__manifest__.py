@@ -28,8 +28,9 @@ period run in one click, validate it, then pay it.
     'depends': ['base', 'sale_management', 'account'],
     'data': [
         'security/security.xml',
-        'security/ir.access.csv',
+        'security/ir.model.access.csv',
         'views/sales_commission_views.xml',
+        'views/report_commission_statement.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,

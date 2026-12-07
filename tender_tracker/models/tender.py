@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+from datetime import timedelta
+from xml.sax.saxutils import escape as html_escape
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -41,6 +44,8 @@ class Tender(models.Model):
          ("won", "Won"), ("lost", "Lost"), ("cancelled", "Cancelled")],
         default="draft", required=True)
     submitted_date = fields.Datetime(string="Submitted On")
+    last_reminder_date = fields.Date(
+        string="Last Reminder Sent", readonly=True, copy=False)
     lost_reason = fields.Char(string="Lost Reason")
     days_left = fields.Integer(
         string="Days Left", compute="_compute_days_left",
@@ -119,6 +124,43 @@ class Tender(models.Model):
     def action_cancel(self):
         for tender in self:
             tender.status = "cancelled"
+        return True
+
+    @api.model
+    def action_send_deadline_reminders(self):
+        today = fields.Date.context_today(self)
+        tenders = self.search([
+            ("status", "=", "open"),
+            ("submission_deadline", ">=", fields.Datetime.to_string(today)),
+            ("submission_deadline", "<=",
+             fields.Datetime.to_string(today + timedelta(days=7))),
+        ])
+        for tender in tenders:
+            if tender.last_reminder_date == today:
+                continue
+            recipient = tender.user_id.partner_id
+            if not recipient or not recipient.email:
+                continue
+            self.env["mail.mail"].create({
+                "subject": _("Tender deadline in %s day(s): %s")
+                % (tender.days_left, tender.name),
+                "email_to": recipient.email,
+                "body_html": _(
+                    "<p>Reminder: the submission deadline for "
+                    "<strong>%s</strong> (%s) is on %s "
+                    "(%s day(s) left).</p>"
+                    "<p>Checklist progress: %s%%.</p>"
+                ) % (
+                    html_escape(tender.name),
+                    html_escape(tender.reference or "-"),
+                    tender.submission_deadline,
+                    tender.days_left,
+                    round(tender.checklist_progress or 0.0),
+                ),
+                "company_id": tender.company_id.id,
+                "auto_delete": True,
+            })
+            tender.last_reminder_date = today
         return True
 
 

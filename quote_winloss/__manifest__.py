@@ -24,7 +24,7 @@ Know why quotations are lost and follow up at the right time.
     'depends': ['sale_management'],
     'data': [
         'security/security.xml',
-        'security/ir.access.csv',
+        'security/ir.model.access.csv',
         'views/quote_winloss_views.xml',
     ],
     'images': ['static/description/banner.png'],

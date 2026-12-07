@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import base64
+import io
 from xml.sax.saxutils import escape
 
 from odoo import _, api, fields, models
@@ -168,6 +169,34 @@ class AccountMove(models.Model):
 </rsm:CrossIndustryInvoice>"""
         return xml
 
+    def _facturx_hybrid_pdf(self, xml_bytes):
+        """Best-effort hybrid Factur-X PDF: invoice PDF with the XML
+        embedded as an attachment. Returns False when the PDF library
+        or the invoice report is unavailable."""
+        self.ensure_one()
+        try:
+            pdf_content, _fmt = self.env["ir.actions.report"]._render_qweb_pdf(
+                "account.account_invoices", [self.id])
+        except Exception:
+            return False
+        try:
+            try:
+                from pypdf import PdfReader, PdfWriter
+            except ImportError:
+                from PyPDF2 import PdfReader, PdfWriter
+            reader = PdfReader(io.BytesIO(pdf_content))
+            writer = PdfWriter()
+            for page in reader.pages:
+                writer.add_page(page)
+            if not hasattr(writer, "add_attachment"):
+                return False
+            writer.add_attachment("facturx.xml", xml_bytes)
+            out = io.BytesIO()
+            writer.write(out)
+            return out.getvalue()
+        except Exception:
+            return False
+
     def action_generate_facturx(self):
         notifications = []
         for move in self:
@@ -199,6 +228,16 @@ class AccountMove(models.Model):
                 "facturx_missing_fields": False,
                 "facturx_attachment_id": attachment.id,
             })
+            hybrid = move._facturx_hybrid_pdf(xml.encode("utf-8"))
+            if hybrid:
+                self.env["ir.attachment"].create({
+                    "name": fname.replace("_facturx.xml", "_facturx.pdf"),
+                    "type": "binary",
+                    "datas": base64.b64encode(hybrid),
+                    "res_model": move._name,
+                    "res_id": move.id,
+                    "mimetype": "application/pdf",
+                })
         if notifications:
             return {
                 "type": "ir.actions.client",

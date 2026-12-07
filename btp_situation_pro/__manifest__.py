@@ -31,8 +31,9 @@ exactly that, from the contract lines to the customer invoice.
     'depends': ['base', 'account', 'sale_management'],
     'data': [
         'security/security.xml',
-        'security/ir.access.csv',
+        'security/ir.model.access.csv',
         'views/btp_situation_views.xml',
+        'views/report_btp_situation.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,

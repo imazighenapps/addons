@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+from datetime import timedelta
+from xml.sax.saxutils import escape as html_escape
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -143,6 +146,8 @@ class SubcontractorAttestation(models.Model):
         string="Days Until Expiry", compute="_compute_days")
     document_ids = fields.Many2many(
         "ir.attachment", string="Documents")
+    expiry_reminded_date = fields.Date(
+        string="Expiry Reminder Sent", readonly=True, copy=False)
     notes = fields.Text()
 
     @api.depends("expiry_date")
@@ -167,6 +172,56 @@ class SubcontractorAttestation(models.Model):
                     and attestation.expiry_date < attestation.issue_date):
                 raise ValidationError(
                     _("Expiry date must be after issue date."))
+
+    @api.model
+    def _cron_refresh_states(self):
+        today = fields.Date.context_today(self)
+        attestations = self.search([])
+        for attestation in attestations:
+            expected = "valid" if not attestation.expiry_date \
+                or attestation.expiry_date >= today else "expired"
+            if attestation.state != expected:
+                attestation.invalidate_recordset(["state"])
+                attestation.state = expected
+        return True
+
+    @api.model
+    def action_send_expiry_alerts(self):
+        today = fields.Date.context_today(self)
+        attestations = self.search([
+            ("expiry_date", ">=", today),
+            ("expiry_date", "<=", today + timedelta(days=30)),
+        ])
+        for attestation in attestations:
+            if attestation.expiry_reminded_date == today:
+                continue
+            partner = attestation.partner_id
+            if not partner or not partner.email:
+                continue
+            doc_label = _(DOC_TYPE_LABELS.get(
+                attestation.doc_type, attestation.doc_type))
+            self.env["mail.mail"].create({
+                "subject": _("Document expiry reminder: %s expires on %s")
+                % (doc_label, attestation.expiry_date),
+                "email_to": partner.email,
+                "body_html": _(
+                    "<p>Dear %s,</p>"
+                    "<p>Your document <strong>%s</strong> (%s) expires on %s "
+                    "(%s day(s) left).</p>"
+                    "<p>Please send us an updated certificate before this date "
+                    "to keep your subcontractor file compliant.</p>"
+                ) % (
+                    html_escape(partner.display_name),
+                    html_escape(attestation.name),
+                    html_escape(doc_label),
+                    attestation.expiry_date,
+                    attestation.days_until_expiry,
+                ),
+                "company_id": attestation.company_id.id,
+                "auto_delete": True,
+            })
+            attestation.expiry_reminded_date = today
+        return True
 
 
 class BtpSituation(models.Model):

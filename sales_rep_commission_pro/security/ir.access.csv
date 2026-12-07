@@ -8,3 +8,5 @@ access_sales.commission.entry_manager,sales.commission.entry Manager,sales.commi
 rule_sales.commission.entry_company,sales.commission.entry: own company only,sales.commission.entry,,crud,"[('company_id', 'in', company_ids + [False])]"
 rule_sales.commission.rule_company,sales.commission.rule: own company only,sales.commission.rule,,crud,"[('company_id', 'in', company_ids + [False])]"
 rule_sales.commission.run_company,sales.commission.run: own company only,sales.commission.run,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_sales.commission.tier_user,sales.commission.tier User,sales.commission.tier,sales_team.group_sale_salesman,r,
+access_sales.commission.tier_manager,sales.commission.tier Manager,sales.commission.tier,sales_team.group_sale_manager,crud,
