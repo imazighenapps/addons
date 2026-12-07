@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document_epc_qr" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='payment_term']" position="after">
+            <t t-if="o.epc_qr_payload">
+                <div class="mt16 mb16" id="epc_qr_block" style="page-break-inside: avoid;">
+                    <strong>Scan to pay (SEPA EPC QR)</strong>
+                    <div class="row mt8">
+                        <div class="col-3">
+                            <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', o.epc_qr_payload, 180, 180)"
+                                 alt="EPC QR" style="width:180px;height:180px;"/>
+                        </div>
+                        <div class="col-9">
+                            <div><span class="text-muted">IBAN:</span> <span t-esc="o.epc_qr_iban"/></div>
+                            <t t-if="o.epc_qr_bic"><div><span class="text-muted">BIC:</span> <span t-esc="o.epc_qr_bic"/></div></t>
+                            <div><span class="text-muted">Amount:</span> <span t-esc="('%.2f %s') % (o.amount_residual, o.currency_id.name)"/></div>
+                            <div><span class="text-muted">Reference:</span> <span t-esc="o.payment_reference or o.name"/></div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>
