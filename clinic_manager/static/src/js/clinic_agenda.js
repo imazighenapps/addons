@@ -110,12 +110,13 @@ export class ClinicAgenda extends Component {
                 const e = new Date((r.date_end || r.date_start).replace(" ", "T"));
                 const dayIndex = Math.floor((new Date(s.getFullYear(), s.getMonth(), s.getDate()) - new Date(start.getFullYear(), start.getMonth(), start.getDate())) / 86400000);
                 const topMin = Math.max(0, (s.getHours() * 60 + s.getMinutes()) - DAY_START * 60);
-                const heightMin = Math.max(30, (e - s) / 60000);
+                const heightMin = Math.max(15, (e - s) / 60000);
                 return {
                     id: r.id,
                     dayIndex,
                     top: (topMin / 60) * PX_PER_HOUR,
-                    height: Math.max(36, (heightMin / 60) * PX_PER_HOUR),
+                    height: Math.max(28, (heightMin / 60) * PX_PER_HOUR),
+                    showDoctor: heightMin >= 45,
                     time: `${pad(s.getHours())}:${pad(s.getMinutes())}`,
                     patient: r.patient_id ? r.patient_id[1] : "",
                     doctor: r.doctor_id ? r.doctor_id[1] : "",

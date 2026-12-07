@@ -29,6 +29,12 @@
             <field name="phone">+32 470 00 00 02</field>
         </record>
 
+        <record id="partner_patient_demo_3" model="res.partner">
+            <field name="name">Sofia Martin</field>
+            <field name="email">sofia.martin@example.com</field>
+            <field name="phone">+32 470 00 00 03</field>
+        </record>
+
         <record id="patient_demo_1" model="clinic.patient">
             <field name="partner_id" ref="partner_patient_demo_1"/>
             <field name="birth_date" eval="datetime.now().date()"/>
@@ -40,7 +46,7 @@
             <field name="insurance_partner_id" ref="partner_mutuelle_demo"/>
             <field name="insurance_rate">70</field>
             <field name="data_consent">True</field>
-            <field name="consent_date" eval="datetime.date.today()"/>
+            <field name="consent_date" eval="datetime.now().date()"/>
         </record>
         <record id="patient_demo_2" model="clinic.patient">
             <field name="partner_id" ref="partner_patient_demo_2"/>
@@ -50,6 +56,17 @@
             <field name="insurance_name">Demo Mutuelle</field>
             <field name="insurance_partner_id" ref="partner_mutuelle_demo"/>
             <field name="insurance_rate">100</field>
+        </record>
+
+        <record id="patient_demo_3" model="clinic.patient">
+            <field name="partner_id" ref="partner_patient_demo_3"/>
+            <field name="birth_date" eval="datetime.now().date()"/>
+            <field name="gender">female</field>
+            <field name="blood_type">B+</field>
+            <field name="allergies">Sulfonamides</field>
+            <field name="insurance_name">Demo Mutuelle</field>
+            <field name="insurance_partner_id" ref="partner_mutuelle_demo"/>
+            <field name="insurance_rate">70</field>
         </record>
 
         <record id="vaccination_demo_1" model="clinic.vaccination">
@@ -63,15 +80,40 @@
         <record id="appointment_demo_today" model="clinic.appointment">
             <field name="patient_id" ref="patient_demo_1"/>
             <field name="doctor_id" ref="user_doctor_demo"/>
-            <field name="date_start" eval="datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)"/>
-            <field name="date_end" eval="datetime.now().replace(hour=10, minute=30, second=0, microsecond=0)"/>
+            <field name="date_start" eval="datetime.now().replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="datetime.now().replace(hour=9, minute=30, second=0, microsecond=0)"/>
             <field name="appointment_type">consultation</field>
             <field name="reason">Seasonal flu symptoms</field>
             <field name="fee_amount">50</field>
-            <field name="status">scheduled</field>
+            <field name="status">in_consultation</field>
+            <field name="ticket_number">T-01</field>
             <field name="weight_kg">68</field>
             <field name="height_cm">170</field>
             <field name="temperature_c">38.2</field>
+        </record>
+
+        <record id="appointment_demo_today_2" model="clinic.appointment">
+            <field name="patient_id" ref="patient_demo_2"/>
+            <field name="doctor_id" ref="user_doctor_demo"/>
+            <field name="date_start" eval="datetime.now().replace(hour=9, minute=30, second=0, microsecond=0)"/>
+            <field name="date_end" eval="datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="appointment_type">control</field>
+            <field name="reason">Annual check-up follow-up</field>
+            <field name="fee_amount">50</field>
+            <field name="status">arrived</field>
+            <field name="ticket_number">T-02</field>
+        </record>
+
+        <record id="appointment_demo_today_3" model="clinic.appointment">
+            <field name="patient_id" ref="patient_demo_3"/>
+            <field name="doctor_id" ref="user_doctor_demo"/>
+            <field name="date_start" eval="datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="datetime.now().replace(hour=10, minute=30, second=0, microsecond=0)"/>
+            <field name="appointment_type">consultation</field>
+            <field name="reason">Persistent cough</field>
+            <field name="fee_amount">50</field>
+            <field name="status">arrived</field>
+            <field name="ticket_number">T-03</field>
         </record>
 
         <record id="consultation_demo_done" model="clinic.consultation">
