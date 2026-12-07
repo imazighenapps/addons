@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import calendar
 from datetime import date
+from xml.sax.saxutils import escape as html_escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -124,6 +125,12 @@ class RentLease(models.Model):
             lease.state = "ended"
         return True
 
+    @api.model
+    def action_generate_monthly_receipts(self):
+        leases = self.search([("state", "=", "active")])
+        leases.action_generate_current_receipt()
+        return True
+
 
 class RentReceipt(models.Model):
     _name = "rent.receipt"
@@ -166,6 +173,8 @@ class RentReceipt(models.Model):
         string="Overdue", compute="_compute_overdue")
     invoice_id = fields.Many2one(
         "account.move", string="Customer Invoice", readonly=True, copy=False)
+    reminder_sent_date = fields.Date(
+        string="Last Reminder Sent", readonly=True, copy=False)
     notes = fields.Text()
 
     @api.depends("rent_amount", "charges_amount")
@@ -258,4 +267,42 @@ class RentReceipt(models.Model):
                 raise ValidationError(
                     _("Receipts linked to an invoice cannot be cancelled."))
             receipt.status = "cancelled"
+        return True
+
+    @api.model
+    def action_send_overdue_reminders(self):
+        today = fields.Date.context_today(self)
+        receipts = self.search([
+            ("paid", "=", False),
+            ("status", "=", "issued"),
+            ("due_date", "<", today),
+        ])
+        for receipt in receipts:
+            if receipt.reminder_sent_date and \
+                    (today - receipt.reminder_sent_date).days < 7:
+                continue
+            tenant = receipt.tenant_id
+            if not tenant or not tenant.email:
+                continue
+            period = "%s - %s" % (receipt.period_start, receipt.period_end)
+            self.env["mail.mail"].create({
+                "subject": _("Rent payment reminder - %s") % period,
+                "email_to": tenant.email,
+                "body_html": _(
+                    "<p>Dear %s,</p>"
+                    "<p>Our records show that the rent for %s "
+                    "(%s) amounting to %s %s is still unpaid, due on %s.</p>"
+                    "<p>Thank you for arranging payment as soon as possible.</p>"
+                ) % (
+                    html_escape(tenant.display_name),
+                    html_escape(receipt.property_name or receipt.lease_id.name),
+                    period,
+                    receipt.amount_total,
+                    html_escape(receipt.currency_id.name or ""),
+                    receipt.due_date,
+                ),
+                "company_id": receipt.company_id.id,
+                "auto_delete": True,
+            })
+            receipt.reminder_sent_date = today
         return True

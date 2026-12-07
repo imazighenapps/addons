@@ -63,3 +63,15 @@ class TestBtpSituationPro(TransactionCase):
             line.quantity_cumulative = 1.0
         with self.assertRaises(Exception):
             second.action_validate()
+
+    def test_situation_report_renders(self):
+        situation = self._make_situation("Situation 1", "2026-01-31", [40.0, 10.0])
+        situation.action_validate()
+        report = self.env.ref("btp_situation_pro.report_btp_situation_action")
+        result = self.env["ir.actions.report"]._render_qweb_html(
+            report.id, [situation.id])
+        html = result[0] if isinstance(result, tuple) else result
+        if isinstance(html, bytes):
+            html = html.decode("utf-8", errors="ignore")
+        self.assertIn("Demo site contract", html)
+        self.assertIn("3800", html.replace("\xa0", " "))

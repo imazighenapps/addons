@@ -33,6 +33,7 @@ printable receipts, payment tracking and automatic customer invoices.
         'security/ir.model.access.csv',
         'views/rent_quittance_views.xml',
         'views/report_rent_receipt.xml',
+        'data/cron.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_btp_situation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;">
+                    <h2 style="text-align:center;">Progress Billing (Situation de Travaux)</h2>
+                    <p style="text-align:center;color:#555;">
+                        <t t-esc="o.name"/> &#8212; <t t-esc="o.contract_id.name"/><br/>
+                        Period: <t t-esc="o.date_from"/> to <t t-esc="o.date_to"/>
+                    </p>
+                    <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;width:50%;"><strong>Customer</strong><br/><t t-esc="o.partner_id.display_name"/></td>
+                            <td style="padding:8px;border:1px solid #ddd;"><strong>Contract</strong><br/><t t-esc="o.contract_id.name"/> (<t t-esc="o.contract_id.reference or '-'"/>)</td>
+                        </tr>
+                    </table>
+                    <table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:13px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Designation</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Previously Billed</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Cumulative Qty</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Period Qty</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Unit Price</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Period Amount</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Cumulative Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids.sorted(key=lambda l: l.contract_line_id.sequence)" t-as="line">
+                                <tr>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="line.name"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % line.quantity_previously_billed"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % line.quantity_cumulative"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % line.quantity_period"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % line.unit_price"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % line.amount_period"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % line.amount_cumulative"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <table style="width:40%;border-collapse:collapse;margin-top:20px;margin-left:auto;font-size:13px;">
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;">Cumulative work done</td>
+                            <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % o.gross_cumulative"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;">Work done this period</td>
+                            <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % o.gross_period"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;">Guarantee retention (<t t-esc="o.contract_id.retention_rate"/>%)</td>
+                            <td style="padding:8px;border:1px solid #ddd;text-align:right;">- <t t-esc="'%.2f' % o.retention_amount"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;">Advance deduction</td>
+                            <td style="padding:8px;border:1px solid #ddd;text-align:right;">- <t t-esc="'%.2f' % o.advance_deduction"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #ddd;"><strong>Net amount (untaxed)</strong></td>
+                            <td style="padding:8px;border:1px solid #ddd;text-align:right;"><strong><t t-esc="'%.2f' % o.net_amount"/></strong></td>
+                        </tr>
+                    </table>
+                    <table style="width:100%;margin-top:48px;font-size:13px;">
+                        <tr>
+                            <td style="width:50%;padding:12px;border:1px solid #ddd;height:110px;vertical-align:top;">The contractor<br/><br/>Signature:</td>
+                            <td style="width:50%;padding:12px;border:1px solid #ddd;vertical-align:top;">The customer<br/><br/>Signature:</td>
+                        </tr>
+                    </table>
+                    <p style="color:#888;font-size:12px;margin-top:24px;">Generated with BTP Progress Billing Pro.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_btp_situation_action" model="ir.actions.report">
+        <field name="name">Progress Billing</field>
+        <field name="model">btp.situation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">btp_situation_pro.report_btp_situation</field>
+        <field name="binding_model_id" ref="model_btp_situation"/>
+        <field name="print_report_name">'Situation - ' + (object.name or '')</field>
+    </record>
+</odoo>

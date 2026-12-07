@@ -8,22 +8,33 @@ class TestInvoiceEpcQr(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.bank = cls.env['res.bank'].create({'name': 'Test Bank', 'bic': 'TESTBICX'})
-        bank_vals = {
-            'partner_id': cls.env.company.partner_id.id,
-            'bank_id': cls.bank.id,
-        }
-        # acc_number renamed to account_number in Odoo 20
-        if 'acc_number' in cls.env['res.partner.bank']._fields:
-            bank_vals['acc_number'] = 'BE68539007547034'
-        else:
-            bank_vals['account_number'] = 'BE68539007547034'
-        cls.partner_bank = cls.env['res.partner.bank'].create(bank_vals)
+        # Use an existing (trusted) company bank account when available:
+        # newly created company bank accounts are not trusted by
+        # account.move and would be rejected.
+        cls.partner_bank = cls.env['res.partner.bank'].search([
+            ('partner_id', '=', cls.env.company.partner_id.id)], limit=1)
+        if not cls.partner_bank:
+            cls.bank = cls.env['res.bank'].create({'name': 'Test Bank', 'bic': 'TESTBICX'})
+            bank_vals = {
+                'partner_id': cls.env.company.partner_id.id,
+                'bank_id': cls.bank.id,
+            }
+            if 'acc_number' in cls.env['res.partner.bank']._fields:
+                bank_vals['acc_number'] = 'BE68539007547034'
+            else:
+                bank_vals['account_number'] = 'BE68539007547034'
+            cls.partner_bank = cls.env['res.partner.bank'].create(bank_vals)
         cls.partner = cls.env['res.partner'].create({'name': 'Customer'})
-        cls.product = cls.env['product.product'].create({'name': 'Service', 'type': 'service', 'list_price': 100.0})
+        prod_vals = {'name': 'Service', 'type': 'service', 'list_price': 100.0}
+        _f = cls.env['product.product']._fields
+        if 'purchase_line_warn' in _f: prod_vals['purchase_line_warn'] = 'no-message'
+        if 'sale_line_warn' in _f: prod_vals['sale_line_warn'] = 'no-message'
+        cls.product = cls.env['product.product'].create(prod_vals)
         cls.journal = cls.env['account.journal'].search([('type', '=', 'sale')], limit=1)
 
     def test_payload_generated(self):
+        if not self.partner_bank:
+            self.skipTest("no company bank account in test DB")
         move = self.env['account.move'].create({
             'move_type': 'out_invoice',
             'partner_id': self.partner.id,

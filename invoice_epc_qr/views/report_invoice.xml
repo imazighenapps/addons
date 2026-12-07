@@ -7,8 +7,14 @@
                     <strong>Scan to pay (SEPA EPC QR)</strong>
                     <div class="row mt8">
                         <div class="col-3">
-                            <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(o.epc_qr_payload), 180, 180)"
-                                 alt="EPC QR" style="width:180px;height:180px;"/>
+                            <t t-if="o.epc_qr_image">
+                                <img t-att-src="'data:image/svg+xml;base64,%s' % o.epc_qr_image.decode('utf-8')"
+                                     alt="EPC QR" style="width:180px;height:180px;"/>
+                            </t>
+                            <t t-else="">
+                                <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(o.epc_qr_payload), 180, 180)"
+                                     alt="EPC QR" style="width:180px;height:180px;"/>
+                            </t>
                         </div>
                         <div class="col-9">
                             <div><span class="text-muted">IBAN:</span> <span t-esc="o.epc_qr_iban"/></div>
