@@ -217,7 +217,6 @@ class SubcontractorAttestation(models.Model):
                     attestation.expiry_date,
                     attestation.days_until_expiry,
                 ),
-                "company_id": attestation.company_id.id,
                 "auto_delete": True,
             })
             attestation.expiry_reminded_date = today

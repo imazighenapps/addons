@@ -157,7 +157,6 @@ class Tender(models.Model):
                     tender.days_left,
                     round(tender.checklist_progress or 0.0),
                 ),
-                "company_id": tender.company_id.id,
                 "auto_delete": True,
             })
             tender.last_reminder_date = today
