@@ -20,9 +20,17 @@ class SalesCommissionRule(models.Model):
         "product.product", string="Product (optional)")
     category_id = fields.Many2one(
         "product.category", string="Product Category (optional)")
-    rate = fields.Float(string="Commission (%)", required=True, default=0.0)
+    rate = fields.Float(string="Commission (%)", required=True, default=0.0,
+        help="Flat rate applied when the rule has no tiers below.")
+    tier_ids = fields.One2many(
+        "sales.commission.tier", "rule_id", string="Marginal Tiers",
+        help="Optional marginal brackets: each rate applies to the portion "
+             "of the cumulative amount between its threshold and the next "
+             "tier. Add a tier from 0 for the first bracket.")
     company_id = fields.Many2one(
         "res.company", required=True, default=lambda self: self.env.company)
+    currency_id = fields.Many2one(
+        related="company_id.currency_id", store=True, readonly=True)
     active = fields.Boolean(default=True)
 
     @api.constrains("rate")
@@ -47,6 +55,34 @@ class SalesCommissionRule(models.Model):
         elif self.category_id:
             return -1
         return score
+
+
+class SalesCommissionTier(models.Model):
+    _name = "sales.commission.tier"
+    _description = "Sales Commission Tier"
+    _order = "rule_id, from_amount, sequence"
+
+    rule_id = fields.Many2one(
+        "sales.commission.rule", required=True, ondelete="cascade")
+    company_id = fields.Many2one(
+        related="rule_id.company_id", store=True, readonly=True)
+    currency_id = fields.Many2one(
+        related="rule_id.currency_id", store=True, readonly=True)
+    sequence = fields.Integer(default=10)
+    from_amount = fields.Monetary(
+        string="From Cumulative Amount", currency_field="currency_id",
+        required=True, default=0.0,
+        help="Cumulative invoiced base from which this rate applies.")
+    rate = fields.Float(string="Rate (%)", required=True, default=0.0)
+
+    @api.constrains("rate", "from_amount")
+    def _check_values(self):
+        for tier in self:
+            if tier.rate < 0 or tier.rate > 100:
+                raise ValidationError(
+                    _("Commission rate must be between 0 and 100."))
+            if tier.from_amount < 0:
+                raise ValidationError(_("Tier threshold cannot be negative."))
 
 
 class SalesCommissionRun(models.Model):
@@ -97,6 +133,38 @@ class SalesCommissionRun(models.Model):
                 best, best_score = rule, score
         return best if best_score >= 0 else self.env["sales.commission.rule"]
 
+    def _marginal_commission(self, rule, cum_before, base):
+        tiers = rule.tier_ids.sorted(
+            key=lambda t: (t.from_amount, t.sequence, t.id))
+        if not tiers:
+            return base * rule.rate / 100.0, rule.rate
+        if base < 0:
+            applicable = tiers[0]
+            for tier in tiers:
+                if cum_before >= tier.from_amount:
+                    applicable = tier
+            return base * applicable.rate / 100.0, applicable.rate
+        amount = 0.0
+        remaining = base
+        pos = cum_before
+        if pos < tiers[0].from_amount:
+            skip = min(remaining, tiers[0].from_amount - pos)
+            remaining -= skip
+            pos += skip
+        for i, tier in enumerate(tiers):
+            if remaining <= 0:
+                break
+            if pos < tier.from_amount:
+                continue
+            upper = tiers[i + 1].from_amount if i + 1 < len(tiers) else None
+            taxable = remaining if upper is None else min(
+                remaining, max(0.0, upper - pos))
+            amount += taxable * tier.rate / 100.0
+            remaining -= taxable
+            pos += taxable
+        effective_rate = amount * 100.0 / base if base else 0.0
+        return amount, effective_rate
+
     def action_compute(self):
         for run in self:
             if run.state != "draft":
@@ -111,7 +179,10 @@ class SalesCommissionRun(models.Model):
                 ("invoice_date", "<=", run.date_end),
                 ("user_id", "!=", False),
             ])
+            moves = moves.sorted(
+                key=lambda m: (m.invoice_date.isoformat() if m.invoice_date else "", m.id))
             vals_list = []
+            cumulative = {}
             for move in moves:
                 seller = move.user_id
                 for line in move.invoice_line_ids.filtered(lambda l: l.product_id):
@@ -123,6 +194,11 @@ class SalesCommissionRun(models.Model):
                     base = (line.credit or 0.0) - (line.debit or 0.0)
                     if not base:
                         continue
+                    key = (seller.id, rule.id)
+                    cum_before = cumulative.get(key, 0.0)
+                    _amount, effective_rate = run._marginal_commission(
+                        rule, cum_before, base)
+                    cumulative[key] = max(0.0, cum_before + base)
                     vals_list.append({
                         "run_id": run.id,
                         "seller_id": seller.id,
@@ -131,7 +207,7 @@ class SalesCommissionRun(models.Model):
                         "rule_id": rule.id,
                         "product_id": line.product_id.id,
                         "base_amount": base,
-                        "rate": rule.rate,
+                        "rate": effective_rate,
                     })
             if vals_list:
                 self.env["sales.commission.entry"].create(vals_list)

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_commission_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;">
+                    <h2 style="text-align:center;">Commission Statement</h2>
+                    <p style="text-align:center;color:#555;">
+                        <t t-esc="o.name"/> &#8212; <t t-esc="o.date_start"/> to <t t-esc="o.date_end"/>
+                    </p>
+                    <table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:13px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Salesperson</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Customer</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Invoice</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:left;">Product</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Base</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Rate %</th>
+                                <th style="padding:8px;border:1px solid #ddd;text-align:right;">Commission</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.entry_ids.sorted(key=lambda e: (e.seller_id.name, e.id))" t-as="entry">
+                                <tr>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="entry.seller_id.name"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="entry.partner_id.display_name if entry.partner_id else '-'"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="entry.move_id.name"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;"><t t-esc="entry.product_id.display_name if entry.product_id else '-'"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % entry.base_amount"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % entry.rate"/></td>
+                                    <td style="padding:8px;border:1px solid #ddd;text-align:right;"><t t-esc="'%.2f' % entry.commission_amount"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p style="text-align:right;font-size:15px;margin-top:16px;">
+                        <strong>Total commission: <t t-esc="'%.2f' % o.total_amount"/></strong>
+                    </p>
+                    <p style="color:#888;font-size:12px;margin-top:24px;">Generated with Sales Rep Commission Pro.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_commission_statement_action" model="ir.actions.report">
+        <field name="name">Commission Statement</field>
+        <field name="model">sales.commission.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sales_rep_commission_pro.report_commission_statement</field>
+        <field name="binding_model_id" ref="model_sales_commission_run"/>
+        <field name="print_report_name">'Commission Statement - ' + (object.name or '')</field>
+    </record>
+</odoo>

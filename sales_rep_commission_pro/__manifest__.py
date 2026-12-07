@@ -30,6 +30,7 @@ period run in one click, validate it, then pay it.
         'security/security.xml',
         'security/ir.model.access.csv',
         'views/sales_commission_views.xml',
+        'views/report_commission_statement.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,

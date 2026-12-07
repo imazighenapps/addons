@@ -10,7 +10,11 @@ class TestQuoteWinloss(TransactionCase):
         super().setUpClass()
         cls.partner = cls.env['res.partner'].create({'name': 'Customer'})
         cls.reason = cls.env['quote.lost.reason'].create({'name': 'Price too high'})
-        cls.product = cls.env['product.product'].create({'name': 'Service', 'type': 'service', 'list_price': 50})
+        prod_vals = {'name': 'Service', 'type': 'service', 'list_price': 50}
+        _f = cls.env['product.product']._fields
+        if 'purchase_line_warn' in _f: prod_vals['purchase_line_warn'] = 'no-message'
+        if 'sale_line_warn' in _f: prod_vals['sale_line_warn'] = 'no-message'
+        cls.product = cls.env['product.product'].create(prod_vals)
 
     def test_mark_lost_sets_reason_and_date(self):
         order = self.env['sale.order'].create({

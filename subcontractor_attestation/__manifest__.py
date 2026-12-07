@@ -33,6 +33,7 @@ missing or expired.
         'security/security.xml',
         'security/ir.model.access.csv',
         'views/subcontractor_attestation_views.xml',
+        'data/cron.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,

@@ -30,6 +30,7 @@ deadlines with a live days-left counter, a submission checklist
         'security/security.xml',
         'security/ir.model.access.csv',
         'views/tender_views.xml',
+        'data/cron.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,

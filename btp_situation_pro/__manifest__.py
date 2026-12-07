@@ -33,6 +33,7 @@ exactly that, from the contract lines to the customer invoice.
         'security/security.xml',
         'security/ir.model.access.csv',
         'views/btp_situation_views.xml',
+        'views/report_btp_situation.xml',
     ],
     'images': ['static/description/banner.png'],
     'installable': True,
