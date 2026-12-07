@@ -32,7 +32,7 @@
                         </div>
                         <div t-foreach="this.appointmentsOfDay(day.index)" t-as="appt" t-key="appt.id" t-att-class="'position-absolute rounded p-1 text-white overflow-hidden ' + this.statusClass(appt.status)" t-att-style="'left:3%;width:94%;top:' + appt.top + 'px;height:' + appt.height + 'px;z-index:2;cursor:pointer;font-size:.78rem;line-height:1.25;'" t-on-click="() => this.openAppointment(appt.id)">
                             <div class="fw-bold text-truncate"><t t-esc="appt.time"/> <t t-esc="appt.patient"/></div>
-                            <div class="text-truncate opacity-75" t-esc="appt.doctor"/>
+                            <div t-if="appt.showDoctor" class="text-truncate opacity-75" t-esc="appt.doctor"/>
                         </div>
                     </div>
                 </div>
