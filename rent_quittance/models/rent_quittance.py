@@ -301,7 +301,6 @@ class RentReceipt(models.Model):
                     html_escape(receipt.currency_id.name or ""),
                     receipt.due_date,
                 ),
-                "company_id": receipt.company_id.id,
                 "auto_delete": True,
             })
             receipt.reminder_sent_date = today
