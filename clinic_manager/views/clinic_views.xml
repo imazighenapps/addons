@@ -132,6 +132,7 @@
         <field name="arch" type="xml">
             <list string="Appointments">
                 <field name="date_start"/>
+                <field name="ticket_number" optional="show"/>
                 <field name="patient_id"/>
                 <field name="doctor_id"/>
                 <field name="appointment_type"/>
@@ -519,7 +520,21 @@
     </record>
 
     <menuitem id="menu_clinic_root" name="Clinic Manager" sequence="95"/>
+    <record id="action_clinic_waiting_room" model="ir.actions.client">
+        <field name="name">Waiting Room Display</field>
+        <field name="tag">clinic_waiting_room</field>
+        <field name="res_model">clinic.appointment</field>
+    </record>
+
+    <record id="action_clinic_agenda" model="ir.actions.client">
+        <field name="name">Clinic Agenda</field>
+        <field name="tag">clinic_agenda</field>
+        <field name="res_model">clinic.appointment</field>
+    </record>
+
     <menuitem id="menu_clinic_dashboard" name="Dashboard" parent="menu_clinic_root" action="action_clinic_dashboard" sequence="5"/>
+    <menuitem id="menu_clinic_agenda" name="Agenda" parent="menu_clinic_root" action="action_clinic_agenda" sequence="7"/>
+    <menuitem id="menu_clinic_waiting_room" name="Waiting Room" parent="menu_clinic_root" action="action_clinic_waiting_room" sequence="6"/>
     <menuitem id="menu_clinic_patient" name="Patients" parent="menu_clinic_root" action="action_clinic_patient" sequence="10"/>
     <menuitem id="menu_clinic_appointment" name="Appointments" parent="menu_clinic_root" action="action_clinic_appointment" sequence="20"/>
     <menuitem id="menu_clinic_consultation" name="Consultations" parent="menu_clinic_root" action="action_clinic_consultation" sequence="30"/>

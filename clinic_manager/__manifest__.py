@@ -51,6 +51,10 @@ live OWL dashboard for the reception desk.
         'web.assets_backend': [
             'clinic_manager/static/src/js/clinic_dashboard.js',
             'clinic_manager/static/src/components/clinic_dashboard.xml',
+            'clinic_manager/static/src/js/clinic_waiting_room.js',
+            'clinic_manager/static/src/components/clinic_waiting_room.xml',
+            'clinic_manager/static/src/js/clinic_agenda.js',
+            'clinic_manager/static/src/components/clinic_agenda.xml',
         ],
     },
     'demo': ['demo/demo.xml'],

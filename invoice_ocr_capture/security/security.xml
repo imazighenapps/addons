@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_invoice_ocr_capture_company" model="ir.rule">
+        <field name="name">Invoice OCR Capture multi-company</field>
+        <field name="model_id" ref="model_invoice_ocr_capture"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_invoice_ocr_provider_company" model="ir.rule">
+        <field name="name">Invoice OCR Provider multi-company</field>
+        <field name="model_id" ref="model_invoice_ocr_provider"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
