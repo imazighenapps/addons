@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_btp.contract_user,btp.contract User,btp.contract,sales_team.group_sale_salesman,crud,
+access_btp.contract_manager,btp.contract Manager,btp.contract,account.group_account_manager,crud,
+access_btp.contract.line_user,btp.contract.line User,btp.contract.line,sales_team.group_sale_salesman,crud,
+access_btp.contract.line_manager,btp.contract.line Manager,btp.contract.line,account.group_account_manager,crud,
+access_btp.situation_user,btp.situation User,btp.situation,sales_team.group_sale_salesman,crud,
+access_btp.situation_manager,btp.situation Manager,btp.situation,account.group_account_manager,crud,
+access_btp.situation.line_user,btp.situation.line User,btp.situation.line,sales_team.group_sale_salesman,crud,
+access_btp.situation.line_manager,btp.situation.line Manager,btp.situation.line,account.group_account_manager,crud,
+rule_btp.contract_company,btp.contract: own company only,btp.contract,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_btp.contract.line_company,btp.contract.line: own company only,btp.contract.line,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_btp.situation_company,btp.situation: own company only,btp.situation,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_btp.situation.line_company,btp.situation.line: own company only,btp.situation.line,,crud,"[('company_id', 'in', company_ids + [False])]"
