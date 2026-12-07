@@ -48,6 +48,12 @@ with parts and labour, quality check, delivery and invoicing.
     'images': [
         'static/description/banner.png',
         'static/description/icon.png',
+        'static/description/screenshot_01_dashboard.png',
+        'static/description/screenshot_02_orders.png',
+        'static/description/screenshot_03_vehicle.png',
+        'static/description/screenshot_04_inspection.png',
+        'static/description/screenshot_05_order.png',
+        'static/description/screenshot_06_estimate.png',
     ],
     'installable': True,
     'application': True,
