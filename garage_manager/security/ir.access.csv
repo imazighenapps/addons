@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_garage_vehicle_user,garage.vehicle.user,garage.vehicle,group_garage_user,crud,
+access_garage_vehicle_manager,garage.vehicle.manager,garage.vehicle,group_garage_manager,crud,
+access_garage_order_user,garage.repair.order.user,garage.repair.order,group_garage_user,crud,
+access_garage_order_manager,garage.repair.order.manager,garage.repair.order,group_garage_manager,crud,
+access_garage_order_line_user,garage.order.line.user,garage.order.line,group_garage_user,crud,
+access_garage_inspection_user,garage.inspection.line.user,garage.inspection.line,group_garage_user,crud,
+access_garage_service_user,garage.service.type.user,garage.service.type,group_garage_user,r,
+access_garage_service_manager,garage.service.type.manager,garage.service.type,group_garage_manager,crud,
+access_garage_checklist_user,garage.checklist.item.user,garage.checklist.item,group_garage_user,r,
+access_garage_checklist_manager,garage.checklist.item.manager,garage.checklist.item,group_garage_manager,crud,
+access_garage_bay_user,garage.bay.user,garage.bay,group_garage_user,r,
+access_garage_bay_manager,garage.bay.manager,garage.bay,group_garage_manager,crud,
+rule_garage_order_company,Garage orders: multi-company,garage.repair.order,,crud,"[('company_id', 'in', company_ids)]"
+rule_garage_vehicle_company,Garage vehicles: multi-company,garage.vehicle,,crud,"[('company_id', 'in', company_ids)]"

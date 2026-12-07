@@ -113,6 +113,18 @@ class TestClinicManager(TransactionCase):
         self.env["clinic.vaccination"].action_send_vaccination_reminders()
         self.assertEqual(vaccination.reminder_sent_date, date.today())
 
+    def test_check_in_assigns_ticket_and_waiting_room_data(self):
+        start = datetime.now().replace(minute=0, second=0, microsecond=0) \
+            + timedelta(days=1)
+        appointment = self._appointment(start)
+        appointment.action_check_in()
+        self.assertTrue(appointment.ticket_number)
+        self.assertTrue(appointment.ticket_number.startswith("T-"))
+        data = self.env["clinic.appointment"].get_waiting_room_data()
+        self.assertIn("now_serving", data)
+        self.assertIn("waiting", data)
+        self.assertIn("date", data)
+
     def test_certificate_end_date(self):
         consultation = self.env["clinic.consultation"].create({
             "patient_id": self.patient.id,

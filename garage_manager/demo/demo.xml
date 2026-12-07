@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Amelia Hart</field>
+            <field name="is_company">False</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900101</field>
+            <field name="email">amelia.hart@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Daniel Okafor</field>
+            <field name="is_company">False</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900102</field>
+            <field name="email">daniel.okafor@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Northwind Couriers Ltd</field>
+            <field name="is_company">True</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 113 496 0103</field>
+            <field name="email">fleet@northwind.example.com</field>
+        </record>
+
+        <record id="vehicle_demo_1" model="garage.vehicle">
+            <field name="plate">GK21 HTR</field>
+            <field name="make">Volkswagen</field>
+            <field name="model">Golf 2.0 TDI</field>
+            <field name="year">2021</field>
+            <field name="color">Grey</field>
+            <field name="fuel">diesel</field>
+            <field name="transmission">manual</field>
+            <field name="vin">WVWZZZ1KZMW123456</field>
+            <field name="mileage">68450</field>
+            <field name="customer_id" ref="partner_demo_1"/>
+            <field name="insurance_company">Aviva</field>
+            <field name="insurance_policy">AV-4471902</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=45)).date()"/>
+        </record>
+        <record id="vehicle_demo_2" model="garage.vehicle">
+            <field name="plate">LR70 XKM</field>
+            <field name="make">Ford</field>
+            <field name="model">Transit Custom</field>
+            <field name="year">2020</field>
+            <field name="color">White</field>
+            <field name="fuel">diesel</field>
+            <field name="transmission">manual</field>
+            <field name="mileage">132800</field>
+            <field name="customer_id" ref="partner_demo_3"/>
+            <field name="insurance_company">Direct Line</field>
+            <field name="insurance_policy">DL-889231</field>
+        </record>
+        <record id="vehicle_demo_3" model="garage.vehicle">
+            <field name="plate">MA23 ZRT</field>
+            <field name="make">Tesla</field>
+            <field name="model">Model 3 Long Range</field>
+            <field name="year">2023</field>
+            <field name="color">Blue</field>
+            <field name="fuel">electric</field>
+            <field name="transmission">automatic</field>
+            <field name="mileage">24100</field>
+            <field name="customer_id" ref="partner_demo_2"/>
+        </record>
+
+        <record id="service_demo_oil" model="garage.service.type">
+            <field name="name">Oil and filter change</field>
+            <field name="duration_minutes">60</field>
+            <field name="default_price">95.0</field>
+        </record>
+        <record id="service_demo_brakes" model="garage.service.type">
+            <field name="name">Front brake pads replacement</field>
+            <field name="duration_minutes">120</field>
+            <field name="default_price">180.0</field>
+        </record>
+        <record id="service_demo_diag" model="garage.service.type">
+            <field name="name">Diagnostic check</field>
+            <field name="duration_minutes">45</field>
+            <field name="default_price">60.0</field>
+        </record>
+        <record id="service_demo_ac" model="garage.service.type">
+            <field name="name">Air conditioning service</field>
+            <field name="duration_minutes">90</field>
+            <field name="default_price">120.0</field>
+        </record>
+
+        <record id="bay_demo_1" model="garage.bay">
+            <field name="name">Bay 1 - Lift</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="bay_demo_2" model="garage.bay">
+            <field name="name">Bay 2 - Diagnostics</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="order_demo_estimate" model="garage.repair.order">
+            <field name="vehicle_id" ref="vehicle_demo_1"/>
+            <field name="state">estimate</field>
+            <field name="date_checkin" eval="datetime.now() - timedelta(days=3)"/>
+            <field name="mileage_in">68450</field>
+            <field name="fuel_level">50</field>
+            <field name="complaint">Squealing noise from the front when braking, and the service light is on.</field>
+            <field name="diagnosis">Front brake pads at 2 mm, discs slightly scored. Oil and filter due.</field>
+            <field name="service_type_id" ref="service_demo_brakes"/>
+            <field name="bay_id" ref="bay_demo_1"/>
+            <field name="estimate_sent_date" eval="datetime.now() - timedelta(days=3)"/>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'labor', 'service_type_id': ref('service_demo_brakes'), 'description': 'Front brake pads replacement (labour)', 'quantity': 1.0, 'price_unit': 180.0}),
+                (0, 0, {'line_type': 'part', 'description': 'Front brake pad set (Brembo)', 'quantity': 1.0, 'price_unit': 89.0}),
+                (0, 0, {'line_type': 'labor', 'service_type_id': ref('service_demo_oil'), 'description': 'Oil and filter change', 'quantity': 1.0, 'price_unit': 95.0}),
+            ]"/>
+        </record>
+
+        <record id="order_demo_repair" model="garage.repair.order">
+            <field name="vehicle_id" ref="vehicle_demo_2"/>
+            <field name="state">repair</field>
+            <field name="date_checkin" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="mileage_in">132800</field>
+            <field name="fuel_level">25</field>
+            <field name="complaint">Van pulls to the right and the A/C blows warm air.</field>
+            <field name="diagnosis">Front left tyre pressure low, A/C system needs a recharge and leak test.</field>
+            <field name="service_type_id" ref="service_demo_ac"/>
+            <field name="bay_id" ref="bay_demo_2"/>
+            <field name="approved_date" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="approved_by">Fleet manager - Northwind Couriers</field>
+            <field name="repair_start" eval="datetime.now() - timedelta(hours=6)"/>
+            <field name="inspection_ids" eval="[
+                (0, 0, {'item_id': ref('check_oil'), 'result': 'ok'}),
+                (0, 0, {'item_id': ref('check_tyres'), 'result': 'attention', 'notes': 'Front left at 1.9 bar'}),
+                (0, 0, {'item_id': ref('check_brake_pads'), 'result': 'ok'}),
+                (0, 0, {'item_id': ref('check_hvac'), 'result': 'urgent', 'notes': 'No cold air, compressor engages'}),
+                (0, 0, {'item_id': ref('check_lights'), 'result': 'ok'}),
+            ]"/>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'labor', 'service_type_id': ref('service_demo_ac'), 'description': 'A/C recharge and leak test', 'quantity': 1.0, 'price_unit': 120.0}),
+                (0, 0, {'line_type': 'part', 'description': 'R134a refrigerant (650 g)', 'quantity': 1.0, 'price_unit': 45.0}),
+            ]"/>
+        </record>
+
+        <record id="order_demo_ready" model="garage.repair.order">
+            <field name="vehicle_id" ref="vehicle_demo_3"/>
+            <field name="state">ready</field>
+            <field name="date_checkin" eval="datetime.now() - timedelta(days=2)"/>
+            <field name="mileage_in">24100</field>
+            <field name="fuel_level">75</field>
+            <field name="complaint">Annual service and brake fluid check before a long trip.</field>
+            <field name="diagnosis">Brake fluid at 2.5% moisture, replaced. Tyres and pads within spec.</field>
+            <field name="service_type_id" ref="service_demo_diag"/>
+            <field name="approved_date" eval="datetime.now() - timedelta(days=2)"/>
+            <field name="repair_start" eval="datetime.now() - timedelta(days=1, hours=4)"/>
+            <field name="repair_end" eval="datetime.now() - timedelta(hours=20)"/>
+            <field name="qc_done" eval="True"/>
+            <field name="qc_notes">Road tested 8 km, brake pedal firm, no warning lights.</field>
+            <field name="ready_date" eval="datetime.now() - timedelta(hours=19)"/>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'labor', 'service_type_id': ref('service_demo_diag'), 'description': 'Annual service and multipoint inspection', 'quantity': 1.0, 'price_unit': 60.0}),
+                (0, 0, {'line_type': 'part', 'description': 'DOT 4 brake fluid 1 L', 'quantity': 1.0, 'price_unit': 18.0}),
+            ]"/>
+        </record>
+    </data>
+</odoo>

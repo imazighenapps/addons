@@ -23,11 +23,11 @@ access_clinic_act_doctor,clinic.act.line.doctor,clinic.act.line,clinic_manager.g
 access_clinic_act_manager,clinic.act.line.manager,clinic.act.line,clinic_manager.group_clinic_manager,crud,
 access_clinic_consumable_doctor,clinic.consumable.line.doctor,clinic.consumable.line,clinic_manager.group_clinic_doctor,crud,
 access_clinic_consumable_manager,clinic.consumable.line.manager,clinic.consumable.line,clinic_manager.group_clinic_manager,crud,
-rule_clinic.patient_company,clinic.patient: own company only,clinic.patient,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.appointment_company,clinic.appointment: own company only,clinic.appointment,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.consultation_company,clinic.consultation: own company only,clinic.consultation,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.prescription_company,clinic.prescription: own company only,clinic.prescription,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.exam_company,clinic.exam: own company only,clinic.exam,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.vaccination_company,clinic.vaccination: own company only,clinic.vaccination,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.act.line_company,clinic.act.line: own company only,clinic.act.line,,crud,"[('company_id', 'in', company_ids + [False])]"
-rule_clinic.consumable.line_company,clinic.consumable.line: own company only,clinic.consumable.line,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic_patient_company,Clinic Patient multi-company,clinic.patient,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_appointment_company,Clinic Appointment multi-company,clinic.appointment,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_consultation_company,Clinic Consultation multi-company,clinic.consultation,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_prescription_company,Clinic Prescription multi-company,clinic.prescription,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_exam_company,Clinic Exam multi-company,clinic.exam,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_vaccination_company,Clinic Vaccination multi-company,clinic.vaccination,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_act_company,Clinic Act Line multi-company,clinic.act.line,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_clinic_consumable_company,Clinic Consumable Line multi-company,clinic.consumable.line,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

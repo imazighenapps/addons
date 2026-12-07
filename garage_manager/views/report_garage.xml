@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_garage_order" model="ir.actions.report">
+        <field name="name">Repair Order Sheet</field>
+        <field name="model">garage.repair.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">garage_manager.report_repair_order</field>
+        <field name="print_report_name">'Repair order - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_garage_repair_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_garage_estimate" model="ir.actions.report">
+        <field name="name">Repair Estimate</field>
+        <field name="model">garage.repair.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">garage_manager.report_repair_estimate</field>
+        <field name="print_report_name">'Estimate - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_garage_repair_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_repair_order_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Repair order <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Vehicle</strong>
+                                <div><span t-field="o.plate"/> - <span t-field="o.make"/> <span t-field="o.model"/></div>
+                                <div>Mileage at check-in: <span t-field="o.mileage_in"/> km</div>
+                                <div>Fuel level: <span t-field="o.fuel_level"/></div>
+                                <div t-if="o.vin">VIN: <span t-field="o.vin"/></div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Customer</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.phone" t-field="o.customer_id.phone"/>
+                                <div t-if="o.customer_id.email" t-field="o.customer_id.email"/>
+                                <div>Check-in: <span t-field="o.date_checkin"/></div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Customer complaint</strong>
+                                <div t-field="o.complaint"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Diagnosis</strong>
+                                <div t-field="o.diagnosis"/>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Multipoint inspection</h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Check point</th>
+                                    <th>Result</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.inspection_ids" t-as="line">
+                                    <td><span t-field="line.item_id.name"/></td>
+                                    <td><span t-field="line.result"/></td>
+                                    <td><span t-field="line.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Work and parts</h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Unit price</th>
+                                    <th class="text-end">Disc.</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.line_type"/></td>
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.discount"/>%</td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <div t-if="o.qc_notes"><strong>Quality check:</strong> <span t-field="o.qc_notes"/></div>
+                                <div t-if="o.delivery_notes"><strong>Delivery notes:</strong> <span t-field="o.delivery_notes"/></div>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Labour</td><td class="text-end"><span t-field="o.amount_labor"/></td></tr>
+                                    <tr><td>Parts</td><td class="text-end"><span t-field="o.amount_parts"/></td></tr>
+                                    <tr><td>Untaxed</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr>
+                                    <tr><td>Taxes</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                                    <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <div class="border-top pt-2">Customer signature</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border-top pt-2">Workshop signature</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_repair_estimate_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Estimate <span t-field="o.name"/></h2>
+                        <p class="text-muted">
+                            Valid until <span t-field="o.estimate_valid_until"/>.
+                        </p>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Customer</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.street" t-field="o.customer_id.street"/>
+                                <div t-if="o.customer_id.city" t-field="o.customer_id.city"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Vehicle</strong>
+                                <div><span t-field="o.plate"/> - <span t-field="o.make"/> <span t-field="o.model"/></div>
+                                <div>Mileage: <span t-field="o.mileage_in"/> km</div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm mt-4">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Unit price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row">
+                            <div class="col-6"/>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Untaxed</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr>
+                                    <tr><td>Taxes</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                                    <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <p class="mt-4">
+                            To approve this estimate, sign below and return it to the workshop.
+                        </p>
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <div class="border-top pt-2">Customer name</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border-top pt-2">Signature and date</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
