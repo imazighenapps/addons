@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Quote Win/Loss Tracker',
-    'version': '19.0.1.0.0',
+    'version': '19.0.0.1.0.0',
     'summary': 'Track quotation lost reasons, follow-up dates and win/loss analysis to improve sales conversion.',
     'description': '''Quote Win/Loss Tracker
 ======================

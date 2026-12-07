@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Invoice EPC QR (SEPA)',
-    'version': '19.0.1.0.0',
+    'version': '19.0.0.1.0.0',
     'summary': 'Add a SEPA EPC QR code on customer invoices so customers can pay by scanning with their banking app.',
     'description': '''Invoice EPC QR (SEPA)
 =====================

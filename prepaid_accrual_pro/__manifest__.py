@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Prepaid & Deferred Accruals Pro',
-    'version': '19.0.1.0.0',
+    'version': '19.0.0.1.0.0',
     'summary': 'Spread prepaid expenses (CCA) and deferred income (PCA) automatically month by month with prorata temporis schedules and one-click journal posting.',
     'description': '''Prepaid & Deferred Accruals Pro - CCA / PCA automation
 ===========================================================

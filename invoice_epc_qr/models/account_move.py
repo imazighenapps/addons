@@ -15,10 +15,14 @@ class AccountMove(models.Model):
             val = val[:max_len]
         return val
 
-    @api.depends("amount_residual", "currency_id", "partner_bank_id", "partner_bank_id.acc_number", "partner_bank_id.bank_bic", "name", "payment_reference", "company_id.name")
+    @api.depends("amount_residual", "currency_id", "partner_bank_id", "partner_bank_id.bank_bic", "name", "payment_reference", "company_id.name")
     def _compute_epc_qr_payload(self):
         for move in self:
-            iban = (move.partner_bank_id.acc_number or "").replace(" ", "") if move.partner_bank_id else ""
+            # acc_number renamed to account_number in Odoo 20
+            iban_raw = ""
+            if move.partner_bank_id:
+                iban_raw = getattr(move.partner_bank_id, "acc_number", None) or getattr(move.partner_bank_id, "account_number", None) or ""
+            iban = iban_raw.replace(" ", "")
             bic = (move.partner_bank_id.bank_bic or "").replace(" ", "") if move.partner_bank_id else ""
             amount = move.amount_residual if move.amount_residual else 0.0
             currency = move.currency_id.name or "EUR"
