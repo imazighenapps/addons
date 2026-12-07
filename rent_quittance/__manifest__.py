@@ -30,7 +30,7 @@ printable receipts, payment tracking and automatic customer invoices.
     'depends': ['base', 'account'],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/rent_quittance_views.xml',
         'views/report_rent_receipt.xml',
         'data/cron.xml',

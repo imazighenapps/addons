@@ -28,7 +28,7 @@ deadlines with a live days-left counter, a submission checklist
     'depends': ['base', 'mail'],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/tender_views.xml',
         'data/cron.xml',
     ],

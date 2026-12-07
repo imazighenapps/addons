@@ -1,6 +1,8 @@
 id,name,model_id,group_id/id,operation,domain
 access_sales.commission.rule_user,sales.commission.rule User,sales.commission.rule,sales_team.group_sale_salesman,r,
 access_sales.commission.rule_manager,sales.commission.rule Manager,sales.commission.rule,sales_team.group_sale_manager,crud,
+access_sales.commission.tier_user,sales.commission.tier User,sales.commission.tier,sales_team.group_sale_salesman,r,
+access_sales.commission.tier_manager,sales.commission.tier Manager,sales.commission.tier,sales_team.group_sale_manager,crud,
 access_sales.commission.run_user,sales.commission.run User,sales.commission.run,sales_team.group_sale_salesman,r,
 access_sales.commission.run_manager,sales.commission.run Manager,sales.commission.run,sales_team.group_sale_manager,crud,
 access_sales.commission.entry_user,sales.commission.entry User,sales.commission.entry,sales_team.group_sale_salesman,r,
@@ -8,5 +10,4 @@ access_sales.commission.entry_manager,sales.commission.entry Manager,sales.commi
 rule_sales.commission.entry_company,sales.commission.entry: own company only,sales.commission.entry,,crud,"[('company_id', 'in', company_ids + [False])]"
 rule_sales.commission.rule_company,sales.commission.rule: own company only,sales.commission.rule,,crud,"[('company_id', 'in', company_ids + [False])]"
 rule_sales.commission.run_company,sales.commission.run: own company only,sales.commission.run,,crud,"[('company_id', 'in', company_ids + [False])]"
-access_sales.commission.tier_user,sales.commission.tier User,sales.commission.tier,sales_team.group_sale_salesman,r,
-access_sales.commission.tier_manager,sales.commission.tier Manager,sales.commission.tier,sales_team.group_sale_manager,crud,
+rule_sales.commission.tier_company,sales.commission.tier: own company only,sales.commission.tier,,crud,"[('company_id', 'in', company_ids + [False])]"

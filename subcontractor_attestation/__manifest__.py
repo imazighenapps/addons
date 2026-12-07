@@ -31,7 +31,7 @@ missing or expired.
     'depends': ['base', 'btp_situation_pro'],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/subcontractor_attestation_views.xml',
         'data/cron.xml',
     ],

@@ -1,13 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="rule_subcontractor_company" model="ir.rule">
-        <field name="name">Subcontractor multi-company</field>
-        <field name="model_id" ref="model_subcontractor_subcontractor"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-    </record>
-    <record id="rule_subcontractor_attestation_company" model="ir.rule">
-        <field name="name">Subcontractor Attestation multi-company</field>
-        <field name="model_id" ref="model_subcontractor_attestation"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-    </record>
 </odoo>
