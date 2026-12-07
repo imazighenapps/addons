@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Sales Rep Commission Pro',
-    'version': '20.0.0.1.0.0',
+    'version': '20.0.1.0.0',
     'summary': 'Compute salesperson commissions from posted invoices with per-customer, per-product and per-category rules, validated period runs and refund clawback.',
     'description': '''Sales Rep Commission Pro - Commissions from posted invoices
 =========================================================

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Factur-X Pro',
-    'version': '20.0.0.1.0.0',
+    'version': '20.0.1.0.0',
     'summary': 'Generate and attach Factur-X (CII/EN16931) XML to customer invoices with compliance checks.',
     'description': '''Factur-X Pro - E-invoice XML for Odoo invoices
 ==============================================
