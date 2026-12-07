@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rules -->
+    <record id="view_sales_commission_rule_tree" model="ir.ui.view">
+        <field name="name">sales.commission.rule.tree</field>
+        <field name="model">sales.commission.rule</field>
+        <field name="arch" type="xml">
+            <list string="Commission Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="seller_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="product_id" optional="hide"/>
+                <field name="category_id" optional="hide"/>
+                <field name="rate"/>
+                <field name="active"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sales_commission_rule_form" model="ir.ui.view">
+        <field name="name">sales.commission.rule.form</field>
+        <field name="model">sales.commission.rule</field>
+        <field name="arch" type="xml">
+            <form string="Commission Rule">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="e.g. Standard rate - John Smith"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="seller_id"/>
+                            <field name="rate"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group string="Scope (leave empty = applies to all)">
+                        <field name="partner_id"/>
+                        <field name="product_id"/>
+                        <field name="category_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sales_commission_rule" model="ir.actions.act_window">
+        <field name="name">Commission Rules</field>
+        <field name="res_model">sales.commission.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Runs -->
+    <record id="view_sales_commission_run_tree" model="ir.ui.view">
+        <field name="name">sales.commission.run.tree</field>
+        <field name="model">sales.commission.run</field>
+        <field name="arch" type="xml">
+            <list string="Commission Runs">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="total_amount"/>
+                <field name="state"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sales_commission_run_form" model="ir.ui.view">
+        <field name="name">sales.commission.run.form</field>
+        <field name="model">sales.commission.run</field>
+        <field name="arch" type="xml">
+            <form string="Commission Run">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object" string="Validate" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_mark_paid" type="object" string="Mark Paid" class="btn-secondary" invisible="state != 'validated'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,validated,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="total_amount" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Entries">
+                            <field name="entry_ids" readonly="state != 'draft'">
+                                <list>
+                                    <field name="seller_id"/>
+                                    <field name="partner_id"/>
+                                    <field name="move_id"/>
+                                    <field name="product_id"/>
+                                    <field name="base_amount"/>
+                                    <field name="rate"/>
+                                    <field name="commission_amount"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sales_commission_run_search" model="ir.ui.view">
+        <field name="name">sales.commission.run.search</field>
+        <field name="model">sales.commission.run</field>
+        <field name="arch" type="xml">
+            <search string="Commission Runs">
+                <field name="name"/>
+                <separator/>
+                <filter string="Draft" name="f_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Validated" name="f_validated" domain="[('state', '=', 'validated')]"/>
+                <filter string="Paid" name="f_paid" domain="[('state', '=', 'paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="State" name="g_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sales_commission_run" model="ir.actions.act_window">
+        <field name="name">Commission Runs</field>
+        <field name="res_model">sales.commission.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sales_commission_run_search"/>
+    </record>
+
+    <menuitem id="menu_sales_commission_root" name="Commissions" parent="sale.menu_sale_report" sequence="70"/>
+    <menuitem id="menu_sales_commission_run" name="Commission Runs" parent="menu_sales_commission_root" action="action_sales_commission_run" sequence="10"/>
+    <menuitem id="menu_sales_commission_rules" name="Commission Rules" parent="sale.menu_sale_config" action="action_sales_commission_rule" sequence="70"/>
+</odoo>
