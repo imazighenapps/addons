@@ -66,10 +66,8 @@
                 <filter string="Lost" name="q_lost" domain="[('quote_win_state','=','lost')]"/>
                 <separator/>
                 <filter string="Follow-up Today" name="q_followup_today" domain="[('quote_followup_date','=',context_today())]"/>
-                <group expand="0" string="Group By">
-                    <filter string="Win/Loss" name="grp_win_state" context="{'group_by':'quote_win_state'}"/>
-                    <filter string="Lost Reason" name="grp_lost_reason" context="{'group_by':'quote_lost_reason_id'}"/>
-                </group>
+                <filter string="Win/Loss" name="grp_win_state" context="{'group_by':'quote_win_state'}"/>
+                <filter string="Lost Reason" name="grp_lost_reason" context="{'group_by':'quote_lost_reason_id'}"/>
             </xpath>
         </field>
     </record>

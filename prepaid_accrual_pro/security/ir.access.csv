@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_prepaid.deferred_user,prepaid.deferred User,prepaid.deferred,account.group_account_user,r,
+access_prepaid.deferred_manager,prepaid.deferred Manager,prepaid.deferred,account.group_account_manager,crud,
+access_prepaid.deferred.line_user,prepaid.deferred.line User,prepaid.deferred.line,account.group_account_user,r,
+access_prepaid.deferred.line_manager,prepaid.deferred.line Manager,prepaid.deferred.line,account.group_account_manager,crud,
+rule_prepaid.deferred_company,prepaid.deferred: own company only,prepaid.deferred,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_prepaid.deferred.line_company,prepaid.deferred.line: own company only,prepaid.deferred.line,,crud,"[('company_id', 'in', company_ids + [False])]"

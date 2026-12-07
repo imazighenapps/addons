@@ -29,7 +29,7 @@ every period, and post the accrual journal entry.
     'depends': ['base', 'purchase', 'account'],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/supplier_rebate_views.xml',
     ],
     'images': ['static/description/banner.png'],

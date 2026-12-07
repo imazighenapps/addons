@@ -27,7 +27,7 @@ then one-click posting of each period journal entry.
     'depends': ['base', 'account'],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/prepaid_deferred_views.xml',
     ],
     'images': ['static/description/banner.png'],

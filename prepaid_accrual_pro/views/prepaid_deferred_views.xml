@@ -89,10 +89,8 @@
                 <filter string="Prepaid (CCA)" name="f_prepaid" domain="[('type', '=', 'prepaid')]"/>
                 <filter string="Deferred (PCA)" name="f_deferred" domain="[('type', '=', 'deferred')]"/>
                 <filter string="In Progress" name="f_active" domain="[('state', '=', 'active')]"/>
-                <group expand="0" string="Group By">
-                    <filter string="Type" name="g_type" context="{'group_by': 'type'}"/>
-                    <filter string="State" name="g_state" context="{'group_by': 'state'}"/>
-                </group>
+                <filter string="Type" name="g_type" context="{'group_by': 'type'}"/>
+                <filter string="State" name="g_state" context="{'group_by': 'state'}"/>
             </search>
         </field>
     </record>

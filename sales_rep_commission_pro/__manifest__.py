@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'Sales Commission Pro',
+    'name': 'Sales Rep Commission Pro',
     'version': '20.0.1.0.0',
     'summary': 'Compute salesperson commissions from posted invoices with per-customer, per-product and per-category rules, validated period runs and refund clawback.',
-    'description': '''Sales Commission Pro - Commissions from posted invoices
+    'description': '''Sales Rep Commission Pro - Commissions from posted invoices
 =========================================================
 Stop computing commissions in spreadsheets at month-end. Sales
 Commission Pro derives them from the invoices already posted in Odoo:
@@ -28,7 +28,7 @@ period run in one click, validate it, then pay it.
     'depends': ['base', 'sale_management', 'account'],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/sales_commission_views.xml',
     ],
     'images': ['static/description/banner.png'],

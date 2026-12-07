@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_supplier.rebate.agreement_user,supplier.rebate.agreement User,supplier.rebate.agreement,purchase.group_purchase_user,r,
+access_supplier.rebate.agreement_manager,supplier.rebate.agreement Manager,supplier.rebate.agreement,purchase.group_purchase_manager,crud,
+access_supplier.rebate.tier_user,supplier.rebate.tier User,supplier.rebate.tier,purchase.group_purchase_user,r,
+access_supplier.rebate.tier_manager,supplier.rebate.tier Manager,supplier.rebate.tier,purchase.group_purchase_manager,crud,
+access_supplier.rebate.accrual_user,supplier.rebate.accrual User,supplier.rebate.accrual,purchase.group_purchase_user,r,
+access_supplier.rebate.accrual_manager,supplier.rebate.accrual Manager,supplier.rebate.accrual,purchase.group_purchase_manager,crud,
+rule_supplier.rebate.accrual_company,supplier.rebate.accrual: own company only,supplier.rebate.accrual,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_supplier.rebate.agreement_company,supplier.rebate.agreement: own company only,supplier.rebate.agreement,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_supplier.rebate.tier_company,supplier.rebate.tier: own company only,supplier.rebate.tier,,crud,"[('company_id', 'in', company_ids + [False])]"
