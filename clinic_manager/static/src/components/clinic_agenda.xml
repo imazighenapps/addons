@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="clinic.Agenda">
+        <div class="o_clinic_agenda p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0" t-esc="state.labels.title"/>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button class="btn btn-sm btn-secondary" t-on-click="prevWeek" t-esc="state.labels.previous"/>
+                    <button class="btn btn-sm btn-outline-primary" t-on-click="goToday" t-esc="state.labels.today"/>
+                    <button class="btn btn-sm btn-secondary" t-on-click="nextWeek" t-esc="state.labels.next"/>
+                    <select class="form-select form-select-sm" style="width:auto;" t-model="state.doctorFilter" t-on-change="onDoctorChange">
+                        <option value="0"><t t-esc="state.labels.all_doctors"/></option>
+                        <option t-foreach="state.doctors" t-as="doc" t-key="doc.id" t-att-value="doc.id" t-esc="doc.name"/>
+                    </select>
+                </div>
+            </div>
+            <t t-if="state.loading"><p class="text-muted">…</p></t>
+            <div class="d-flex" style="border:1px solid #dee2e6;border-radius:.5rem;overflow:hidden;background:#fff;">
+                <div t-att-style="'width:58px;flex:none;position:relative;background:#f8f9fa;border-right:1px solid #dee2e6;height:' + (bodyHeight + 34) + 'px;'">
+                    <div style="height:34px;border-bottom:1px solid #dee2e6;"/>
+                    <div t-foreach="state.hours" t-as="h" t-key="h.hour" class="small text-muted text-end pe-2" t-att-style="'position:absolute;right:0;top:' + (h.top + 34) + 'px;transform:translateY(-50%);'" t-esc="h.label"/>
+                </div>
+                <div t-foreach="state.days" t-as="day" t-key="day.iso" class="flex-grow-1" style="position:relative;border-right:1px solid #eef1f4;min-width:0;">
+                    <div class="text-center py-2 fw-bold" t-att-class="day.isToday ? 'bg-primary text-white' : 'bg-light'" style="border-bottom:1px solid #dee2e6;height:34px;line-height:1.1;">
+                        <t t-esc="day.label"/> <t t-esc="day.dayNum"/>
+                    </div>
+                    <div class="position-relative" t-att-style="'position:relative;height:' + bodyHeight + 'px;'">
+                        <div t-foreach="state.hours" t-as="hh" t-key="hh.hour" t-att-style="'position:absolute;left:0;right:0;top:' + hh.top + 'px;border-top:1px dashed #e3e8ee;'" />
+                        <div t-foreach="state.hours" t-as="slot" t-key="'slot' + slot.hour">
+                            <button class="position-absolute w-100 border-0 bg-transparent p-0" t-att-style="'left:0;top:' + slot.top + 'px;height:' + halfHour + 'px;z-index:1;'" t-att-title="day.label + ' ' + slot.label" t-on-click="() => this.slotClick(day.iso, slot.hour, false)"/>
+                            <button class="position-absolute w-100 border-0 bg-transparent p-0" t-att-style="'left:0;top:' + (slot.top + halfHour) + 'px;height:' + halfHour + 'px;z-index:1;'" t-att-title="day.label + ' ' + slot.hour + ':30'" t-on-click="() => this.slotClick(day.iso, slot.hour, true)"/>
+                        </div>
+                        <div t-foreach="this.appointmentsOfDay(day.index)" t-as="appt" t-key="appt.id" t-att-class="'position-absolute rounded p-1 text-white overflow-hidden ' + this.statusClass(appt.status)" t-att-style="'left:3%;width:94%;top:' + appt.top + 'px;height:' + appt.height + 'px;z-index:2;cursor:pointer;font-size:.78rem;line-height:1.25;'" t-on-click="() => this.openAppointment(appt.id)">
+                            <div class="fw-bold text-truncate"><t t-esc="appt.time"/> <t t-esc="appt.patient"/></div>
+                            <div class="text-truncate opacity-75" t-esc="appt.doctor"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

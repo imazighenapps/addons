@@ -31,7 +31,7 @@
 
         <record id="patient_demo_1" model="clinic.patient">
             <field name="partner_id" ref="partner_patient_demo_1"/>
-            <field name="birth_date" eval="datetime.date.today() - datetime.timedelta(days=365*34)"/>
+            <field name="birth_date" eval="datetime.now().date()"/>
             <field name="gender">female</field>
             <field name="blood_type">A+</field>
             <field name="allergies">Penicillin (rash)</field>
@@ -44,7 +44,7 @@
         </record>
         <record id="patient_demo_2" model="clinic.patient">
             <field name="partner_id" ref="partner_patient_demo_2"/>
-            <field name="birth_date" eval="datetime.date.today() - datetime.timedelta(days=365*51)"/>
+            <field name="birth_date" eval="datetime.now().date()"/>
             <field name="gender">male</field>
             <field name="blood_type">O+</field>
             <field name="insurance_name">Demo Mutuelle</field>
@@ -55,16 +55,16 @@
         <record id="vaccination_demo_1" model="clinic.vaccination">
             <field name="patient_id" ref="patient_demo_1"/>
             <field name="vaccine_name">Influenza</field>
-            <field name="date" eval="datetime.date.today() - datetime.timedelta(days=30)"/>
+            <field name="date" eval="datetime.now().date()"/>
             <field name="dose">1 dose</field>
-            <field name="next_due_date" eval="datetime.date.today() + datetime.timedelta(days=335)"/>
+            <field name="next_due_date" eval="datetime.now().date()"/>
         </record>
 
         <record id="appointment_demo_today" model="clinic.appointment">
             <field name="patient_id" ref="patient_demo_1"/>
             <field name="doctor_id" ref="user_doctor_demo"/>
-            <field name="date_start" eval="datetime.datetime.combine(datetime.date.today(), datetime.time(10, 0))"/>
-            <field name="date_end" eval="datetime.datetime.combine(datetime.date.today(), datetime.time(10, 30))"/>
+            <field name="date_start" eval="datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="datetime.now().replace(hour=10, minute=30, second=0, microsecond=0)"/>
             <field name="appointment_type">consultation</field>
             <field name="reason">Seasonal flu symptoms</field>
             <field name="fee_amount">50</field>
@@ -77,7 +77,7 @@
         <record id="consultation_demo_done" model="clinic.consultation">
             <field name="patient_id" ref="patient_demo_2"/>
             <field name="doctor_id" ref="user_doctor_demo"/>
-            <field name="date" eval="datetime.date.today() - datetime.timedelta(days=7)"/>
+            <field name="date" eval="datetime.now().date()"/>
             <field name="reason">Annual check-up</field>
             <field name="examination">Blood pressure 120/80, lungs clear.</field>
             <field name="diagnosis">Good general health.</field>
@@ -87,7 +87,7 @@
         </record>
         <record id="prescription_demo" model="clinic.prescription">
             <field name="consultation_id" ref="consultation_demo_done"/>
-            <field name="date" eval="datetime.date.today() - datetime.timedelta(days=7)"/>
+            <field name="date" eval="datetime.now().date()"/>
             <field name="line_ids" eval="[(0, 0, {'medicine_name': 'Paracetamol', 'dosage': '1 g', 'frequency': '3x/day', 'duration': '5 days', 'quantity': 1})]"/>
         </record>
     </data>

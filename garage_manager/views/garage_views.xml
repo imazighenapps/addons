@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Vehicles ================= -->
+    <record id="view_garage_vehicle_list" model="ir.ui.view">
+        <field name="name">garage.vehicle.list</field>
+        <field name="model">garage.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="Vehicles">
+                <field name="plate"/>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="year" optional="show"/>
+                <field name="customer_id"/>
+                <field name="mileage" optional="show"/>
+                <field name="fuel" optional="hide"/>
+                <field name="last_order_date" optional="show"/>
+                <field name="order_count" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_garage_vehicle_form" model="ir.ui.view">
+        <field name="name">garage.vehicle.form</field>
+        <field name="model">garage.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle">
+                <header>
+                    <button name="action_open_orders" type="object" string="Repair Orders" class="btn-secondary" invisible="not order_count"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_orders" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="order_count" widget="statinfo" string="Repair orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="plate" placeholder="Plate number"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="year"/>
+                            <field name="color"/>
+                            <field name="vin"/>
+                            <field name="fuel"/>
+                            <field name="transmission"/>
+                        </group>
+                        <group string="Owner">
+                            <field name="customer_id"/>
+                            <field name="mileage"/>
+                            <field name="registration_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Insurance">
+                        <field name="insurance_company"/>
+                        <field name="insurance_policy"/>
+                        <field name="insurance_expiry"/>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Service history notes, known issues..."/>
+                        </page>
+                        <page string="Repair orders">
+                            <field name="order_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_checkin"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_garage_vehicle_search" model="ir.ui.view">
+        <field name="name">garage.vehicle.search</field>
+        <field name="model">garage.vehicle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="plate"/>
+                <field name="customer_id"/>
+                <field name="vin"/>
+                <field name="make"/>
+                <filter name="f_petrol" string="Petrol" domain="[('fuel','=','petrol')]"/>
+                <filter name="f_diesel" string="Diesel" domain="[('fuel','=','diesel')]"/>
+                <filter name="f_electric" string="Electric / Hybrid" domain="[('fuel','in',['electric','hybrid'])]"/>
+                <separator/>
+                <filter name="f_insurance" string="Insurance expiring (60 days)" domain="[('insurance_expiry','!=',False),('insurance_expiry','&lt;=', (context_today() + datetime.timedelta(days=60)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="g_customer" string="Owner" context="{'group_by':'customer_id'}"/>
+                    <filter name="g_fuel" string="Fuel" context="{'group_by':'fuel'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_garage_vehicle" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">garage.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_garage_vehicle_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first vehicle</p>
+            <p>Register the plate, owner and mileage, then open a repair order at check-in.</p>
+        </field>
+    </record>
+
+    <!-- ================= Repair orders ================= -->
+    <record id="view_garage_order_list" model="ir.ui.view">
+        <field name="name">garage.repair.order.list</field>
+        <field name="model">garage.repair.order</field>
+        <field name="arch" type="xml">
+            <list string="Repair Orders" decoration-warning="state == 'estimate'" decoration-info="state == 'ready'" decoration-success="state in ('delivered','invoiced')">
+                <field name="name"/>
+                <field name="date_checkin"/>
+                <field name="plate"/>
+                <field name="customer_id"/>
+                <field name="technician_id" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_garage_order_kanban" model="ir.ui.view">
+        <field name="name">garage.repair.order.kanban</field>
+        <field name="model">garage.repair.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="plate"/>
+                <field name="customer_id"/>
+                <field name="amount_total"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="plate"/></strong>
+                            <field name="amount_total" widget="monetary"/>
+                        </div>
+                        <div class="text-muted"><field name="name"/></div>
+                        <div><field name="customer_id"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_garage_order_form" model="ir.ui.view">
+        <field name="name">garage.repair.order.form</field>
+        <field name="model">garage.repair.order</field>
+        <field name="arch" type="xml">
+            <form string="Repair Order">
+                <header>
+                    <button name="action_start_inspection" type="object" string="Start inspection" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_send_estimate" type="object" string="Send estimate" class="btn-primary" invisible="state not in ('inspection', 'estimate')"/>
+                    <button name="action_approve" type="object" string="Customer approved" class="btn-success" invisible="state not in ('estimate','approved')"/>
+                    <button name="action_start_repair" type="object" string="Start repair" class="btn-primary" invisible="state not in ('approved','repair')"/>
+                    <button name="action_quality_check" type="object" string="Finish repair" class="btn-primary" invisible="state != 'repair'"/>
+                    <button name="action_mark_ready" type="object" string="Ready for delivery" class="btn-success" invisible="state != 'quality'"/>
+                    <button name="action_deliver" type="object" string="Deliver vehicle" class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" invisible="state not in ('delivered','invoiced') or invoice_id"/>
+                    <button name="action_open_invoice" type="object" string="Open invoice" invisible="not invoice_id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('delivered','invoiced','cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset" invisible="state == 'draft' or invoice_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,inspection,estimate,approved,repair,quality,ready,delivered,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <field name="invoice_count" widget="statinfo" string="Invoice"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="vehicle_id" options="{'no_create': False}"/>
+                            <field name="plate"/>
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="customer_id"/>
+                            <field name="service_type_id"/>
+                        </group>
+                        <group string="Check-in">
+                            <field name="date_checkin"/>
+                            <field name="mileage_in"/>
+                            <field name="fuel_level"/>
+                            <field name="keys_received"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="technician_id"/>
+                            <field name="bay_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Customer complaint">
+                            <field name="complaint" placeholder="What the customer reports..."/>
+                            <field name="damage_notes" placeholder="Visible damage, scratches, dents..."/>
+                            <field name="belongings" placeholder="Child seat, documents, phone holder..."/>
+                        </group>
+                        <group string="Diagnosis">
+                            <field name="diagnosis" placeholder="Technician findings and work to perform..."/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Estimate">
+                            <field name="estimate_valid_until"/>
+                            <field name="estimate_sent_date"/>
+                            <field name="approved_date"/>
+                            <field name="approved_by" placeholder="Name of the person who approved"/>
+                        </group>
+                        <group string="Repair and delivery">
+                            <field name="repair_start"/>
+                            <field name="repair_end"/>
+                            <field name="duration_hours"/>
+                            <field name="qc_done"/>
+                            <field name="ready_date"/>
+                            <field name="delivered_date"/>
+                            <field name="mileage_out"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Multipoint inspection" name="inspection">
+                            <div class="text-muted mb-2" invisible="not inspection_ids">
+                                Progress: <field name="inspection_progress" widget="progressbar" options="{'current_value': 'inspection_progress'}"/>
+                            </div>
+                            <field name="inspection_ids">
+                                <list editable="bottom">
+                                    <field name="category"/>
+                                    <field name="item_id"/>
+                                    <field name="result" widget="badge" decoration-danger="result == 'urgent'" decoration-warning="result == 'attention'" decoration-success="result == 'ok'"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Estimate lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="line_type"/>
+                                    <field name="service_type_id" optional="show"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="tax_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_labor"/>
+                                <field name="amount_parts"/>
+                                <field name="amount_untaxed" string="Untaxed Total"/>
+                                <field name="amount_tax"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Photos">
+                            <field name="photo_ids" widget="many2many_image"/>
+                        </page>
+                        <page string="Quality and delivery">
+                            <field name="qc_notes" placeholder="Road test, torque check, cleaning..."/>
+                            <field name="delivery_notes" placeholder="Handover notes, next service reminder..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_garage_order_search" model="ir.ui.view">
+        <field name="name">garage.repair.order.search</field>
+        <field name="model">garage.repair.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="plate"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state','not in',['delivered','invoiced','cancelled'])]"/>
+                <filter name="f_estimate" string="Awaiting approval" domain="[('state','=','estimate')]"/>
+                <filter name="f_ready" string="Ready for delivery" domain="[('state','=','ready')]"/>
+                <filter name="f_today" string="Checked in today" domain="[('date_checkin','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <separator/>
+                <filter name="f_urgent" string="Urgent" domain="[('priority','=','1')]"/>
+                <group>
+                    <filter name="g_state" string="Stage" context="{'group_by':'state'}"/>
+                    <filter name="g_tech" string="Technician" context="{'group_by':'technician_id'}"/>
+                    <filter name="g_bay" string="Bay" context="{'group_by':'bay_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_garage_order_calendar" model="ir.ui.view">
+        <field name="name">garage.repair.order.calendar</field>
+        <field name="model">garage.repair.order</field>
+        <field name="arch" type="xml">
+            <calendar string="Workshop planning" date_start="date_checkin" color="state" mode="week">
+                <field name="plate"/>
+                <field name="customer_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_garage_order" model="ir.actions.act_window">
+        <field name="name">Repair Orders</field>
+        <field name="res_model">garage.repair.order</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="search_view_id" ref="view_garage_order_search"/>
+        <field name="context">{'search_default_f_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open a repair order</p>
+            <p>Check the vehicle in, run the multipoint inspection, send the estimate, then repair, quality-check and invoice.</p>
+        </field>
+    </record>
+
+    <!-- ================= Configuration ================= -->
+    <record id="view_garage_service_type_list" model="ir.ui.view">
+        <field name="name">garage.service.type.list</field>
+        <field name="model">garage.service.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="duration_minutes"/>
+                <field name="default_price"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_garage_service_type" model="ir.actions.act_window">
+        <field name="name">Workshop Services</field>
+        <field name="res_model">garage.service.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_garage_checklist_list" model="ir.ui.view">
+        <field name="name">garage.checklist.item.list</field>
+        <field name="model">garage.checklist.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_garage_checklist" model="ir.actions.act_window">
+        <field name="name">Inspection Checklist</field>
+        <field name="res_model">garage.checklist.item</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_garage_bay_list" model="ir.ui.view">
+        <field name="name">garage.bay.list</field>
+        <field name="model">garage.bay</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_garage_bay" model="ir.actions.act_window">
+        <field name="name">Workshop Bays</field>
+        <field name="res_model">garage.bay</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ================= Dashboard ================= -->
+    <record id="action_garage_dashboard" model="ir.actions.client">
+        <field name="name">Workshop Dashboard</field>
+        <field name="tag">garage_dashboard</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem id="menu_garage_root" name="Garage" sequence="95" web_icon="garage_manager,static/description/icon.png"/>
+    <menuitem id="menu_garage_dashboard" name="Dashboard" parent="menu_garage_root" action="action_garage_dashboard" sequence="5"/>
+    <menuitem id="menu_garage_orders" name="Repair Orders" parent="menu_garage_root" action="action_garage_order" sequence="10"/>
+    <menuitem id="menu_garage_vehicles" name="Vehicles" parent="menu_garage_root" action="action_garage_vehicle" sequence="20"/>
+    <menuitem id="menu_garage_config" name="Configuration" parent="menu_garage_root" sequence="90" groups="garage_manager.group_garage_manager"/>
+    <menuitem id="menu_garage_service_type" name="Workshop Services" parent="menu_garage_config" action="action_garage_service_type" sequence="10"/>
+    <menuitem id="menu_garage_checklist" name="Inspection Checklist" parent="menu_garage_config" action="action_garage_checklist" sequence="20"/>
+    <menuitem id="menu_garage_bay" name="Workshop Bays" parent="menu_garage_config" action="action_garage_bay" sequence="30"/>
+</odoo>

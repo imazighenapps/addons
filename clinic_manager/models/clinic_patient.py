@@ -210,6 +210,10 @@ class ClinicAppointment(models.Model):
     consultation_ids = fields.One2many(
         "clinic.consultation", "appointment_id", string="Consultations")
     reminder_sent = fields.Boolean(default=False, copy=False)
+    ticket_number = fields.Char(
+        string="Ticket Number", readonly=True, copy=False,
+        help="Daily queue number assigned at check-in, shown on the "
+             "waiting room display.")
     notes = fields.Text()
 
     @api.depends("patient_id.name", "date_start")
@@ -402,12 +406,75 @@ class ClinicAppointment(models.Model):
             } for t in low_stock_templates[:10]],
         }
 
+    def _ensure_ticket(self):
+        """Assign the next waiting-room ticket of the day when missing."""
+        today = fields.Date.context_today(self)
+        day_start = fields.Datetime.to_string(today)
+        day_end = fields.Datetime.to_string(today + timedelta(days=1))
+        for appointment in self:
+            if appointment.ticket_number:
+                continue
+            count = self.search_count([
+                ("company_id", "=", appointment.company_id.id),
+                ("date_start", ">=", day_start),
+                ("date_start", "<", day_end),
+                ("ticket_number", "!=", False),
+            ])
+            appointment.ticket_number = "T-%02d" % (count + 1)
+        return True
+
     def action_check_in(self):
+        self._ensure_ticket()
         for appointment in self:
             appointment.status = "arrived"
         return True
 
+    @api.model
+    def get_waiting_room_data(self):
+        today = fields.Date.context_today(self)
+        day_start = fields.Datetime.to_string(today)
+        day_end = fields.Datetime.to_string(today + timedelta(days=1))
+
+        def short_name(patient):
+            full = (patient.name or "").strip()
+            if not full:
+                return ""
+            parts = full.split()
+            if len(parts) == 1:
+                return parts[0]
+            return "%s %s." % (parts[0], parts[-1][0].upper())
+
+        def fmt(appt):
+            return {
+                "id": appt.id,
+                "ticket": appt.ticket_number or "-",
+                "patient": short_name(appt.patient_id),
+                "doctor": appt.doctor_id.name or "",
+                "time": appt.date_start.strftime("%H:%M") if appt.date_start else "",
+                "status": appt.status,
+            }
+
+        in_consultation = self.search([
+            ("company_id", "=", self.env.company.id),
+            ("status", "=", "in_consultation"),
+            ("date_start", ">=", day_start),
+            ("date_start", "<", day_end),
+        ], order="date_start", limit=1)
+        waiting = self.search([
+            ("company_id", "=", self.env.company.id),
+            ("status", "=", "arrived"),
+            ("date_start", ">=", day_start),
+            ("date_start", "<", day_end),
+        ], order="date_start")
+        return {
+            "date": today.isoformat(),
+            "company": self.env.company.name or "",
+            "now_serving": fmt(in_consultation) if in_consultation else False,
+            "waiting": [fmt(a) for a in waiting],
+        }
+
     def action_start_consultation(self):
+        self._ensure_ticket()
         for appointment in self:
             appointment.status = "in_consultation"
             if not appointment.consultation_ids:
