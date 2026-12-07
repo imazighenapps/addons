@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tender_tree" model="ir.ui.view">
+        <field name="name">tender.tender.tree</field>
+        <field name="model">tender.tender</field>
+        <field name="arch" type="xml">
+            <list string="Tenders">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="contracting_authority"/>
+                <field name="estimated_amount"/>
+                <field name="submission_deadline"/>
+                <field name="days_left" widget="badge" decoration-danger="days_left &lt; 0 and status == 'open'" decoration-warning="days_left &gt;= 0 and days_left &lt;= 7 and status == 'open'"/>
+                <field name="status" widget="badge"/>
+                <field name="user_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tender_kanban" model="ir.ui.view">
+        <field name="name">tender.tender.kanban</field>
+        <field name="model">tender.tender</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="contracting_authority"/>
+                <field name="submission_deadline"/>
+                <field name="days_left"/>
+                <field name="estimated_amount"/>
+                <template>
+                    <div class="oe_kanban_card oe_kanban_global_click">
+                        <div class="o_kanban_record_top">
+                            <strong><field name="name"/></strong>
+                        </div>
+                        <div class="o_kanban_record_body">
+                            <div><field name="contracting_authority"/></div>
+                            <div>Deadline: <field name="submission_deadline"/></div>
+                            <div><field name="days_left"/> day(s) left</div>
+                        </div>
+                        <div class="o_kanban_record_bottom">
+                            <strong><field name="estimated_amount"/></strong>
+                        </div>
+                    </div>
+                </template>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_tender_form" model="ir.ui.view">
+        <field name="name">tender.tender.form</field>
+        <field name="model">tender.tender</field>
+        <field name="arch" type="xml">
+            <form string="Tender">
+                <header>
+                    <button name="action_open" type="object" string="Open" class="btn-secondary" invisible="status != 'draft'"/>
+                    <button name="action_generate_checklist" type="object" string="Generate Checklist" class="btn-secondary" invisible="checklist_ids"/>
+                    <button name="action_mark_submitted" type="object" string="Mark Submitted" class="btn-primary" invisible="status in ('submitted','won','lost','cancelled')"/>
+                    <button name="action_mark_won" type="object" string="Mark Won" invisible="status not in ('submitted','open')"/>
+                    <button name="action_mark_lost" type="object" string="Mark Lost" invisible="status in ('won','lost','cancelled')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,open,submitted,won,lost"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="e.g. Renovation of the town hall roof"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reference"/>
+                            <field name="contracting_authority"/>
+                            <field name="partner_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="estimated_amount"/>
+                            <field name="checklist_progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <group string="Deadlines">
+                        <group>
+                            <field name="question_deadline"/>
+                            <field name="submission_deadline"/>
+                        </group>
+                        <group>
+                            <field name="opening_date"/>
+                            <field name="days_left" readonly="1"/>
+                            <field name="submitted_date" readonly="1"/>
+                            <field name="lost_reason" invisible="status != 'lost'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checklist">
+                            <field name="checklist_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="done"/>
+                                    <field name="done_date" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents">
+                            <field name="document_ids" widget="many2many_files" nolabel="1"/>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tender_search" model="ir.ui.view">
+        <field name="name">tender.tender.search</field>
+        <field name="model">tender.tender</field>
+        <field name="arch" type="xml">
+            <search string="Tenders">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="contracting_authority"/>
+                <separator/>
+                <filter string="Open" name="f_open" domain="[('status', '=', 'open')]"/>
+                <filter string="Closing Soon" name="f_closing" domain="[('status', '=', 'open'), ('submission_deadline', '&lt;=', context_today() + datetime.timedelta(days=7))]"/>
+                <filter string="Overdue" name="f_overdue" domain="[('status', '=', 'open'), ('submission_deadline', '&lt;', context_today())]"/>
+                <filter string="Won" name="f_won" domain="[('status', '=', 'won')]"/>
+                <filter string="Lost" name="f_lost" domain="[('status', '=', 'lost')]"/>
+                <filter string="Status" name="g_status" context="{'group_by': 'status'}"/>
+                <filter string="Bid Manager" name="g_user" context="{'group_by': 'user_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tender" model="ir.actions.act_window">
+        <field name="name">Tenders</field>
+        <field name="res_model">tender.tender</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_tender_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first tender
+            </p>
+            <p>
+                Register the call for tenders, its deadlines and its submission checklist.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_tender_root" name="Tenders" sequence="91"/>
+    <menuitem id="menu_tender" name="All Tenders" parent="menu_tender_root" action="action_tender" sequence="10"/>
+</odoo>
