@@ -1,0 +1,33 @@
+id,name,model_id,group_id/id,operation,domain
+access_clinic_patient_receptionist,clinic.patient.receptionist,clinic.patient,clinic_manager.group_clinic_receptionist,crud,
+access_clinic_patient_doctor,clinic.patient.doctor,clinic.patient,clinic_manager.group_clinic_doctor,crud,
+access_clinic_patient_manager,clinic.patient.manager,clinic.patient,clinic_manager.group_clinic_manager,crud,
+access_clinic_appointment_receptionist,clinic.appointment.receptionist,clinic.appointment,clinic_manager.group_clinic_receptionist,crud,
+access_clinic_appointment_doctor,clinic.appointment.doctor,clinic.appointment,clinic_manager.group_clinic_doctor,crud,
+access_clinic_appointment_manager,clinic.appointment.manager,clinic.appointment,clinic_manager.group_clinic_manager,crud,
+access_clinic_consultation_receptionist,clinic.consultation.receptionist,clinic.consultation,clinic_manager.group_clinic_receptionist,r,
+access_clinic_consultation_doctor,clinic.consultation.doctor,clinic.consultation,clinic_manager.group_clinic_doctor,crud,
+access_clinic_consultation_manager,clinic.consultation.manager,clinic.consultation,clinic_manager.group_clinic_manager,crud,
+access_clinic_prescription_receptionist,clinic.prescription.receptionist,clinic.prescription,clinic_manager.group_clinic_receptionist,r,
+access_clinic_prescription_doctor,clinic.prescription.doctor,clinic.prescription,clinic_manager.group_clinic_doctor,crud,
+access_clinic_prescription_manager,clinic.prescription.manager,clinic.prescription,clinic_manager.group_clinic_manager,crud,
+access_clinic_prescription_line_doctor,clinic.prescription.line.doctor,clinic.prescription.line,clinic_manager.group_clinic_doctor,crud,
+access_clinic_prescription_line_manager,clinic.prescription.line.manager,clinic.prescription.line,clinic_manager.group_clinic_manager,crud,
+access_clinic_exam_receptionist,clinic.exam.receptionist,clinic.exam,clinic_manager.group_clinic_receptionist,crud,
+access_clinic_exam_doctor,clinic.exam.doctor,clinic.exam,clinic_manager.group_clinic_doctor,crud,
+access_clinic_exam_manager,clinic.exam.manager,clinic.exam,clinic_manager.group_clinic_manager,crud,
+access_clinic_vaccination_receptionist,clinic.vaccination.receptionist,clinic.vaccination,clinic_manager.group_clinic_receptionist,crud,
+access_clinic_vaccination_doctor,clinic.vaccination.doctor,clinic.vaccination,clinic_manager.group_clinic_doctor,crud,
+access_clinic_vaccination_manager,clinic.vaccination.manager,clinic.vaccination,clinic_manager.group_clinic_manager,crud,
+access_clinic_act_doctor,clinic.act.line.doctor,clinic.act.line,clinic_manager.group_clinic_doctor,crud,
+access_clinic_act_manager,clinic.act.line.manager,clinic.act.line,clinic_manager.group_clinic_manager,crud,
+access_clinic_consumable_doctor,clinic.consumable.line.doctor,clinic.consumable.line,clinic_manager.group_clinic_doctor,crud,
+access_clinic_consumable_manager,clinic.consumable.line.manager,clinic.consumable.line,clinic_manager.group_clinic_manager,crud,
+rule_clinic.patient_company,clinic.patient: own company only,clinic.patient,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.appointment_company,clinic.appointment: own company only,clinic.appointment,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.consultation_company,clinic.consultation: own company only,clinic.consultation,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.prescription_company,clinic.prescription: own company only,clinic.prescription,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.exam_company,clinic.exam: own company only,clinic.exam,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.vaccination_company,clinic.vaccination: own company only,clinic.vaccination,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.act.line_company,clinic.act.line: own company only,clinic.act.line,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_clinic.consumable.line_company,clinic.consumable.line: own company only,clinic.consumable.line,,crud,"[('company_id', 'in', company_ids + [False])]"

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="user_doctor_demo" model="res.users">
+            <field name="name">Dr Demo Martin</field>
+            <field name="login">demo.doctor</field>
+            <field name="clinic_specialty">General Medicine</field>
+            <field name="consultation_fee">50</field>
+            <field name="groups_id" eval="[(6, 0, [ref('clinic_manager.group_clinic_doctor')])]"/>
+        </record>
+        <record id="user_reception_demo" model="res.users">
+            <field name="name">Demo Receptionist</field>
+            <field name="login">demo.reception</field>
+            <field name="groups_id" eval="[(6, 0, [ref('clinic_manager.group_clinic_receptionist')])]"/>
+        </record>
+
+        <record id="partner_mutuelle_demo" model="res.partner">
+            <field name="name">Demo Mutuelle Assurance</field>
+            <field name="is_company">True</field>
+        </record>
+        <record id="partner_patient_demo_1" model="res.partner">
+            <field name="name">Marie Dupont</field>
+            <field name="email">marie.dupont@example.com</field>
+            <field name="phone">+32 470 00 00 01</field>
+        </record>
+        <record id="partner_patient_demo_2" model="res.partner">
+            <field name="name">Jean Bernard</field>
+            <field name="email">jean.bernard@example.com</field>
+            <field name="phone">+32 470 00 00 02</field>
+        </record>
+
+        <record id="patient_demo_1" model="clinic.patient">
+            <field name="partner_id" ref="partner_patient_demo_1"/>
+            <field name="birth_date" eval="datetime.date.today() - datetime.timedelta(days=365*34)"/>
+            <field name="gender">female</field>
+            <field name="blood_type">A+</field>
+            <field name="allergies">Penicillin (rash)</field>
+            <field name="current_medications">Levothyroxine 50 µg every morning</field>
+            <field name="insurance_name">Demo Mutuelle</field>
+            <field name="insurance_partner_id" ref="partner_mutuelle_demo"/>
+            <field name="insurance_rate">70</field>
+            <field name="data_consent">True</field>
+            <field name="consent_date" eval="datetime.date.today()"/>
+        </record>
+        <record id="patient_demo_2" model="clinic.patient">
+            <field name="partner_id" ref="partner_patient_demo_2"/>
+            <field name="birth_date" eval="datetime.date.today() - datetime.timedelta(days=365*51)"/>
+            <field name="gender">male</field>
+            <field name="blood_type">O+</field>
+            <field name="insurance_name">Demo Mutuelle</field>
+            <field name="insurance_partner_id" ref="partner_mutuelle_demo"/>
+            <field name="insurance_rate">100</field>
+        </record>
+
+        <record id="vaccination_demo_1" model="clinic.vaccination">
+            <field name="patient_id" ref="patient_demo_1"/>
+            <field name="vaccine_name">Influenza</field>
+            <field name="date" eval="datetime.date.today() - datetime.timedelta(days=30)"/>
+            <field name="dose">1 dose</field>
+            <field name="next_due_date" eval="datetime.date.today() + datetime.timedelta(days=335)"/>
+        </record>
+
+        <record id="appointment_demo_today" model="clinic.appointment">
+            <field name="patient_id" ref="patient_demo_1"/>
+            <field name="doctor_id" ref="user_doctor_demo"/>
+            <field name="date_start" eval="datetime.datetime.combine(datetime.date.today(), datetime.time(10, 0))"/>
+            <field name="date_end" eval="datetime.datetime.combine(datetime.date.today(), datetime.time(10, 30))"/>
+            <field name="appointment_type">consultation</field>
+            <field name="reason">Seasonal flu symptoms</field>
+            <field name="fee_amount">50</field>
+            <field name="status">scheduled</field>
+            <field name="weight_kg">68</field>
+            <field name="height_cm">170</field>
+            <field name="temperature_c">38.2</field>
+        </record>
+
+        <record id="consultation_demo_done" model="clinic.consultation">
+            <field name="patient_id" ref="patient_demo_2"/>
+            <field name="doctor_id" ref="user_doctor_demo"/>
+            <field name="date" eval="datetime.date.today() - datetime.timedelta(days=7)"/>
+            <field name="reason">Annual check-up</field>
+            <field name="examination">Blood pressure 120/80, lungs clear.</field>
+            <field name="diagnosis">Good general health.</field>
+            <field name="treatment">Continue regular exercise; next check in one year.</field>
+            <field name="fee_amount">50</field>
+            <field name="status">done</field>
+        </record>
+        <record id="prescription_demo" model="clinic.prescription">
+            <field name="consultation_id" ref="consultation_demo_done"/>
+            <field name="date" eval="datetime.date.today() - datetime.timedelta(days=7)"/>
+            <field name="line_ids" eval="[(0, 0, {'medicine_name': 'Paracetamol', 'dosage': '1 g', 'frequency': '3x/day', 'duration': '5 days', 'quantity': 1})]"/>
+        </record>
+    </data>
+</odoo>

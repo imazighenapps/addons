@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Patient -->
+    <record id="view_clinic_patient_tree" model="ir.ui.view">
+        <field name="name">clinic.patient.tree</field>
+        <field name="model">clinic.patient</field>
+        <field name="arch" type="xml">
+            <list string="Patients">
+                <field name="name"/>
+                <field name="age"/>
+                <field name="blood_type"/>
+                <field name="insurance_name"/>
+                <field name="appointment_count"/>
+                <field name="last_visit_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clinic_patient_form" model="ir.ui.view">
+        <field name="name">clinic.patient.form</field>
+        <field name="model">clinic.patient</field>
+        <field name="arch" type="xml">
+            <form string="Patient">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="partner_id" class="oe_edit_only"/>
+                        <h1><field name="partner_id" placeholder="Patient contact"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not allergies">
+                        <strong>Allergies:</strong> <field name="allergies" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="birth_date"/>
+                            <field name="age" readonly="1"/>
+                            <field name="gender"/>
+                            <field name="blood_type"/>
+                        </group>
+                        <group>
+                            <field name="emergency_contact"/>
+                            <field name="emergency_phone"/>
+                            <field name="data_consent"/>
+                            <field name="consent_date" invisible="not data_consent"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <group string="Insurance">
+                        <field name="insurance_name"/>
+                        <field name="insurance_partner_id"/>
+                        <field name="insurance_rate"/>
+                    </group>
+                    <notebook>
+                        <page string="Medical Info">
+                            <group>
+                                <field name="allergies" placeholder="Allergies and contraindications"/>
+                                <field name="chronic_conditions" placeholder="Chronic conditions"/>
+                                <field name="current_medications" placeholder="Current long-term treatments"/>
+                            </group>
+                        </page>
+                        <page string="Appointments">
+                            <field name="appointment_ids" readonly="1">
+                                <list>
+                                    <field name="date_start"/>
+                                    <field name="doctor_id"/>
+                                    <field name="appointment_type"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Consultations">
+                            <field name="consultation_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="doctor_id"/>
+                                    <field name="reason"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Vaccinations">
+                            <field name="vaccination_ids">
+                                <list editable="bottom">
+                                    <field name="vaccine_name"/>
+                                    <field name="date"/>
+                                    <field name="dose"/>
+                                    <field name="batch_number" optional="hide"/>
+                                    <field name="next_due_date"/>
+                                    <field name="administering_doctor" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clinic_patient_search" model="ir.ui.view">
+        <field name="name">clinic.patient.search</field>
+        <field name="model">clinic.patient</field>
+        <field name="arch" type="xml">
+            <search string="Patients">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <separator/>
+                <filter string="With Allergies" name="f_allergy" domain="[('allergies', '!=', False)]"/>
+                <filter string="With Insurance" name="f_insurance" domain="[('insurance_name', '!=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clinic_patient" model="ir.actions.act_window">
+        <field name="name">Patients</field>
+        <field name="res_model">clinic.patient</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_clinic_patient_search"/>
+    </record>
+
+    <!-- Appointment -->
+    <record id="view_clinic_appointment_tree" model="ir.ui.view">
+        <field name="name">clinic.appointment.tree</field>
+        <field name="model">clinic.appointment</field>
+        <field name="arch" type="xml">
+            <list string="Appointments">
+                <field name="date_start"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="appointment_type"/>
+                <field name="reason" optional="hide"/>
+                <field name="status" widget="badge" decoration-warning="status == 'arrived'" decoration-success="status == 'done'" decoration-danger="status == 'no_show'"/>
+                <field name="is_teleconsultation" widget="boolean" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clinic_appointment_calendar" model="ir.ui.view">
+        <field name="name">clinic.appointment.calendar</field>
+        <field name="model">clinic.appointment</field>
+        <field name="arch" type="xml">
+            <calendar string="Agenda" date_start="date_start" date_stop="date_end" color="doctor_id" quick_create="False">
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="status"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_clinic_appointment_form" model="ir.ui.view">
+        <field name="name">clinic.appointment.form</field>
+        <field name="model">clinic.appointment</field>
+        <field name="arch" type="xml">
+            <form string="Appointment">
+                <header>
+                    <button name="action_check_in" type="object" string="Check In" class="btn-primary" invisible="status != 'scheduled'"/>
+                    <button name="action_start_consultation" type="object" string="Start Consultation" class="btn-primary" invisible="status not in ('scheduled','arrived')"/>
+                    <button name="action_mark_done" type="object" string="Mark Done" invisible="status != 'in_consultation'"/>
+                    <button name="action_no_show" type="object" string="No Show" invisible="status in ('done','cancelled','no_show')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="status in ('done','cancelled')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="scheduled,arrived,in_consultation,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="doctor_id"/>
+                            <field name="appointment_type"/>
+                            <field name="is_teleconsultation"/>
+                            <field name="teleconsultation_link" invisible="not is_teleconsultation"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_hours" readonly="1"/>
+                            <field name="reason"/>
+                            <field name="fee_amount"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Vital Signs (at reception)">
+                        <group>
+                            <field name="weight_kg"/>
+                            <field name="height_cm"/>
+                            <field name="bmi" readonly="1"/>
+                            <field name="temperature_c"/>
+                        </group>
+                        <group>
+                            <field name="bp_systolic"/>
+                            <field name="bp_diastolic"/>
+                            <field name="heart_rate"/>
+                            <field name="spo2"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes" nolabel="1"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clinic_appointment_search" model="ir.ui.view">
+        <field name="name">clinic.appointment.search</field>
+        <field name="model">clinic.appointment</field>
+        <field name="arch" type="xml">
+            <search string="Appointments">
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <separator/>
+                <filter string="Today" name="f_today" domain="[('date_start', '&gt;=', context_today()), ('date_start', '&lt;', context_today() + datetime.timedelta(days=1))]"/>
+                <filter string="This Week" name="f_week" domain="[('date_start', '&gt;=', context_today()), ('date_start', '&lt;', context_today() + datetime.timedelta(days=8))]"/>
+                <filter string="Waiting" name="f_waiting" domain="[('status', 'in', ['arrived', 'in_consultation'])]"/>
+                <filter string="No Show" name="f_noshow" domain="[('status', '=', 'no_show')]"/>
+                <filter string="Status" name="g_status" context="{'group_by': 'status'}"/>
+                <filter string="Doctor" name="g_doctor" context="{'group_by': 'doctor_id'}"/>
+                <filter string="Patient" name="g_patient" context="{'group_by': 'patient_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clinic_appointment" model="ir.actions.act_window">
+        <field name="name">Appointments</field>
+        <field name="res_model">clinic.appointment</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="search_view_id" ref="view_clinic_appointment_search"/>
+    </record>
+
+    <!-- Consultation -->
+    <record id="view_clinic_consultation_tree" model="ir.ui.view">
+        <field name="name">clinic.consultation.tree</field>
+        <field name="model">clinic.consultation</field>
+        <field name="arch" type="xml">
+            <list string="Consultations">
+                <field name="date"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="reason"/>
+                <field name="fee_amount"/>
+                <field name="status" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clinic_consultation_form" model="ir.ui.view">
+        <field name="name">clinic.consultation.form</field>
+        <field name="model">clinic.consultation</field>
+        <field name="arch" type="xml">
+            <form string="Consultation">
+                <header>
+                    <button name="action_complete" type="object" string="Complete" class="btn-primary" invisible="status != 'draft'"/>
+                    <button name="action_create_invoices" type="object" string="Create Invoices" class="btn-secondary" invisible="invoice_id or insurance_invoice_id"/>
+                    <button name="action_apply_stock" type="object" string="Apply Stock" class="btn-secondary" invisible="stock_applied"/>
+                    <button name="action_cancel_consultation" type="object" string="Cancel" invisible="status == 'cancelled'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not patient_allergies">
+                        <strong>Patient allergies:</strong> <field name="patient_allergies" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="doctor_id"/>
+                            <field name="appointment_id"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="follow_up_date"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Clinical Notes">
+                            <field name="reason" placeholder="Reason for visit"/>
+                            <field name="symptoms" placeholder="Symptoms / history"/>
+                            <field name="examination" placeholder="Clinical examination"/>
+                            <field name="diagnosis" placeholder="Diagnosis"/>
+                            <field name="treatment" placeholder="Treatment plan"/>
+                            <group string="Medical Certificate">
+                                <field name="certificate_start"/>
+                                <field name="certificate_days"/>
+                                <field name="certificate_end_date" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Prescriptions">
+                            <field name="prescription_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="notes" optional="hide"/>
+                                    <field name="line_ids">
+                                        <list editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="medicine_name"/>
+                                            <field name="dosage"/>
+                                            <field name="frequency"/>
+                                            <field name="duration" optional="hide"/>
+                                            <field name="quantity" optional="hide"/>
+                                        </list>
+                                    </field>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Requested Exams">
+                            <field name="exam_ids">
+                                <list editable="bottom">
+                                    <field name="exam_type"/>
+                                    <field name="label"/>
+                                    <field name="requested_date"/>
+                                    <field name="status"/>
+                                    <field name="result" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Billing">
+                            <group>
+                                <group>
+                                    <field name="fee_amount"/>
+                                    <field name="payment_mode"/>
+                                </group>
+                                <group>
+                                    <field name="invoice_id" readonly="1"/>
+                                    <field name="insurance_invoice_id" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="act_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="label"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                            <field name="acts_total" readonly="1"/>
+                        </page>
+                        <page string="Consumed Products">
+                            <field name="consumable_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="source_location_id"/>
+                                    <field name="dest_location_id"/>
+                                </list>
+                            </field>
+                            <field name="stock_applied" readonly="1"/>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clinic_consultation_search" model="ir.ui.view">
+        <field name="name">clinic.consultation.search</field>
+        <field name="model">clinic.consultation</field>
+        <field name="arch" type="xml">
+            <search string="Consultations">
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <separator/>
+                <filter string="Done" name="f_done" domain="[('status', '=', 'done')]"/>
+                <filter string="Draft" name="f_draft" domain="[('status', '=', 'draft')]"/>
+                <filter string="Doctor" name="g_doctor" context="{'group_by': 'doctor_id'}"/>
+                <filter string="Patient" name="g_patient" context="{'group_by': 'patient_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clinic_consultation" model="ir.actions.act_window">
+        <field name="name">Consultations</field>
+        <field name="res_model">clinic.consultation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_clinic_consultation_search"/>
+    </record>
+
+    <!-- Prescription standalone -->
+    <record id="view_clinic_prescription_form" model="ir.ui.view">
+        <field name="name">clinic.prescription.form</field>
+        <field name="model">clinic.prescription</field>
+        <field name="arch" type="xml">
+            <form string="Prescription">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="1"/>
+                            <field name="doctor_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="medicine_name"/>
+                            <field name="dosage"/>
+                            <field name="frequency"/>
+                            <field name="duration"/>
+                            <field name="instructions" optional="hide"/>
+                            <field name="quantity" optional="hide"/>
+                        </list>
+                    </field>
+                    <field name="notes" placeholder="Notes" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Exam -->
+    <record id="view_clinic_exam_tree" model="ir.ui.view">
+        <field name="name">clinic.exam.tree</field>
+        <field name="model">clinic.exam</field>
+        <field name="arch" type="xml">
+            <list string="Medical Exams">
+                <field name="requested_date"/>
+                <field name="patient_id"/>
+                <field name="exam_type"/>
+                <field name="label"/>
+                <field name="status" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clinic_exam_form" model="ir.ui.view">
+        <field name="name">clinic.exam.form</field>
+        <field name="model">clinic.exam</field>
+        <field name="arch" type="xml">
+            <form string="Medical Exam">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="consultation_id"/>
+                            <field name="patient_id" readonly="1"/>
+                            <field name="exam_type"/>
+                            <field name="label"/>
+                        </group>
+                        <group>
+                            <field name="requested_date"/>
+                            <field name="status"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="result" placeholder="Result"/>
+                    <group string="Result Documents">
+                        <field name="document_ids" widget="many2many_files" nolabel="1"/>
+                    </group>
+                    <field name="notes" placeholder="Notes" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clinic_exam_search" model="ir.ui.view">
+        <field name="name">clinic.exam.search</field>
+        <field name="model">clinic.exam</field>
+        <field name="arch" type="xml">
+            <search string="Medical Exams">
+                <field name="label"/>
+                <field name="patient_id"/>
+                <separator/>
+                <filter string="Requested" name="f_requested" domain="[('status', '=', 'requested')]"/>
+                <filter string="Done" name="f_done" domain="[('status', '=', 'done')]"/>
+                <filter string="Type" name="g_type" context="{'group_by': 'exam_type'}"/>
+                <filter string="Status" name="g_status" context="{'group_by': 'status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clinic_exam" model="ir.actions.act_window">
+        <field name="name">Medical Exams</field>
+        <field name="res_model">clinic.exam</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_clinic_exam_search"/>
+    </record>
+
+    <!-- Vaccination -->
+    <record id="view_clinic_vaccination_tree" model="ir.ui.view">
+        <field name="name">clinic.vaccination.tree</field>
+        <field name="model">clinic.vaccination</field>
+        <field name="arch" type="xml">
+            <list string="Vaccinations">
+                <field name="patient_id"/>
+                <field name="vaccine_name"/>
+                <field name="date"/>
+                <field name="dose"/>
+                <field name="next_due_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Dashboard client action -->
+    <record id="action_clinic_dashboard" model="ir.actions.client">
+        <field name="name">Clinic Dashboard</field>
+        <field name="tag">clinic_dashboard</field>
+        <field name="res_model">clinic.appointment</field>
+    </record>
+
+    <menuitem id="menu_clinic_root" name="Clinic Manager" sequence="95"/>
+    <menuitem id="menu_clinic_dashboard" name="Dashboard" parent="menu_clinic_root" action="action_clinic_dashboard" sequence="5"/>
+    <menuitem id="menu_clinic_patient" name="Patients" parent="menu_clinic_root" action="action_clinic_patient" sequence="10"/>
+    <menuitem id="menu_clinic_appointment" name="Appointments" parent="menu_clinic_root" action="action_clinic_appointment" sequence="20"/>
+    <menuitem id="menu_clinic_consultation" name="Consultations" parent="menu_clinic_root" action="action_clinic_consultation" sequence="30"/>
+    <menuitem id="menu_clinic_exam" name="Medical Exams" parent="menu_clinic_root" action="action_clinic_exam" sequence="40"/>
+</odoo>
