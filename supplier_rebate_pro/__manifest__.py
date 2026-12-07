@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Supplier Rebate Pro',
-    'version': '19.0.0.1.0.0',
+    'version': '19.0.1.0.0',
     'summary': 'Track supplier rebate agreements by tiers, accrue monthly/quarterly/annual rebates from posted vendor bills and post the accrual journal entry.',
     'description': '''Supplier Rebate Pro - Rebate accruals from vendor bills
 ===========================================================
