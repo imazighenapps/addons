@@ -7,7 +7,7 @@
                     <strong>Scan to pay (SEPA EPC QR)</strong>
                     <div class="row mt8">
                         <div class="col-3">
-                            <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', o.epc_qr_payload, 180, 180)"
+                            <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', quote_plus(o.epc_qr_payload), 180, 180)"
                                  alt="EPC QR" style="width:180px;height:180px;"/>
                         </div>
                         <div class="col-9">

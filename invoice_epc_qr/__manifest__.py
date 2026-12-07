@@ -24,6 +24,7 @@ Make invoice payments easier by printing a SEPA EPC QR code on customer invoices
     'data': [
         'views/report_invoice.xml',
     ],
+    'images': ['static/description/banner.png'],
     'installable': True,
     'application': False,
     'auto_install': False,

@@ -1,21 +1,179 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Quote Win/Loss Tracker</title></head>
-<body><div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#1a1a2e;">
-<section style="background-color:#0b1020;padding:60px 20px 50px;text-align:center;border-radius:8px;">
-  <div style="margin-bottom:16px;"><span style="background-color:rgba(59,130,246,0.16);color:#60A5FA;border:1px solid rgba(59,130,246,0.38);padding:6px 18px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Sales &#8226; Odoo 18 &#8226; 19 &#8226; 20</span></div>
-  <h1 style="color:#fff;font-size:2.8rem;font-weight:900;margin-bottom:16px;">Quote Win/Loss Tracker</h1>
-  <p style="color:rgba(255,255,255,0.75);font-size:1.15rem;max-width:760px;margin:0 auto 30px;line-height:1.7;">Understand why quotations are lost, schedule follow-ups, and track conversion with clear Win/Loss analysis.</p>
-  <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:36px;">
-    <span style="background-color:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Lost reasons &amp; notes</span>
-    <span style="background-color:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Next follow-up date</span>
-    <span style="background-color:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Win/Loss pivot &amp; graph</span>
-    <span style="background-color:rgba(16,185,129,0.18);color:#d1fae5;border:1px solid rgba(16,185,129,0.35);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:700;">Community &amp; Enterprise</span>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Quote Win/Loss Tracker - Know why quotations are lost</title>
+<style>
+  .oc-page { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a2e; }
+  .oc-page *, .oc-page *::before, .oc-page *::after { box-sizing: border-box; }
+  .oc-page .container, .oc-page .container-fluid { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 15px; }
+  .oc-page .container-fluid { max-width: 100%; }
+  .oc-page .row { display: flex; flex-wrap: wrap; margin: 0 -12px; }
+  .oc-page [class*="col-"] { padding: 0 12px; }
+  .oc-page .col-6 { width: 50%; }
+  .oc-page .col-md-3 { width: 25%; }
+  .oc-page .col-md-4 { width: 33.3333%; }
+  .oc-page .col-md-5 { width: 41.6667%; }
+  .oc-page .col-md-6 { width: 50%; }
+  .oc-page .col-md-7 { width: 58.3333%; }
+  .oc-page .img-fluid { max-width: 100%; height: auto; display: block; }
+  .oc-page .d-flex { display: flex; }
+  .oc-page .justify-content-center { justify-content: center; }
+  .oc-page .flex-wrap { flex-wrap: wrap; }
+  .oc-page .align-items-center { align-items: center; }
+  .oc-page .flex-row-reverse { flex-direction: row-reverse; }
+  .oc-page .text-center { text-align: center; }
+  .oc-page .text-muted { color: #6b7280; }
+  .oc-page .mb-2 { margin-bottom: 8px; }
+  .oc-page .mb-3 { margin-bottom: 16px; }
+  .oc-page .mb-4 { margin-bottom: 24px; }
+  .oc-page .mt-2 { margin-top: 8px; }
+  .oc-page .mt-5 { margin-top: 48px; }
+  .oc-page .pl-md-4 { padding-left: 24px; }
+  @media (max-width: 767px) {
+    .oc-page .col-6, .oc-page .col-md-3, .oc-page .col-md-4,
+    .oc-page .col-md-5, .oc-page .col-md-6, .oc-page .col-md-7 { width: 100%; }
+    .oc-page .flex-row-reverse { flex-direction: row; }
+  }
+</style>
+</head>
+<body>
+<div class="oc-page">
+
+<section class="container-fluid" style="background-color:#05080f;padding:60px 20px 50px;text-align:center;border-radius:8px;margin-bottom:0;">
+  <div class="mb-3"><span style="background-color:#2563EB26;color:#60A5FA;border:1px solid #2563EB66;padding:6px 18px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">Sales &#8226; Odoo 18 &#8226; 19 &#8226; 20</span></div>
+  <h1 style="color:#ffffff;font-size:2.8rem;font-weight:900;letter-spacing:-1px;margin-bottom:16px;line-height:1.15;">Quote Win/Loss Tracker</h1>
+  <p style="color:rgba(255,255,255,0.75);font-size:1.15rem;max-width:760px;margin:0 auto 30px;line-height:1.7;">Capture the reason every quotation is won or lost, schedule the next follow-up, and analyze conversion by reason, salesperson and period — directly from your sales orders.</p>
+  <div class="d-flex justify-content-center flex-wrap" style="gap:12px;margin-bottom:36px;"><span style="background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Configurable lost reasons</span><span style="background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Lost note, date and follow-up date</span><span style="background-color:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.15);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Win/Loss analysis (list, pivot, graph)</span><span style="background-color:rgba(16,185,129,0.18);color:#d1fae5;border:1px solid rgba(16,185,129,0.35);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;">Community &amp; Enterprise</span></div>
+  <div style="max-width:900px;margin:0 auto;">
+    <img src="screenshot_01_quote_winloss.png" alt="Quote Win/Loss Tracker" class="img-fluid" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 20px 60px rgba(0,0,0,0.5);"/>
+    <p style="color:rgba(255,255,255,0.35);font-size:12px;margin-top:10px;text-align:center;letter-spacing:1px;text-transform:uppercase;">Quotation with lost reason and follow-up</p>
   </div>
-  <div style="max-width:900px;margin:0 auto;"><img src="screenshot_01_quote_winloss.png" alt="Quotation with Win/Loss fields" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 20px 60px rgba(0,0,0,0.5);"/><p style="color:rgba(255,255,255,0.35);font-size:12px;margin-top:10px;text-transform:uppercase;letter-spacing:1px;">Quotation with lost reason and follow-up</p></div>
 </section>
-<section style="background-color:#f8faff;border-radius:12px;padding:40px;margin:24px 0 8px;"><div style="max-width:1140px;margin:0 auto;background:#fff;border:1px solid #e9ecef;border-left:6px solid #3B82F6;border-radius:18px;padding:30px 32px;"><span style="color:#3B82F6;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;">The challenge</span><h2 style="font-weight:800;color:#1a1a2e;font-size:1.5rem;margin:6px 0 10px;">Lost deals disappear without a lesson</h2><p style="color:#6b7280;font-size:15px;line-height:1.75;margin:0;">When a quotation is cancelled, the reason is often lost in emails or memory. Quote Win/Loss Tracker captures the reason, the note, and the next follow-up date so sales teams can learn and recover opportunities.</p></div></section>
-<section style="background-color:#fff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;"><div style="max-width:1140px;margin:0 auto;display:flex;flex-wrap:wrap;"><div style="width:33.333%;padding:0 12px;box-sizing:border-box;"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;border-bottom:2px solid #3B82F6;padding-bottom:8px;margin-bottom:14px;">Track</h5><ul style="list-style:none;padding:0;margin:0;color:#4b5563;font-size:13px;"><li style="margin-bottom:8px;">&#10003; Configurable lost reasons</li><li style="margin-bottom:8px;">&#10003; Lost note and lost date</li><li style="margin-bottom:8px;">&#10003; Win/Loss status (Open/Won/Lost)</li></ul></div><div style="width:33.333%;padding:0 12px;box-sizing:border-box;"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;border-bottom:2px solid #10b981;padding-bottom:8px;margin-bottom:14px;">Follow up</h5><ul style="list-style:none;padding:0;margin:0;color:#4b5563;font-size:13px;"><li style="margin-bottom:8px;">&#10003; Next follow-up date</li><li style="margin-bottom:8px;">&#10003; Quick "Mark Lost" action</li><li style="margin-bottom:8px;">&#10003; Filters for follow-up and status</li></ul></div><div style="width:33.333%;padding:0 12px;box-sizing:border-box;"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;border-bottom:2px solid #8b5cf6;padding-bottom:8px;margin-bottom:14px;">Analyze</h5><ul style="list-style:none;padding:0;margin:0;color:#4b5563;font-size:13px;"><li style="margin-bottom:8px;">&#10003; Group by reason / win state</li><li style="margin-bottom:8px;">&#10003; List, pivot and graph analysis</li><li style="margin-bottom:8px;">&#10003; Multi-company reason rules</li></ul></div></div></section>
-<section style="background-color:#f8faff;border-radius:12px;padding:40px;margin-bottom:8px;"><div style="max-width:1140px;margin:0 auto;"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.5rem;text-align:center;margin-bottom:28px;">Technical specifications</h2><table style="width:100%;font-size:13px;border-collapse:collapse;max-width:900px;margin:0 auto;"><tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:35%;">Compatibility</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Odoo 18.0 &#8226; 19.0 &#8226; 20.0 (Community &amp; Enterprise)</td></tr><tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;">Dependencies</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">sale_management</td></tr><tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;">License</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">OPL-1</td></tr><tr><td style="padding:10px 0;color:#6b7280;font-weight:600;">Version</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">20.0.1.0.0</td></tr></table></div></section>
-<section style="background-color:#0d1b35;border-radius:12px;padding:48px 40px;text-align:center;"><h2 style="color:#fff;font-weight:800;font-size:1.6rem;margin-bottom:12px;">Professional support included</h2><p style="color:rgba(255,255,255,0.6);font-size:15px;margin:0 0 20px;">Support, bug fixes and updates. Contact: imazighenapps@gmail.com</p><span style="display:inline-block;background-color:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;font-weight:700;padding:12px 26px;border-radius:12px;">OPL-1 &#8226; Odoo 18.0 &#8226; 19.0 &#8226; 20.0</span></section>
-<footer style="text-align:center;padding:24px 0 10px;color:#8b96a8;font-size:12px;">Quote Win/Loss Tracker &#8226; Built by Farid SLIMANI</footer>
-</div></body></html>
+
+<section class="container mt-5 mb-4">
+  <div class="text-center mb-4"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;">Built for the teams who need it</h2><p class="text-muted" style="max-width:620px;margin:8px auto 0;font-size:15px;">Know why quotations are lost</p></div>
+  <div class="row"><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">Sales representatives</div></div></div><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">Sales managers</div></div></div><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">SMB founders</div></div></div><div class="col-6 col-md-3 mb-3"><div style="background-color:#f8faff;border:1px solid #e0e7ff;border-radius:12px;padding:20px 12px;text-align:center;height:100%;"><div style="font-weight:700;font-size:14px;color:#1a1a2e;">Odoo integrators</div></div></div></div>
+</section>
+
+<section style="background-color:#f8faff;border-radius:12px;padding:40px;margin-bottom:8px;">
+  <div class="container">
+    <div style="background-color:#ffffff;border:1px solid #e9ecef;border-radius:18px;padding:30px 32px;border-left:6px solid #2563EB;">
+      <span style="color:#2563EB;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;">The challenge</span>
+      <h2 style="font-weight:800;color:#1a1a2e;font-size:1.5rem;margin:6px 0 10px;">Lost deals disappear without a lesson</h2>
+      <p class="text-muted" style="font-size:15px;line-height:1.75;margin:0;">When a quotation is cancelled, the real reason is often lost in emails or memory: price, timing, a competitor, no answer. Without that knowledge, teams repeat the same mistakes. Quote Win/Loss Tracker makes the reason part of the quotation itself, so every loss becomes usable feedback.</p>
+    </div>
+  </div>
+</section>
+
+
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-5 mb-4 mb-md-0">
+        <span style="background-color:#eff6ff;color:#2563EB;border:1px solid rgba(16,185,129,.3);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;margin-bottom:16px;">Feature 01</span>
+        <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:14px;line-height:1.3;">Record why it was lost</h2>
+        <p class="text-muted" style="font-size:14px;line-height:1.7;margin-bottom:16px;">Set a lost reason, add a note and the lost date is stamped automatically. Reasons are configurable (price too high, chose a competitor, no response, timing...) and can be specific per company.</p>
+        <ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Configurable lost reasons per company</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Lost note and automatic lost date</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Mark Lost action directly on the quotation</li></ul>
+      </div>
+      <div class="col-md-7">
+        <img src="screenshot_01_quote_winloss.png" alt="Quote Win/Loss Tracker - quotation form" class="img-fluid" loading="lazy" style="width:100%;border-radius:10px;border:1px solid #dbe4ff;box-shadow:0 8px 32px rgba(59,130,246,0.12);"/>
+        <p class="text-muted" style="font-size:12px;margin-top:8px;text-align:center;">Quote Win/Loss Tracker - quotation form</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="row align-items-center flex-row-reverse">
+      <div class="col-md-5 mb-4 mb-md-0 pl-md-4">
+        <span style="background-color:#eff6ff;color:#2563EB;border:1px solid rgba(16,185,129,.3);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;margin-bottom:16px;">Feature 02</span>
+        <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:14px;line-height:1.3;">Follow up at the right time</h2>
+        <p class="text-muted" style="font-size:14px;line-height:1.7;margin-bottom:16px;">Many lost quotations are only postponed deals. Set the next follow-up date, use the one-click schedule action, and filter quotations whose follow-up is due today.</p>
+        <ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Next follow-up date on every quotation</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>One-click follow-up scheduling (+3 days)</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Filters: open, won, lost, follow-up today</li></ul>
+      </div>
+      <div class="col-md-7">
+        <img src="screenshot_02_closeup.png" alt="Quote Win/Loss Tracker - follow-up fields close-up" class="img-fluid" loading="lazy" style="width:100%;border-radius:10px;border:1px solid #dbe4ff;box-shadow:0 8px 32px rgba(59,130,246,0.12);"/>
+        <p class="text-muted" style="font-size:12px;margin-top:8px;text-align:center;">Quote Win/Loss Tracker - follow-up fields close-up</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-5 mb-4 mb-md-0">
+        <span style="background-color:#eff6ff;color:#2563EB;border:1px solid rgba(16,185,129,.3);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;margin-bottom:16px;">Feature 03</span>
+        <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:14px;line-height:1.3;">Analyze what really happens</h2>
+        <p class="text-muted" style="font-size:14px;line-height:1.7;margin-bottom:16px;">Group quotations by win/loss status and by lost reason, and open the dedicated analysis menu (list, pivot, graph) to see conversion and loss patterns at a glance.</p>
+        <ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Win/Loss status: Open / Won / Lost computed automatically</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Group by lost reason and by status</li><li class="mb-2" style="font-size:14px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Dedicated analysis menu with pivot and graph</li></ul>
+      </div>
+      <div class="col-md-7">
+        <img src="banner.png" alt="Quote Win/Loss Tracker - turn losses into lessons" class="img-fluid" loading="lazy" style="width:100%;border-radius:10px;border:1px solid #dbe4ff;box-shadow:0 8px 32px rgba(59,130,246,0.12);"/>
+        <p class="text-muted" style="font-size:12px;margin-top:8px;text-align:center;">Quote Win/Loss Tracker - turn losses into lessons</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="text-center mb-4"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;">Everything included</h2><p class="text-muted" style="font-size:14px;">No add-ons, no hidden costs. All features are included in one module.</p></div>
+    <div class="row"><div class="col-md-4 mb-4"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #2563EB;padding-bottom:8px;margin-bottom:14px;">Daily operations</h5><ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Lost reason, note and date</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Follow-up date and quick action</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Win/Loss status on quotations</li></ul></div><div class="col-md-4 mb-4"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #10b981;padding-bottom:8px;margin-bottom:14px;">Sales management</h5><ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Reason configuration per company</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Open / Won / Lost filters</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Follow-up due today filter</li></ul></div><div class="col-md-4 mb-4"><h5 style="font-weight:800;color:#1a1a2e;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #8b5cf6;padding-bottom:8px;margin-bottom:14px;">Reporting</h5><ul style="list-style:none;padding:0;margin:0;"><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Group by reason and status</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Pivot and graph analysis menu</li><li class="mb-2" style="font-size:13px;color:#4b5563;"><span style="color:#2563EB;font-weight:800;margin-right:8px;">&#10003;</span>Multi-company isolation</li></ul></div></div>
+  </div>
+</section>
+
+
+<section style="background-color:#f8faff;border-radius:12px;padding:48px 40px;margin-bottom:8px;">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;">A closer look</h2>
+      <p class="text-muted" style="font-size:14px;">Real screens captured on a live Odoo database.</p>
+    </div>
+    <div class="row"><div class="col-md-6 mb-4"><div style="background:#ffffff;border:1px solid #e9eef7;border-radius:12px;padding:14px;height:100%;box-shadow:0 4px 16px rgba(15,23,42,0.04);"><div style="padding:10px 14px;background-color:#2563EB22;border-radius:8px;margin-bottom:12px;"><div style="font-size:16px;line-height:22px;font-weight:700;color:#151765;margin:0;">Quotation form</div></div><a href="screenshot_01_quote_winloss.png" target="_blank" rel="noopener" style="display:block;text-decoration:none;"><img src="screenshot_01_quote_winloss.png" alt="Quotation form" class="img-fluid" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:8px;border:1px solid #e0e7ff;display:block;"/></a></div></div><div class="col-md-6 mb-4"><div style="background:#ffffff;border:1px solid #e9eef7;border-radius:12px;padding:14px;height:100%;box-shadow:0 4px 16px rgba(15,23,42,0.04);"><div style="padding:10px 14px;background-color:#2563EB22;border-radius:8px;margin-bottom:12px;"><div style="font-size:16px;line-height:22px;font-weight:700;color:#151765;margin:0;">Win/Loss fields close-up</div></div><a href="screenshot_02_closeup.png" target="_blank" rel="noopener" style="display:block;text-decoration:none;"><img src="screenshot_02_closeup.png" alt="Win/Loss fields close-up" class="img-fluid" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:8px;border:1px solid #e0e7ff;display:block;"/></a></div></div></div>
+  </div>
+</section>
+
+<section style="background-color:#f8faff;border-radius:12px;padding:40px;margin-bottom:8px;">
+  <div class="container">
+    <h2 style="font-weight:800;color:#1a1a2e;font-size:1.5rem;text-align:center;margin-bottom:28px;">Technical specifications</h2>
+    <div class="row">
+      <div class="col-md-6 mb-3"><table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Compatibility</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Odoo 18.0 &#8226; 19.0 &#8226; 20.0 (Community &amp; Enterprise)</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">License</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">OPL-1 (Odoo Proprietary)</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Category</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Sales / Sales</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Dependencies</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">base, sale_management</td></tr>
+        <tr><td style="padding:10px 0;color:#6b7280;font-weight:600;">External services</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">None required</td></tr>
+      </table></div>
+      <div class="col-md-6 mb-3"><table style="width:100%;font-size:13px;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Version</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">18.0.1.0.0 / 19.0.1.0.0 / 20.0.1.0.0</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Support &amp; updates</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Included</td></tr>
+        <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:10px 0;color:#6b7280;font-weight:600;width:45%;">Demo data</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Ready to test</td></tr>
+        <tr><td style="padding:10px 0;color:#6b7280;font-weight:600;">Editions</td><td style="padding:10px 0;color:#1a1a2e;font-weight:700;">Community &amp; Enterprise</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section style="background-color:#ffffff;border-radius:12px;padding:48px 40px;border:1px solid #e9ecef;margin-bottom:8px;">
+  <div class="container">
+    <div class="text-center mb-4"><h2 style="font-weight:800;color:#1a1a2e;font-size:1.6rem;margin-bottom:8px;">Up and running in 4 steps</h2></div>
+    <div class="row"><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#2563EB22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#2563EB;border:2px solid #2563EB66;padding:0;">1</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Install the module</div><div style="font-size:13px;color:#6b7280;text-align:center;">Copy the folder into your addons path and install it from Apps.</div></div><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#2563EB22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#2563EB;border:2px solid #2563EB66;padding:0;">2</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Configure once</div><div style="font-size:13px;color:#6b7280;text-align:center;">Set your company data, bank account or lost reasons. Sensible defaults are provided.</div></div><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#2563EB22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#2563EB;border:2px solid #2563EB66;padding:0;">3</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Run your daily work</div><div style="font-size:13px;color:#6b7280;text-align:center;">Use the dedicated buttons and menus: generate, track, follow up.</div></div><div class="col-6 col-md-3 mb-4" style="text-align:center;"><div style="display:block;width:52px;height:52px;line-height:52px;text-align:center;background-color:#2563EB22;border-radius:50%;margin:0 auto 12px auto;font-size:1.3rem;font-weight:900;color:#2563EB;border:2px solid #2563EB66;padding:0;">4</div><div style="font-weight:700;font-size:14px;color:#1a1a2e;margin-bottom:5px;text-align:center;">Review and export</div><div style="font-size:13px;color:#6b7280;text-align:center;">Download what you need, filter by status and follow the history.</div></div></div>
+  </div>
+</section>
+
+<section style="background-color:#0d1b35;border-radius:12px;padding:48px 40px;text-align:center;">
+  <div class="container">
+    <h2 style="color:#ffffff;font-weight:800;font-size:1.6rem;margin-bottom:12px;">Professional support included</h2>
+    <p style="color:rgba(255,255,255,0.6);font-size:15px;max-width:520px;margin:0 auto 28px;line-height:1.7;">Purchase includes full support, bug fixes and updates. We respond quickly and help every customer get the most out of the module.</p>
+    <div style="color:#ffffff;font-weight:700;font-size:15px;margin-bottom:20px;">imazighenapps@gmail.com</div>
+    <span style="display:inline-block;background-color:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-weight:700;font-size:0.95rem;padding:12px 26px;border-radius:12px;">OPL-1 &#8226; Odoo 18.0 &#8226; 19.0 &#8226; 20.0 (Community &amp; Enterprise)</span>
+  </div>
+</section>
+
+<footer style="text-align:center;padding:34px 0 10px;color:#8b96a8;font-size:12px;">Quote Win/Loss Tracker &#8226; Built by Farid SLIMANI &#8226; Odoo 18 &#8226; 19 &#8226; 20</footer>
+
+</div>
+</body>
+</html>
