@@ -28,12 +28,15 @@ class TestMobilityAccess(TransactionCase):
 
     def _make_user(self, login, groups, company=None):
         company = company or self.company
+        # Odoo 19/20 renamed res.users.groups_id to group_ids.
+        group_field = 'groups_id' if 'groups_id' in \
+            self.env['res.users']._fields else 'group_ids'
         return self.env['res.users'].create({
             'name': login,
             'login': login,
             'company_id': company.id,
             'company_ids': [(6, 0, [company.id])],
-            'groups_id': [(6, 0, [g.id for g in groups])],
+            group_field: [(6, 0, [g.id for g in groups])],
         })
 
     def test_at23_groups_and_acl(self):
@@ -51,7 +54,9 @@ class TestMobilityAccess(TransactionCase):
             'mobility_equipment_rental_manager.menu_mob_root',
             raise_if_not_found=False)
         if menu:
-            self.assertIn(self.group_user, menu.groups_id)
+            menu_groups = menu.groups_id if 'groups_id' in \
+                menu._fields else menu.group_ids
+            self.assertIn(self.group_user, menu_groups)
         # Mob user cannot unlink an equipment (perm_unlink=0).
         with self.assertRaises(AccessError):
             self.env(user=mob_user)['mob.equipment'].browse(
