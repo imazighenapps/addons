@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_rental_contract" model="ir.actions.report">
+        <field name="name">Rental Contract</field>
+        <field name="model">camper.rental</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">camper_rental_manager.report_rental_contract</field>
+        <field name="print_report_name">'Rental contract - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_camper_rental"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_inventory_sheet" model="ir.actions.report">
+        <field name="name">Handover / Return Sheet</field>
+        <field name="model">camper.rental</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">camper_rental_manager.report_inventory_sheet</field>
+        <field name="print_report_name">'Inventory - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_camper_rental"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_rental_contract">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Rental contract <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Driver</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.phone" t-field="o.customer_id.phone"/>
+                                <div t-if="o.customer_id.email" t-field="o.customer_id.email"/>
+                                <div t-if="o.license_number">Licence: <span t-field="o.license_number"/></div>
+                                <div t-if="o.additional_driver">Additional driver: <span t-field="o.additional_driver"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Vehicle</strong>
+                                <div><span t-field="o.vehicle_id.plate"/> - <span t-field="o.vehicle_id.make"/> <span t-field="o.vehicle_id.model"/></div>
+                                <div>Berths: <span t-field="o.vehicle_id.berths"/></div>
+                                <div>Pickup: <span t-field="o.date_pickup"/></div>
+                                <div>Return: <span t-field="o.date_return"/> (<span t-field="o.rental_days"/> day(s))</div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm mt-4">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Unit price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Rental</td>
+                                    <td>Camper rental <span t-field="o.vehicle_id.plate"/></td>
+                                    <td class="text-end">1</td>
+                                    <td class="text-end"><span t-field="o.base_amount"/></td>
+                                    <td class="text-end"><span t-field="o.base_amount"/></td>
+                                </tr>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.line_type"/></td>
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <div>Included kilometres: <span t-field="o.included_km"/> km</div>
+                                <div>Extra km price: <span t-field="o.price_extra_km"/></div>
+                                <div class="mt-2">Security deposit: <span t-field="o.deposit_amount"/></div>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Untaxed</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr>
+                                    <tr><td>Taxes</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                                    <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <p class="mt-4">
+                            The driver undertakes to return the vehicle on the agreed date,
+                            in the same condition as at handover, with the agreed fuel level.
+                            Extra kilometres, damage, missing equipment and cleaning costs
+                            are invoiced at return and may be deducted from the deposit.
+                        </p>
+                        <div class="row mt-5">
+                            <div class="col-6"><div class="border-top pt-2">Driver signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Rental company signature</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_inventory_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Inventory sheet <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Vehicle</strong>
+                                <div><span t-field="o.vehicle_id.plate"/> - <span t-field="o.vehicle_id.make"/> <span t-field="o.vehicle_id.model"/></div>
+                                <div>Mileage out: <span t-field="o.mileage_out"/> km</div>
+                                <div>Mileage in: <span t-field="o.mileage_in"/> km</div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Driver</strong>
+                                <div t-field="o.customer_id"/>
+                                <div>Fuel out: <span t-field="o.fuel_out"/>%</div>
+                                <div>Fuel in: <span t-field="o.fuel_in"/>%</div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Handover inventory</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Check point</th><th>Result</th><th>Notes</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.handover_line_ids" t-as="line">
+                                    <td><span t-field="line.item_id.name"/></td>
+                                    <td><span t-field="line.result"/></td>
+                                    <td><span t-field="line.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Return inventory</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Check point</th><th>Result</th><th>Notes</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.return_line_ids" t-as="line">
+                                    <td><span t-field="line.item_id.name"/></td>
+                                    <td><span t-field="line.result"/></td>
+                                    <td><span t-field="line.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-4">
+                            <div class="col-6"><div class="border-top pt-2">Driver signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Company signature</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

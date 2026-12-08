@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Vehicles ================= -->
+    <record id="view_camper_vehicle_list" model="ir.ui.view">
+        <field name="name">camper.vehicle.list</field>
+        <field name="model">camper.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="Fleet">
+                <field name="plate"/>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="berths" optional="show"/>
+                <field name="mileage" optional="show"/>
+                <field name="daily_rate" optional="show"/>
+                <field name="status" widget="badge" decoration-success="status == 'available'" decoration-warning="status == 'cleaning'" decoration-info="status == 'rented'" decoration-danger="status == 'out_of_service'"/>
+                <field name="insurance_expiry" optional="hide"/>
+                <field name="technical_expiry" optional="hide"/>
+                <field name="rental_count" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camper_vehicle_form" model="ir.ui.view">
+        <field name="name">camper.vehicle.form</field>
+        <field name="model">camper.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Camper Vehicle">
+                <header>
+                    <button name="action_open_rentals" type="object" string="Rentals" class="btn-secondary" invisible="not rental_count"/>
+                    <button name="action_mark_available" type="object" string="Mark available" class="btn-success" invisible="status == 'available'"/>
+                    <button name="action_mark_maintenance" type="object" string="Maintenance" invisible="status == 'maintenance'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_rentals" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="rental_count" widget="statinfo" string="Rentals"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="plate" placeholder="Plate number"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="year"/>
+                            <field name="layout" placeholder="Alcove, panel van..."/>
+                            <field name="berths"/>
+                            <field name="belted_seats"/>
+                            <field name="fuel"/>
+                            <field name="gearbox"/>
+                            <field name="mileage"/>
+                            <field name="status"/>
+                        </group>
+                        <group string="Habitation">
+                            <field name="fresh_water_capacity"/>
+                            <field name="grey_water_capacity"/>
+                            <field name="gas_bottles"/>
+                            <field name="equipment" placeholder="Bike rack, awning, solar..."/>
+                            <field name="owner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Rates">
+                            <field name="daily_rate"/>
+                            <field name="weekly_rate"/>
+                        </group>
+                        <group string="Deadlines">
+                            <field name="insurance_expiry"/>
+                            <field name="technical_expiry"/>
+                            <field name="next_maintenance_date"/>
+                            <field name="next_maintenance_km"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Known issues, winter storage location..."/>
+                        </page>
+                        <page string="Rentals">
+                            <field name="rental_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_pickup"/>
+                                    <field name="date_return"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_camper_vehicle_search" model="ir.ui.view">
+        <field name="name">camper.vehicle.search</field>
+        <field name="model">camper.vehicle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="plate"/>
+                <field name="make"/>
+                <separator/>
+                <filter name="f_available" string="Available" domain="[('status','=','available')]"/>
+                <filter name="f_rented" string="Rented out" domain="[('status','=','rented')]"/>
+                <filter name="f_cleaning" string="Cleaning" domain="[('status','=','cleaning')]"/>
+                <group>
+                    <filter name="g_status" string="Status" context="{'group_by':'status'}"/>
+                    <filter name="g_berths" string="Berths" context="{'group_by':'berths'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_camper_vehicle" model="ir.actions.act_window">
+        <field name="name">Fleet</field>
+        <field name="res_model">camper.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_camper_vehicle_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first camper</p>
+            <p>Register each vehicle with its rates, berths and equipment, then create a rental contract.</p>
+        </field>
+    </record>
+
+    <!-- ================= Rentals ================= -->
+    <record id="view_camper_rental_list" model="ir.ui.view">
+        <field name="name">camper.rental.list</field>
+        <field name="model">camper.rental</field>
+        <field name="arch" type="xml">
+            <list string="Rentals" decoration-warning="state == 'draft'" decoration-info="state == 'handed_over'" decoration-success="state == 'invoiced'">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="customer_id"/>
+                <field name="date_pickup"/>
+                <field name="date_return"/>
+                <field name="rental_days" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camper_rental_kanban" model="ir.ui.view">
+        <field name="name">camper.rental.kanban</field>
+        <field name="model">camper.rental</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="vehicle_id"/>
+                <field name="customer_id"/>
+                <field name="amount_total"/>
+                <field name="date_pickup"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="vehicle_id"/></strong>
+                            <field name="amount_total" widget="monetary"/>
+                        </div>
+                        <div class="text-muted"><field name="name"/> - <field name="date_pickup"/></div>
+                        <div><field name="customer_id"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_camper_rental_calendar" model="ir.ui.view">
+        <field name="name">camper.rental.calendar</field>
+        <field name="model">camper.rental</field>
+        <field name="arch" type="xml">
+            <calendar string="Rentals" date_start="date_pickup" date_stop="date_return" color="vehicle_id" mode="month">
+                <field name="vehicle_id"/>
+                <field name="customer_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_camper_rental_form" model="ir.ui.view">
+        <field name="name">camper.rental.form</field>
+        <field name="model">camper.rental</field>
+        <field name="arch" type="xml">
+            <form string="Rental Contract">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_handover" type="object" string="Hand over vehicle" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_return" type="object" string="Record return" class="btn-primary" invisible="state != 'handed_over'"/>
+                    <button name="action_cleaning_done" type="object" string="Cleaning done" invisible="state not in ('returned','invoiced')"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" invisible="state not in ('returned','invoiced') or invoice_id"/>
+                    <button name="action_open_invoice" type="object" string="Open invoice" invisible="not invoice_id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('handed_over','invoiced','cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Back to hold" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,handed_over,returned,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <field name="invoice_count" widget="statinfo" string="Invoice"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'draft'">
+                        Hold: confirm before <field name="hold_expiry"/>.
+                    </div>
+                    <group>
+                        <group string="Vehicle and driver">
+                            <field name="vehicle_id"/>
+                            <field name="customer_id"/>
+                            <field name="additional_driver"/>
+                            <field name="license_number"/>
+                            <field name="license_expiry"/>
+                        </group>
+                        <group string="Dates and pricing">
+                            <field name="date_pickup"/>
+                            <field name="date_return"/>
+                            <field name="rental_days"/>
+                            <field name="daily_rate"/>
+                            <field name="weekly_rate"/>
+                            <field name="base_amount"/>
+                            <field name="included_km"/>
+                            <field name="price_extra_km"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Handover">
+                            <field name="mileage_out"/>
+                            <field name="fuel_out"/>
+                            <field name="actual_pickup"/>
+                        </group>
+                        <group string="Return">
+                            <field name="mileage_in"/>
+                            <field name="fuel_in"/>
+                            <field name="km_used"/>
+                            <field name="km_overage_qty"/>
+                            <field name="actual_return"/>
+                        </group>
+                    </group>
+                    <group string="Security deposit">
+                        <group>
+                            <field name="deposit_amount"/>
+                            <field name="deposit_received"/>
+                        </group>
+                        <group>
+                            <field name="deposit_deducted"/>
+                            <field name="deposit_released"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Extras and charges" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="line_type"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="tax_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="base_amount" string="Base rental"/>
+                                <field name="amount_extras"/>
+                                <field name="amount_untaxed" string="Untaxed Total"/>
+                                <field name="amount_tax"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Handover inventory" name="handover">
+                            <div class="text-muted mb-2" invisible="not handover_line_ids">
+                                Progress: <field name="handover_progress" widget="progressbar" options="{'current_value': 'handover_progress'}"/>
+                            </div>
+                            <field name="handover_line_ids">
+                                <list editable="bottom">
+                                    <field name="category"/>
+                                    <field name="item_id"/>
+                                    <field name="result" widget="badge" decoration-danger="result == 'urgent'" decoration-warning="result == 'attention'" decoration-success="result == 'ok'"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                            <field name="handover_notes" placeholder="Handover remarks..."/>
+                        </page>
+                        <page string="Return inventory" name="returninv">
+                            <div class="text-muted mb-2" invisible="not return_line_ids">
+                                Progress: <field name="return_progress" widget="progressbar" options="{'current_value': 'return_progress'}"/>
+                            </div>
+                            <field name="return_line_ids">
+                                <list editable="bottom">
+                                    <field name="category"/>
+                                    <field name="item_id"/>
+                                    <field name="result" widget="badge" decoration-danger="result == 'urgent'" decoration-warning="result == 'attention'" decoration-success="result == 'ok'"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="damage_notes" placeholder="Damage found at return..."/>
+                                <field name="return_notes" placeholder="Return remarks..."/>
+                            </group>
+                        </page>
+                        <page string="Photos">
+                            <field name="photo_ids" widget="many2many_image"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_camper_rental_search" model="ir.ui.view">
+        <field name="name">camper.rental.search</field>
+        <field name="model">camper.rental</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="customer_id"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state','not in',['invoiced','cancelled'])]"/>
+                <filter name="f_out" string="Rented out now" domain="[('state','=','handed_over')]"/>
+                <filter name="f_pickups" string="Pickups" domain="[('state','=','confirmed')]"/>
+                <filter name="f_returns" string="Returns due" domain="[('state','=','returned')]"/>
+                <separator/>
+                <filter name="f_overdue" string="Overdue returns" domain="[('state','=','handed_over'),('date_return','&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <group>
+                    <filter name="g_state" string="Stage" context="{'group_by':'state'}"/>
+                    <filter name="g_vehicle" string="Vehicle" context="{'group_by':'vehicle_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_camper_rental" model="ir.actions.act_window">
+        <field name="name">Rentals</field>
+        <field name="res_model">camper.rental</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="search_view_id" ref="view_camper_rental_search"/>
+        <field name="context">{'search_default_f_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a rental contract</p>
+            <p>Choose a vehicle and dates (double booking is blocked), confirm, hand over with the inventory checklist, then record the return and invoice.</p>
+        </field>
+    </record>
+
+    <!-- ================= Configuration ================= -->
+    <record id="view_camper_checklist_list" model="ir.ui.view">
+        <field name="name">camper.checklist.item.list</field>
+        <field name="model">camper.checklist.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_camper_checklist" model="ir.actions.act_window">
+        <field name="name">Inventory Checklist</field>
+        <field name="res_model">camper.checklist.item</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ================= Dashboard ================= -->
+    <record id="action_camper_dashboard" model="ir.actions.client">
+        <field name="name">Rental Dashboard</field>
+        <field name="tag">camper_dashboard</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem id="menu_camper_root" name="Camper Rental" sequence="96" web_icon="camper_rental_manager,static/description/icon.png"/>
+    <menuitem id="menu_camper_dashboard" name="Dashboard" parent="menu_camper_root" action="action_camper_dashboard" sequence="5"/>
+    <menuitem id="menu_camper_rentals" name="Rentals" parent="menu_camper_root" action="action_camper_rental" sequence="10"/>
+    <menuitem id="menu_camper_vehicles" name="Fleet" parent="menu_camper_root" action="action_camper_vehicle" sequence="20"/>
+    <menuitem id="menu_camper_config" name="Configuration" parent="menu_camper_root" sequence="90" groups="camper_rental_manager.group_camper_manager"/>
+    <menuitem id="menu_camper_checklist" name="Inventory Checklist" parent="menu_camper_config" action="action_camper_checklist" sequence="10"/>
+</odoo>

@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_camper_vehicle_user,camper.vehicle.user,camper.vehicle,group_camper_user,crud,
+access_camper_vehicle_manager,camper.vehicle.manager,camper.vehicle,group_camper_manager,crud,
+access_camper_rental_user,camper.rental.user,camper.rental,group_camper_user,crud,
+access_camper_rental_manager,camper.rental.manager,camper.rental,group_camper_manager,crud,
+access_camper_rental_line_user,camper.rental.line.user,camper.rental.line,group_camper_user,crud,
+access_camper_checklist_line_user,camper.checklist.line.user,camper.checklist.line,group_camper_user,crud,
+access_camper_checklist_item_user,camper.checklist.item.user,camper.checklist.item,group_camper_user,r,
+access_camper_checklist_item_manager,camper.checklist.item.manager,camper.checklist.item,group_camper_manager,crud,
+rule_camper_rental_company,Camper rentals: multi-company,camper.rental,,crud,"[('company_id', 'in', company_ids)]"
+rule_camper_vehicle_company,Camper vehicles: multi-company,camper.vehicle,,crud,"[('company_id', 'in', company_ids)]"
