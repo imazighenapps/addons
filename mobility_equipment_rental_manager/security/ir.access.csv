@@ -1,0 +1,37 @@
+id,name,model_id,group_id/id,operation,domain
+access_mob_equipment_user,mob.equipment user,mob.equipment,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_equipment_manager,mob.equipment manager,mob.equipment,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_contract_user,mob.contract user,mob.contract,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_contract_manager,mob.contract manager,mob.contract,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_contract_line_user,mob.contract.line user,mob.contract.line,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_contract_line_manager,mob.contract.line manager,mob.contract.line,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_delivery_user,mob.delivery user,mob.delivery,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_delivery_manager,mob.delivery manager,mob.delivery,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_delivery_line_user,mob.delivery.line user,mob.delivery.line,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_delivery_line_manager,mob.delivery.line manager,mob.delivery.line,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_maintenance_user,mob.maintenance user,mob.maintenance,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_maintenance_manager,mob.maintenance manager,mob.maintenance,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_return_user,mob.return user,mob.return,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_return_manager,mob.return manager,mob.return,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_return_line_user,mob.return.line user,mob.return.line,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_return_line_manager,mob.return.line manager,mob.return.line,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_decontamination_user,mob.decontamination user,mob.decontamination,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_decontamination_manager,mob.decontamination manager,mob.decontamination,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_decontamination_line_user,mob.decontamination.line user,mob.decontamination.line,mobility_equipment_rental_manager.mobility_rental_group_user,cru,
+access_mob_decontamination_line_manager,mob.decontamination.line manager,mob.decontamination.line,mobility_equipment_rental_manager.mobility_rental_group_manager,crud,
+access_mob_billing_period_user,mob.billing.period user,mob.billing.period,mobility_equipment_rental_manager.mobility_rental_group_user,r,
+access_mob_billing_period_manager,mob.billing.period manager,mob.billing.period,mobility_equipment_rental_manager.mobility_rental_group_manager,cru,
+access_mob_billing_line_user,mob.billing.line user,mob.billing.line,mobility_equipment_rental_manager.mobility_rental_group_user,r,
+access_mob_billing_line_manager,mob.billing.line manager,mob.billing.line,mobility_equipment_rental_manager.mobility_rental_group_manager,r,
+rule_mob_equipment_company,mob.equipment: own company only,mob.equipment,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_contract_company,mob.contract: own company only,mob.contract,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_contract_line_company,mob.contract.line: own company only,mob.contract.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_delivery_company,mob.delivery: own company only,mob.delivery,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_delivery_line_company,mob.delivery.line: own company only,mob.delivery.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_maintenance_company,mob.maintenance: own company only,mob.maintenance,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_return_company,mob.return: own company only,mob.return,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_return_line_company,mob.return.line: own company only,mob.return.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_decontamination_company,mob.decontamination: own company only,mob.decontamination,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_decontamination_line_company,mob.decontamination.line: own company only,mob.decontamination.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_billing_period_company,mob.billing.period: own company only,mob.billing.period,,crud,"[('company_id', 'in', company_ids)]"
+rule_mob_billing_line_company,mob.billing.line: own company only,mob.billing.line,,crud,"[('company_id', 'in', company_ids)]"

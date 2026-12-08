@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo data with relative dates only (spec section 12). -->
+
+    <record id="demo_partner" model="res.partner">
+        <field name="name">Claire Dupont</field>
+        <field name="street">12 rue des Lilas</field>
+        <field name="city">Lyon</field>
+        <field name="zip">69003</field>
+        <field name="email">claire.dupont@example.com</field>
+        <field name="phone">+33 4 78 00 00 00</field>
+        <field name="customer_rank">1</field>
+    </record>
+
+    <!-- Equipments -->
+    <record id="equip_available" model="mob.equipment">
+        <field name="name">Manual wheelchair - aisle</field>
+        <field name="serial_number">WC-AVAIL-001</field>
+        <field name="category">wheelchair</field>
+        <field name="brand">Invacare</field>
+        <field name="model">Action 3</field>
+        <field name="status">available</field>
+        <field name="depot_id" ref="base.main_partner"/>
+        <field name="depot_notes">Entrepot B, rangee 3</field>
+        <field name="purchase_date" eval="(datetime.now().date() - timedelta(days=400)).isoformat()"/>
+        <field name="next_maintenance_date" eval="(datetime.now().date() + timedelta(days=30)).isoformat()"/>
+        <field name="maintenance_interval_days">180</field>
+    </record>
+    <record id="equip_customer" model="mob.equipment">
+        <field name="name">Electric wheelchair - customer Claire Dupont</field>
+        <field name="serial_number">FAU-ELEC-001</field>
+        <field name="category">electric_wheelchair</field>
+        <field name="brand">Pride</field>
+        <field name="model">Jazzy Carbon</field>
+        <field name="status">at_customer</field>
+        <field name="depot_id" ref="base.main_partner"/>
+        <field name="current_partner_id" ref="demo_partner"/>
+        <field name="current_delivery_date" eval="(datetime.now().date() - timedelta(days=20)).isoformat()"/>
+        <field name="purchase_date" eval="(datetime.now().date() - timedelta(days=300)).isoformat()"/>
+        <field name="next_maintenance_date" eval="(datetime.now().date() + timedelta(days=90)).isoformat()"/>
+        <field name="maintenance_interval_days">180</field>
+    </record>
+    <record id="equip_maintenance" model="mob.equipment">
+        <field name="name">Medical bed - workshop</field>
+        <field name="serial_number">LIT-001</field>
+        <field name="category">hospital_bed</field>
+        <field name="brand">Arjo</field>
+        <field name="model">Enterprise</field>
+        <field name="status">in_maintenance</field>
+        <field name="depot_id" ref="base.main_partner"/>
+        <field name="purchase_date" eval="(datetime.now().date() - timedelta(days=500)).isoformat()"/>
+        <field name="next_maintenance_date" eval="(datetime.now().date() - timedelta(days=5)).isoformat()"/>
+        <field name="maintenance_interval_days">90</field>
+    </record>
+    <record id="equip_decon" model="mob.equipment">
+        <field name="name">Oxygen concentrator - awaiting decontamination</field>
+        <field name="serial_number">OXY-002</field>
+        <field name="category">oxygen_concentrator</field>
+        <field name="brand">Philips</field>
+        <field name="model">SimplyGo</field>
+        <field name="status">decontamination</field>
+        <field name="depot_id" ref="base.main_partner"/>
+        <field name="purchase_date" eval="(datetime.now().date() - timedelta(days=450)).isoformat()"/>
+        <field name="maintenance_interval_days">180</field>
+    </record>
+    <record id="equip_returned" model="mob.equipment">
+        <field name="name">Patient lift - re-rentable</field>
+        <field name="serial_number">LEV-001</field>
+        <field name="category">patient_lift</field>
+        <field name="brand">Oxford</field>
+        <field name="model">Presence</field>
+        <field name="status">available</field>
+        <field name="depot_id" ref="base.main_partner"/>
+        <field name="purchase_date" eval="(datetime.now().date() - timedelta(days=600)).isoformat()"/>
+        <field name="next_maintenance_date" eval="(datetime.now().date() + timedelta(days=30)).isoformat()"/>
+        <field name="maintenance_interval_days">90</field>
+    </record>
+
+    <!-- Contracts -->
+    <record id="contract_active" model="mob.contract">
+        <field name="partner_id" ref="demo_partner"/>
+        <field name="start_date" eval="(datetime.now().date() - timedelta(days=20)).isoformat()"/>
+        <field name="end_date" eval="(datetime.now().date() + timedelta(days=160)).isoformat()"/>
+        <field name="state">active</field>
+    </record>
+    <record id="contract_line_elec" model="mob.contract.line">
+        <field name="contract_id" ref="contract_active"/>
+        <field name="equipment_id" ref="equip_customer"/>
+        <field name="monthly_price">85.0</field>
+    </record>
+    <record id="contract_line_oxy" model="mob.contract.line">
+        <field name="contract_id" ref="contract_active"/>
+        <field name="equipment_id" ref="equip_decon"/>
+        <field name="monthly_price">60.0</field>
+    </record>
+    <record id="contract_ended" model="mob.contract">
+        <field name="partner_id" ref="demo_partner"/>
+        <field name="start_date" eval="(datetime.now().date() - timedelta(days=90)).isoformat()"/>
+        <field name="end_date" eval="(datetime.now().date() - timedelta(days=10)).isoformat()"/>
+        <field name="state">ended</field>
+    </record>
+    <record id="contract_line_lift" model="mob.contract.line">
+        <field name="contract_id" ref="contract_ended"/>
+        <field name="equipment_id" ref="equip_returned"/>
+        <field name="monthly_price">70.0</field>
+    </record>
+
+    <!-- Link the at-customer equipment to its contract (now created). -->
+    <record id="equip_customer" model="mob.equipment">
+        <field name="current_contract_id" ref="contract_active"/>
+    </record>
+
+    <!-- Deliveries -->
+    <record id="delivery_elec" model="mob.delivery">
+        <field name="contract_id" ref="contract_active"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="planned_date" eval="((datetime.now()).replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=20))"/>
+        <field name="actual_date" eval="((datetime.now()).replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=20))"/>
+        <field name="access_instructions">Digicode 1234, 2e etage, personne presente : la beneficiaire</field>
+        <field name="signature_collected">True</field>
+        <field name="signer_name">Claire Dupont</field>
+        <field name="state">delivered</field>
+    </record>
+    <record id="delivery_elec_line" model="mob.delivery.line">
+        <field name="delivery_id" ref="delivery_elec"/>
+        <field name="equipment_id" ref="equip_customer"/>
+        <field name="contract_line_id" ref="contract_line_elec"/>
+        <field name="condition_notes">Batterie chargee a 100 %</field>
+    </record>
+    <record id="delivery_oxy" model="mob.delivery">
+        <field name="contract_id" ref="contract_active"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="planned_date" eval="((datetime.now()).replace(hour=10, minute=0, second=0, microsecond=0) - timedelta(days=30))"/>
+        <field name="actual_date" eval="((datetime.now()).replace(hour=10, minute=0, second=0, microsecond=0) - timedelta(days=30))"/>
+        <field name="signature_collected">True</field>
+        <field name="signer_name">Claire Dupont</field>
+        <field name="state">delivered</field>
+    </record>
+    <record id="delivery_oxy_line" model="mob.delivery.line">
+        <field name="delivery_id" ref="delivery_oxy"/>
+        <field name="equipment_id" ref="equip_decon"/>
+        <field name="contract_line_id" ref="contract_line_oxy"/>
+    </record>
+    <record id="delivery_lift" model="mob.delivery">
+        <field name="contract_id" ref="contract_ended"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="planned_date" eval="((datetime.now()).replace(hour=11, minute=0, second=0, microsecond=0) - timedelta(days=90))"/>
+        <field name="actual_date" eval="((datetime.now()).replace(hour=11, minute=0, second=0, microsecond=0) - timedelta(days=90))"/>
+        <field name="signature_collected">True</field>
+        <field name="signer_name">Claire Dupont</field>
+        <field name="state">delivered</field>
+    </record>
+    <record id="delivery_lift_line" model="mob.delivery.line">
+        <field name="delivery_id" ref="delivery_lift"/>
+        <field name="equipment_id" ref="equip_returned"/>
+        <field name="contract_line_id" ref="contract_line_lift"/>
+    </record>
+
+    <!-- Maintenances -->
+    <record id="maintenance_done" model="mob.maintenance">
+        <field name="equipment_id" ref="equip_customer"/>
+        <field name="contract_id" ref="contract_active"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="maintenance_type">preventive</field>
+        <field name="scheduled_date" eval="(datetime.now().date() - timedelta(days=5)).isoformat()"/>
+        <field name="done_date" eval="(datetime.now().date() - timedelta(days=5)).isoformat()"/>
+        <field name="state">done</field>
+        <field name="problem_description">Visite preventive annuelle</field>
+        <field name="checklist_notes">Freins, pneus, batterie, sangles</field>
+        <field name="checklist_done">True</field>
+        <field name="resolution">Batterie testee, sangles remplacees, tout est conforme.</field>
+    </record>
+    <record id="maintenance_overdue" model="mob.maintenance">
+        <field name="equipment_id" ref="equip_maintenance"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="maintenance_type">repair</field>
+        <field name="scheduled_date" eval="(datetime.now().date() - timedelta(days=3)).isoformat()"/>
+        <field name="state">planned</field>
+        <field name="problem_description">Moteur de dossier bruyant</field>
+    </record>
+    <record id="maintenance_future" model="mob.maintenance">
+        <field name="equipment_id" ref="equip_customer"/>
+        <field name="contract_id" ref="contract_active"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="maintenance_type">preventive</field>
+        <field name="scheduled_date" eval="(datetime.now().date() + timedelta(days=160)).isoformat()"/>
+        <field name="state">planned</field>
+    </record>
+
+    <!-- Returns -->
+    <record id="return_lift" model="mob.return">
+        <field name="contract_id" ref="contract_ended"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="return_date" eval="(datetime.now().date() - timedelta(days=10)).isoformat()"/>
+        <field name="state">confirmed</field>
+        <field name="signature_collected">True</field>
+    </record>
+    <record id="return_lift_line" model="mob.return.line">
+        <field name="return_id" ref="return_lift"/>
+        <field name="equipment_id" ref="equip_returned"/>
+        <field name="contract_line_id" ref="contract_line_lift"/>
+        <field name="condition">complete</field>
+        <field name="decontamination_required">True</field>
+    </record>
+    <record id="return_oxy" model="mob.return">
+        <field name="contract_id" ref="contract_active"/>
+        <field name="technician_id" ref="base.user_demo"/>
+        <field name="return_date" eval="(datetime.now().date() - timedelta(days=2)).isoformat()"/>
+        <field name="state">confirmed</field>
+        <field name="signature_collected">True</field>
+    </record>
+    <record id="return_oxy_line" model="mob.return.line">
+        <field name="return_id" ref="return_oxy"/>
+        <field name="equipment_id" ref="equip_decon"/>
+        <field name="contract_line_id" ref="contract_line_oxy"/>
+        <field name="condition">dirty</field>
+        <field name="decontamination_required">True</field>
+        <field name="condition_notes">Filtre poudroux, nettoyage requis</field>
+    </record>
+
+    <!-- Decontaminations -->
+    <record id="decon_lift" model="mob.decontamination">
+        <field name="return_id" ref="return_lift"/>
+        <field name="decontamination_date" eval="(datetime.now().date() - timedelta(days=5)).isoformat()"/>
+        <field name="method">Nettoyage vapeur + desinfectant de surface (produit X)</field>
+        <field name="operator_id" ref="base.user_demo"/>
+        <field name="state">certified</field>
+        <field name="certified_at" eval="((datetime.now()).replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=5))"/>
+    </record>
+    <record id="decon_lift_line" model="mob.decontamination.line">
+        <field name="decontamination_id" ref="decon_lift"/>
+        <field name="equipment_id" ref="equip_returned"/>
+        <field name="return_line_id" ref="return_lift_line"/>
+        <field name="result">passed</field>
+    </record>
+    <record id="decon_oxy_draft" model="mob.decontamination">
+        <field name="return_id" ref="return_oxy"/>
+        <field name="decontamination_date" eval="datetime.now().date().isoformat()"/>
+        <field name="method">A completer</field>
+        <field name="operator_id" ref="base.user_demo"/>
+        <field name="state">draft</field>
+    </record>
+    <record id="decon_oxy_line" model="mob.decontamination.line">
+        <field name="decontamination_id" ref="decon_oxy_draft"/>
+        <field name="equipment_id" ref="equip_decon"/>
+        <field name="return_line_id" ref="return_oxy_line"/>
+        <field name="result">passed</field>
+    </record>
+</odoo>

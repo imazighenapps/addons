@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Mobility Equipment Rental Manager - PDF reports (spec section 9)
+         IMPORTANT (manifest order): these three reports MUST be loaded
+         BEFORE views/mob_views.xml, because the form Print buttons
+         reference them by XML id.
+         Template ids are the report_name suffixes:
+         report_mob_delivery / report_mob_decontamination /
+         report_mob_monthly_statement.
+         ============================================================ -->
+
+    <!-- ==================== 1. Delivery & installation note ==================== -->
+    <record id="action_report_mob_delivery" model="ir.actions.report">
+        <field name="name">Delivery and Installation Note</field>
+        <field name="model">mob.delivery</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mobility_equipment_rental_manager.report_mob_delivery</field>
+        <field name="binding_model_id" ref="model_mob_delivery"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or 'delivery note'</field>
+    </record>
+
+    <template id="report_mob_delivery">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Delivery and Installation Note</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.name"/></strong>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Beneficiary</h4>
+                                <div><strong><t t-out="doc.partner_id.name"/></strong></div>
+                                <div t-if="doc.partner_id.street"><t t-out="doc.partner_id.street"/></div>
+                                <div t-if="doc.partner_id.street2"><t t-out="doc.partner_id.street2"/></div>
+                                <div>
+                                    <span t-if="doc.partner_id.zip"><t t-out="doc.partner_id.zip"/></span>
+                                    <span t-if="doc.partner_id.city"><t t-out="doc.partner_id.city"/></span>
+                                    <span t-if="doc.partner_id.country_id">- <t t-out="doc.partner_id.country_id.name"/></span>
+                                </div>
+                                <div t-if="doc.partner_id.phone">Phone: <t t-out="doc.partner_id.phone"/></div>
+                                <div t-if="doc.partner_id.email">Email: <t t-out="doc.partner_id.email"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Delivery</h4>
+                                <div>Planned: <span t-field="doc.planned_date"/></div>
+                                <div t-if="doc.actual_date">Delivered: <span t-field="doc.actual_date"/></div>
+                                <div>Status: <span t-field="doc.state"/></div>
+                                <div t-if="doc.contract_id">
+                                    Contract: <t t-out="doc.contract_id.name"/>
+                                    <span t-if="doc.contract_id.start_date">
+                                        (<span t-field="doc.contract_id.start_date"/>
+                                        - <span t-field="doc.contract_id.end_date"/>)
+                                    </span>
+                                </div>
+                                <div>Technician: <t t-out="doc.technician_id.name"/></div>
+                            </div>
+                        </div>
+
+                        <div t-if="doc.access_instructions" class="mb-4">
+                            <h4>Access and Installation Instructions</h4>
+                            <p style="white-space:pre-wrap;"><t t-out="doc.access_instructions"/></p>
+                        </div>
+                        <div t-if="doc.notes" class="mb-4">
+                            <h4>Notes</h4>
+                            <p style="white-space:pre-wrap;"><t t-out="doc.notes"/></p>
+                        </div>
+
+                        <h4>Delivered Equipment</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th style="width:5%;">#</th>
+                                    <th>Category</th>
+                                    <th>Brand / Model</th>
+                                    <th>Serial Number</th>
+                                    <th>Installation Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-out="line_index + 1"/></td>
+                                        <td><span t-field="line.category"/></td>
+                                        <td><t t-out="line.brand_model or ''"/></td>
+                                        <td><strong><t t-out="line.serial_number"/></strong></td>
+                                        <td><t t-out="line.condition_notes or ''"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="mt-4" t-if="doc.signature_collected">
+                            <p>
+                                Signature collected on site
+                                <span t-if="doc.signer_name">- <strong><t t-out="doc.signer_name"/></strong></span>
+                            </p>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <p>Beneficiary</p>
+                                <div style="border-bottom:1px solid #333;height:48px;"></div>
+                                <p class="text-muted" style="font-size:11px;">Name, signature and date</p>
+                            </div>
+                            <div class="col-6">
+                                <p>Technician</p>
+                                <div style="border-bottom:1px solid #333;height:48px;"></div>
+                                <p class="text-muted" style="font-size:11px;"><t t-out="doc.technician_id.name"/> - signature and date</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ==================== 2. Decontamination certificate ==================== -->
+    <record id="action_report_mob_decontamination" model="ir.actions.report">
+        <field name="name">Decontamination Certificate</field>
+        <field name="model">mob.decontamination</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mobility_equipment_rental_manager.report_mob_decontamination</field>
+        <field name="binding_model_id" ref="model_mob_decontamination"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or 'decontamination certificate'</field>
+    </record>
+
+    <template id="report_mob_decontamination">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Decontamination Certificate</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.name"/></strong>
+                        </p>
+
+                        <div class="alert alert-danger" t-if="doc.state == 'draft'">
+                            <strong>DRAFT - NOT CERTIFIED</strong>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Certificate</h4>
+                                <div>Date: <span t-field="doc.decontamination_date"/></div>
+                                <div>Status: <span t-field="doc.state"/></div>
+                                <div t-if="doc.certified_at">Certified at: <span t-field="doc.certified_at"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Origin</h4>
+                                <t t-if="doc.return_id">
+                                    <div>Return: <t t-out="doc.return_id.name"/> (<span t-field="doc.return_id.return_date"/>)</div>
+                                    <div t-if="doc.partner_id">Beneficiary: <t t-out="doc.partner_id.name"/></div>
+                                </t>
+                                <div t-else="">Multiple returns - same-day lot</div>
+                                <div>Operator: <t t-out="doc.operator_id.name"/></div>
+                            </div>
+                        </div>
+
+                        <h4>Method</h4>
+                        <p t-if="doc.method" style="white-space:pre-wrap;"><t t-out="doc.method"/></p>
+                        <p t-else="" class="text-muted">Method to be completed</p>
+
+                        <h4>Decontaminated Equipment</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th style="width:5%;">#</th>
+                                    <th>Category</th>
+                                    <th>Brand / Model</th>
+                                    <th>Serial Number</th>
+                                    <th>Condition on Return</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-out="line_index + 1"/></td>
+                                        <td><span t-field="line.category"/></td>
+                                        <td><t t-out="line.equipment_id.brand_model or ''"/></td>
+                                        <td><strong><t t-out="line.serial_number"/></strong></td>
+                                        <td>
+                                            <span t-if="line.return_line_id" t-field="line.return_line_id.condition"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                        <td><span t-field="line.result"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <p class="mt-4">
+                            The equipment listed above was decontaminated on
+                            <span t-field="doc.decontamination_date"/>
+                            by <t t-out="doc.method or ''"/>.
+                        </p>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <p>Operator signature</p>
+                                <div style="border-bottom:1px solid #333;height:48px;"></div>
+                                <p class="text-muted" style="font-size:11px;"><t t-out="doc.operator_id.name"/></p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ==================== 3. Monthly rental statement ==================== -->
+    <record id="action_report_mob_monthly_statement" model="ir.actions.report">
+        <field name="name">Monthly Rental Statement</field>
+        <field name="model">mob.billing.period</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mobility_equipment_rental_manager.report_mob_monthly_statement</field>
+        <field name="binding_model_id" ref="model_mob_billing_period"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or object.period or 'monthly statement'</field>
+    </record>
+
+    <template id="report_mob_monthly_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Monthly Rental Statement</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            Period <strong><t t-out="doc.period"/></strong>
+                            (<span t-field="doc.period_start"/> - <span t-field="doc.period_end"/>)
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Billed Partner</h4>
+                                <div><strong><t t-out="doc.partner_id.name"/></strong></div>
+                                <div t-if="doc.partner_id.street"><t t-out="doc.partner_id.street"/></div>
+                                <div t-if="doc.partner_id.street2"><t t-out="doc.partner_id.street2"/></div>
+                                <div>
+                                    <span t-if="doc.partner_id.zip"><t t-out="doc.partner_id.zip"/></span>
+                                    <span t-if="doc.partner_id.city"><t t-out="doc.partner_id.city"/></span>
+                                    <span t-if="doc.partner_id.country_id">- <t t-out="doc.partner_id.country_id.name"/></span>
+                                </div>
+                                <div t-if="doc.partner_id.vat">VAT: <t t-out="doc.partner_id.vat"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Statement</h4>
+                                <div t-if="doc.generated_at">Generated: <span t-field="doc.generated_at"/></div>
+                                <div t-else="">Preview</div>
+                                <div>Status: <span t-field="doc.state"/></div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" t-if="not doc.invoice_id">
+                            <strong>PREVIEW - invoice not yet generated</strong>
+                        </div>
+                        <div class="alert alert-success" t-if="doc.invoice_id">
+                            Included in invoice <strong><t t-out="doc.invoice_id.ref or doc.invoice_id.name"/></strong>
+                            <span t-if="doc.invoice_id.invoice_date">
+                                dated <span t-field="doc.invoice_id.invoice_date"/>
+                            </span>
+                            - <span t-field="doc.invoice_id.state"/>
+                        </div>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th style="width:5%;">#</th>
+                                    <th>Serial Number</th>
+                                    <th>Category</th>
+                                    <th>Contract</th>
+                                    <th class="text-end">Monthly Price (excl. tax)</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th class="text-end">Amount (excl. tax)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-out="line_index + 1"/></td>
+                                        <td><strong><t t-out="line.equipment_serial_snapshot"/></strong></td>
+                                        <td><span t-field="line.equipment_category_snapshot"/></td>
+                                        <td><t t-out="line.contract_id.name"/></td>
+                                        <td class="text-end">
+                                            <span t-field="line.monthly_price"
+                                                  t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                        <td class="text-end"><t t-out="line.quantity"/></td>
+                                        <td class="text-end">
+                                            <span t-field="line.amount"
+                                                  t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="row">
+                            <div class="col-6"></div>
+                            <div class="col-6 text-end">
+                                <p style="font-size:15px;">
+                                    <strong>Total rental charges (excl. tax):</strong>
+                                    <strong>
+                                        <span t-field="doc.total_amount"
+                                              t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4" t-if="doc.line_ids">
+                            <h4>Related Contracts</h4>
+                            <p>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <span t-if="line_index > 0">, </span><t t-out="line.contract_id.name"/>
+                                </t>
+                            </p>
+                        </div>
+
+                        <p class="text-muted mt-4">
+                            Fees are due for any month during which the equipment was
+                            at your home (no pro-rating).
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
