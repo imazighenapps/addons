@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Amelia Hart</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900501</field>
+            <field name="email">amelia.hart@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Daniel Okafor</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900502</field>
+            <field name="email">daniel.okafor@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Sofia Martin</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900503</field>
+            <field name="email">sofia.martin@example.com</field>
+        </record>
+        <record id="partner_demo_4" model="res.partner">
+            <field name="name">Northwind Couriers Ltd</field>
+            <field name="is_company">True</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 113 496 0103</field>
+            <field name="email">events@northwind.example.com</field>
+        </record>
+
+        <record id="course_demo_1" model="cooking.course">
+            <field name="name">Italian Pasta Basics</field>
+            <field name="level">beginner</field>
+            <field name="duration_hours">3.0</field>
+            <field name="price_per_person">65.0</field>
+            <field name="min_participants">4</field>
+            <field name="max_participants">12</field>
+            <field name="description">Handmade tagliatelle, tomato-basil sauce and tiramisu.</field>
+            <field name="program">Welcome drink, dough mixing and resting, sauce preparation, shaping pasta, cooking and plating, tiramisu assembly and tasting.</field>
+        </record>
+        <record id="course_demo_2" model="cooking.course">
+            <field name="name">Kids Pizza Party</field>
+            <field name="level">kids</field>
+            <field name="duration_hours">2.0</field>
+            <field name="price_per_person">35.0</field>
+            <field name="min_participants">6</field>
+            <field name="max_participants">10</field>
+            <field name="description">Each child makes their own pizza and a fruit salad cup.</field>
+            <field name="program">Dough stretching, tomato base, toppings station, baking, decorating fruit cups.</field>
+        </record>
+        <record id="course_demo_3" model="cooking.course">
+            <field name="name">Corporate Team Cooking Challenge</field>
+            <field name="level">corporate</field>
+            <field name="duration_hours">3.5</field>
+            <field name="price_per_person">95.0</field>
+            <field name="min_participants">8</field>
+            <field name="max_participants">20</field>
+            <field name="description">Teams cook a three-course menu against the clock, judged by our chef.</field>
+            <field name="program">Team brief, market basket selection, cooking challenge, plating and tasting with chef feedback.</field>
+        </record>
+
+        <record id="session_demo_pasta" model="cooking.session">
+            <field name="course_id" ref="course_demo_1"/>
+            <field name="chef_id" ref="base.user_admin"/>
+            <field name="state">draft</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=5)).replace(hour=18, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=5)).replace(hour=21, minute=0, second=0, microsecond=0)"/>
+            <field name="location">Main kitchen</field>
+            <field name="seats_total">12</field>
+            <field name="price_per_person">65.0</field>
+            <field name="menu_details">Tagliatelle al pomodoro, tiramisu</field>
+            <field name="registration_ids" eval="[
+                (0, 0, {'partner_id': ref('partner_demo_1'), 'participant_name': 'Amelia Hart', 'contact_email': 'amelia.hart@example.com', 'seats': 2, 'price_per_person': 65.0, 'state': 'booked', 'source': 'online'}),
+                (0, 0, {'partner_id': ref('partner_demo_2'), 'participant_name': 'Daniel Okafor', 'contact_email': 'daniel.okafor@example.com', 'seats': 2, 'price_per_person': 65.0, 'state': 'booked', 'dietary_notes': 'Gluten-free pasta requested', 'source': 'online'}),
+                (0, 0, {'partner_id': ref('partner_demo_3'), 'participant_name': 'Sofia Martin', 'contact_email': 'sofia.martin@example.com', 'seats': 1, 'price_per_person': 65.0, 'state': 'booked', 'source': 'phone'}),
+            ]"/>
+            <field name="ingredient_ids" eval="[
+                (0, 0, {'name': '00 flour', 'quantity_per_person': 100.0, 'unit': 'g', 'unit_cost': 0.002}),
+                (0, 0, {'name': 'Eggs', 'quantity_per_person': 1.5, 'unit': 'pcs', 'unit_cost': 0.35}),
+                (0, 0, {'name': 'Chopped tomatoes', 'quantity_per_person': 150.0, 'unit': 'g', 'unit_cost': 0.004}),
+                (0, 0, {'name': 'Mascarpone', 'quantity_per_person': 60.0, 'unit': 'g', 'unit_cost': 0.012}),
+            ]"/>
+        </record>
+
+        <record id="session_demo_kids" model="cooking.session">
+            <field name="course_id" ref="course_demo_2"/>
+            <field name="chef_id" ref="base.user_admin"/>
+            <field name="state">confirmed</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=1)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0)"/>
+            <field name="location">Kids studio</field>
+            <field name="seats_total">10</field>
+            <field name="price_per_person">35.0</field>
+            <field name="menu_details">Personal mini pizzas + fruit salad cups</field>
+            <field name="registration_ids" eval="[
+                (0, 0, {'partner_id': ref('partner_demo_1'), 'participant_name': 'Hart family (4 kids)', 'contact_email': 'amelia.hart@example.com', 'seats': 4, 'price_per_person': 35.0, 'state': 'booked', 'source': 'online'}),
+                (0, 0, {'partner_id': ref('partner_demo_2'), 'participant_name': 'Okafor twins + cousin', 'contact_email': 'daniel.okafor@example.com', 'seats': 3, 'price_per_person': 35.0, 'state': 'booked', 'source': 'online'}),
+                (0, 0, {'partner_id': ref('partner_demo_3'), 'participant_name': 'Sofia Martin (2 kids)', 'contact_email': 'sofia.martin@example.com', 'seats': 2, 'price_per_person': 35.0, 'state': 'booked', 'dietary_notes': 'Nut allergy - no pesto/nut oils', 'source': 'online'}),
+                (0, 0, {'partner_id': ref('partner_demo_4'), 'participant_name': 'Northwind family day (1 kid)', 'contact_email': 'events@northwind.example.com', 'seats': 1, 'price_per_person': 35.0, 'state': 'booked', 'source': 'corporate'}),
+                (0, 0, {'partner_id': ref('partner_demo_1'), 'participant_name': 'Hart cousins (waitlist)', 'contact_email': 'amelia.hart@example.com', 'seats': 2, 'price_per_person': 35.0, 'state': 'waitlist', 'source': 'online'}),
+            ]"/>
+            <field name="ingredient_ids" eval="[
+                (0, 0, {'name': 'Pizza dough', 'quantity_per_person': 150.0, 'unit': 'g', 'unit_cost': 0.003}),
+                (0, 0, {'name': 'Tomato sauce', 'quantity_per_person': 60.0, 'unit': 'g', 'unit_cost': 0.005}),
+                (0, 0, {'name': 'Mozzarella', 'quantity_per_person': 80.0, 'unit': 'g', 'unit_cost': 0.009}),
+                (0, 0, {'name': 'Seasonal fruit', 'quantity_per_person': 120.0, 'unit': 'g', 'unit_cost': 0.006}),
+            ]"/>
+        </record>
+
+        <record id="session_demo_corporate" model="cooking.session">
+            <field name="course_id" ref="course_demo_3"/>
+            <field name="chef_id" ref="base.user_admin"/>
+            <field name="state">completed</field>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=2)).replace(hour=18, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() - timedelta(days=2)).replace(hour=21, minute=30, second=0, microsecond=0)"/>
+            <field name="location">Main kitchen</field>
+            <field name="seats_total">20</field>
+            <field name="price_per_person">95.0</field>
+            <field name="menu_details">Starter buffet, fresh pasta main, chocolate fondant</field>
+            <field name="registration_ids" eval="[
+                (0, 0, {'partner_id': ref('partner_demo_4'), 'participant_name': 'Northwind team (12 people)', 'contact_email': 'events@northwind.example.com', 'seats': 12, 'price_per_person': 95.0, 'state': 'attended', 'source': 'corporate'}),
+                (0, 0, {'partner_id': ref('partner_demo_2'), 'participant_name': 'Daniel Okafor (team of 3)', 'contact_email': 'daniel.okafor@example.com', 'seats': 3, 'price_per_person': 95.0, 'state': 'attended', 'dietary_notes': 'One vegetarian menu', 'source': 'online'}),
+            ]"/>
+            <field name="ingredient_ids" eval="[
+                (0, 0, {'name': 'Fresh pasta', 'quantity_per_person': 200.0, 'unit': 'g', 'unit_cost': 0.008}),
+                (0, 0, {'name': 'Seasonal vegetables', 'quantity_per_person': 150.0, 'unit': 'g', 'unit_cost': 0.005}),
+                (0, 0, {'name': 'Dark chocolate', 'quantity_per_person': 50.0, 'unit': 'g', 'unit_cost': 0.014}),
+            ]"/>
+        </record>
+    </data>
+</odoo>
