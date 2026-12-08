@@ -66,7 +66,7 @@
                 <filter name="biweekly" string="Biweekly" domain="[('frequency', '=', 'biweekly')]"/>
                 <filter name="monthly" string="Monthly" domain="[('frequency', '=', 'monthly')]"/>
                 <filter name="seal_required" string="Seal required" domain="[('seal_required', '=', True)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_frequency" string="Frequency" context="{'group_by': 'frequency'}"/>
                     <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
@@ -161,7 +161,7 @@
                 <filter name="in_transit" string="In transit" domain="[('status', '=', 'in_transit')]"/>
                 <filter name="maintenance" string="Maintenance" domain="[('status', '=', 'maintenance')]"/>
                 <filter name="issue" string="Maintenance / out of service" domain="[('status', 'in', ['maintenance', 'out_of_service'])]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
                     <filter name="group_type" string="Type" context="{'group_by': 'container_type'}"/>
                     <filter name="group_site" string="Service point" context="{'group_by': 'service_point_id'}"/>
@@ -274,7 +274,7 @@
                 <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
                 <filter name="ending_soon" string="Ending within 30 days"
                         domain="[('date_end', '&gt;=', context_today().strftime('%Y-%m-%d')), ('date_end', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d')), ('state', '=', 'active')]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
@@ -378,7 +378,7 @@
                 <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
                 <filter name="today" string="Today"
                         domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
                 </group>
@@ -506,7 +506,7 @@
                 <filter name="seal_mismatch" string="Seal mismatch" domain="[('seal_mismatch', '=', True)]"/>
                 <filter name="exception_open" string="Open exception"
                         domain="[('exception_notes', '!=', False), ('exception_resolved', '=', False)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
                     <filter name="group_site" string="Service point" context="{'group_by': 'service_point_id'}"/>
                     <filter name="group_route" string="Route" context="{'group_by': 'route_id'}"/>
@@ -625,7 +625,7 @@
                 <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="destroyed" string="Destroyed" domain="[('state', '=', 'destroyed')]"/>
                 <filter name="pending" string="Pending destruction" domain="[('state', '=', 'draft')]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_method" string="Method" context="{'group_by': 'method'}"/>
                     <filter name="group_operator" string="Operator" context="{'group_by': 'operator_id'}"/>
@@ -721,7 +721,7 @@
                 <field name="method"/>
                 <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="issued" string="Issued" domain="[('state', '=', 'issued')]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_batch" string="Destruction batch" context="{'group_by': 'batch_id'}"/>
