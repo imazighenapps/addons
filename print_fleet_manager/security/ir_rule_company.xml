@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_print_site_company" model="ir.rule">
+        <field name="name">print.site: own company only</field>
+        <field name="model_id" ref="model_print_site"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_print_device_company" model="ir.rule">
+        <field name="name">print.device: own company only</field>
+        <field name="model_id" ref="model_print_device"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_print_contract_company" model="ir.rule">
+        <field name="name">print.contract: own company only</field>
+        <field name="model_id" ref="model_print_contract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_print_meter_reading_company" model="ir.rule">
+        <field name="name">print.meter.reading: own company only</field>
+        <field name="model_id" ref="model_print_meter_reading"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_print_billing_period_company" model="ir.rule">
+        <field name="name">print.billing.period: own company only</field>
+        <field name="model_id" ref="model_print_billing_period"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_print_service_visit_company" model="ir.rule">
+        <field name="name">print.service.visit: own company only</field>
+        <field name="model_id" ref="model_print_service_visit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_print_service_part_line_company" model="ir.rule">
+        <field name="name">print.service.part.line: own company only</field>
+        <field name="model_id" ref="model_print_service_part_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
