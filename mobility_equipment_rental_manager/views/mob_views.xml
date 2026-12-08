@@ -1,0 +1,1214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Mobility Equipment Rental Manager - backend views (spec section 10)
+         Source 18.0, compatible 19+ : <list> everywhere, expression
+         based invisible/readonly (no attrs, no states), sensitive
+         buttons restricted by group.
+         IMPORTANT (manifest order): this file references the report
+         actions of report/mob_reports.xml. The reports MUST be loaded
+         before these views in the manifest data list, otherwise the
+         references cannot be resolved at install time.
+         ============================================================ -->
+
+    <!-- ==================== mob.equipment ==================== -->
+    <record id="view_mob_equipment_list" model="ir.ui.view">
+        <field name="name">mob.equipment.list</field>
+        <field name="model">mob.equipment</field>
+        <field name="arch" type="xml">
+            <list string="Equipment" create="1" edit="1" delete="0">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="category"/>
+                <field name="brand_model"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'available'"
+                       decoration-info="status == 'at_customer'"
+                       decoration-warning="status == 'in_maintenance'"
+                       decoration-danger="status == 'decontamination'"
+                       decoration-muted="status == 'retired'"/>
+                <field name="depot_id"/>
+                <field name="current_partner_id"/>
+                <field name="next_maintenance_date"/>
+                <field name="hour_counter"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_equipment_kanban" model="ir.ui.view">
+        <field name="name">mob.equipment.kanban</field>
+        <field name="model">mob.equipment</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="category"/>
+                <field name="brand_model"/>
+                <field name="status"/>
+                <field name="current_partner_id"/>
+                <field name="next_maintenance_date"/>
+                <field name="depot_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-success"
+                                      t-if="record.status.raw_value == 'available'">Available</span>
+                                <span class="badge text-bg-info"
+                                      t-if="record.status.raw_value == 'at_customer'">At customer</span>
+                                <span class="badge text-bg-warning"
+                                      t-if="record.status.raw_value == 'in_maintenance'">In maintenance</span>
+                                <span class="badge text-bg-danger"
+                                      t-if="record.status.raw_value == 'decontamination'">In decontamination</span>
+                                <span class="badge text-bg-secondary"
+                                      t-if="record.status.raw_value == 'retired'">Retired</span>
+                            </div>
+                            <div class="text-muted"><field name="serial_number"/></div>
+                            <div><field name="brand_model"/></div>
+                            <div><field name="category"/></div>
+                            <div class="small text-muted">
+                                <field name="current_partner_id"/>
+                            </div>
+                            <div class="small text-muted">
+                                Next maintenance: <field name="next_maintenance_date"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_mob_equipment_form" model="ir.ui.view">
+        <field name="name">mob.equipment.form</field>
+        <field name="model">mob.equipment</field>
+        <field name="arch" type="xml">
+            <form string="Equipment">
+                <header>
+                    <button name="action_send_to_maintenance" type="object"
+                            string="Send to Maintenance"
+                            invisible="status != 'available'"/>
+                    <button name="action_return_to_available" type="object"
+                            string="Return to Available"
+                            invisible="status != 'in_maintenance'"/>
+                    <button name="action_retire" type="object"
+                            string="Retire from Fleet"
+                            groups="mobility_equipment_rental_manager.mobility_rental_group_manager"
+                            invisible="status in ('at_customer', 'retired')"/>
+                    <button name="action_return_to_service" type="object"
+                            string="Return to Service"
+                            groups="mobility_equipment_rental_manager.mobility_rental_group_manager"
+                            invisible="status != 'retired'"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Equipment Name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="serial_number"/>
+                            <field name="category"/>
+                            <field name="brand"/>
+                            <field name="model"/>
+                            <field name="brand_model" readonly="1"/>
+                        </group>
+                        <group string="Location and Company">
+                            <field name="status" readonly="1" widget="badge"
+                                   decoration-success="status == 'available'"
+                                   decoration-info="status == 'at_customer'"
+                                   decoration-warning="status == 'in_maintenance'"
+                                   decoration-danger="status == 'decontamination'"
+                                   decoration-muted="status == 'retired'"/>
+                            <field name="depot_id"/>
+                            <field name="depot_notes"/>
+                            <field name="purchase_date"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                    <notebook>
+                        <page string="Location" name="location">
+                            <group>
+                                <group string="Current Rental">
+                                    <field name="current_partner_id" readonly="1"/>
+                                    <field name="current_contract_id" readonly="1"/>
+                                    <field name="current_delivery_date" readonly="1"/>
+                                    <field name="status_since_date" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Maintenance" name="maintenance">
+                            <group>
+                                <group string="Maintenance Schedule">
+                                    <field name="maintenance_interval_days"/>
+                                    <field name="next_maintenance_date"/>
+                                    <field name="last_maintenance_date" readonly="1"/>
+                                    <field name="last_decontamination_date" readonly="1"/>
+                                    <field name="hour_counter"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="History" name="history">
+                            <group string="Contract Lines">
+                                <field name="contract_line_ids">
+                                    <list string="Contract Lines" create="0" edit="0" delete="0">
+                                        <field name="contract_id"/>
+                                        <field name="category"/>
+                                        <field name="serial_number"/>
+                                        <field name="monthly_price"/>
+                                        <field name="delivered_date"/>
+                                        <field name="returned_date"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Deliveries">
+                                <field name="delivery_line_ids">
+                                    <list string="Deliveries" create="0" edit="0" delete="0">
+                                        <field name="delivery_id"/>
+                                        <field name="category"/>
+                                        <field name="serial_number"/>
+                                        <field name="condition_notes"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Maintenances">
+                                <field name="maintenance_ids">
+                                    <list string="Maintenances" create="0" edit="0" delete="0">
+                                        <field name="name"/>
+                                        <field name="maintenance_type"/>
+                                        <field name="scheduled_date"/>
+                                        <field name="technician_id"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Returns">
+                                <field name="return_line_ids">
+                                    <list string="Returns" create="0" edit="0" delete="0">
+                                        <field name="return_id"/>
+                                        <field name="category"/>
+                                        <field name="serial_number"/>
+                                        <field name="condition"/>
+                                        <field name="decontamination_required"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Decontaminations">
+                                <field name="decontamination_line_ids">
+                                    <list string="Decontaminations" create="0" edit="0" delete="0">
+                                        <field name="decontamination_id"/>
+                                        <field name="category"/>
+                                        <field name="serial_number"/>
+                                        <field name="result"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_equipment_search" model="ir.ui.view">
+        <field name="name">mob.equipment.search</field>
+        <field name="model">mob.equipment</field>
+        <field name="arch" type="xml">
+            <search string="Equipment">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="brand_model"/>
+                <field name="depot_id"/>
+                <field name="current_partner_id"/>
+                <filter name="available" string="Available"
+                        domain="[('status', '=', 'available')]"/>
+                <filter name="at_customer" string="At Customer"
+                        domain="[('status', '=', 'at_customer')]"/>
+                <filter name="in_maintenance" string="In Maintenance"
+                        domain="[('status', '=', 'in_maintenance')]"/>
+                <filter name="decontamination" string="In Decontamination"
+                        domain="[('status', '=', 'decontamination')]"/>
+                <filter name="retired" string="Retired"
+                        domain="[('status', '=', 'retired')]"/>
+                <separator/>
+                <filter name="cat_wheelchair" string="Manual Wheelchair"
+                        domain="[('category', '=', 'wheelchair')]"/>
+                <filter name="cat_electric" string="Electric Wheelchair"
+                        domain="[('category', '=', 'electric_wheelchair')]"/>
+                <filter name="cat_bed" string="Medical Bed"
+                        domain="[('category', '=', 'hospital_bed')]"/>
+                <filter name="cat_oxygen" string="Oxygen Concentrator"
+                        domain="[('category', '=', 'oxygen_concentrator')]"/>
+                <filter name="cat_lift" string="Patient Lift"
+                        domain="[('category', '=', 'patient_lift')]"/>
+                <filter name="cat_walker" string="Walker"
+                        domain="[('category', '=', 'walker')]"/>
+                <filter name="cat_other" string="Other"
+                        domain="[('category', '=', 'other')]"/>
+                <group>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'status'}"/>
+                    <filter name="group_category" string="Category"
+                            context="{'group_by': 'category'}"/>
+                    <filter name="group_company" string="Company"
+                            context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== mob.contract ==================== -->
+    <record id="view_mob_contract_list" model="ir.ui.view">
+        <field name="name">mob.contract.list</field>
+        <field name="model">mob.contract</field>
+        <field name="arch" type="xml">
+            <list string="Contracts" create="1" edit="1" delete="0">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'draft'"
+                       decoration-muted="state in ('ended', 'cancelled')"/>
+                <field name="equipment_count"/>
+                <field name="monthly_total"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_contract_form" model="ir.ui.view">
+        <field name="name">mob.contract.form</field>
+        <field name="model">mob.contract</field>
+        <field name="arch" type="xml">
+            <form string="Rental Contract">
+                <header>
+                    <button name="action_activate" type="object"
+                            string="Activate" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_end" type="object"
+                            string="End Contract" confirm="End this contract? Equipment can still be returned afterwards."
+                            invisible="state != 'active'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" confirm="Cancel this draft contract?"
+                            invisible="state != 'draft'"/>
+                    <button name="action_back_to_draft" type="object"
+                            string="Back to Draft"
+                            groups="mobility_equipment_rental_manager.mobility_rental_group_manager"
+                            invisible="state not in ('ended', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,ended,cancelled"/>
+                </header>
+                <div class="alert alert-warning" role="alert"
+                     invisible="state != 'cancelled'">
+                    This contract is cancelled and can no longer be delivered or billed.
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Beneficiary">
+                            <field name="partner_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Dates and Company">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="product_id"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Special conditions (no clinical data)"/>
+                    <notebook>
+                        <page string="General" name="general">
+                            <group>
+                                <group string="Contract">
+                                    <field name="equipment_count" readonly="1"/>
+                                    <field name="monthly_total" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Equipment Lines" name="lines">
+                            <field name="line_ids">
+                                <list string="Equipment Lines">
+                                    <field name="equipment_id"
+                                           domain="[('company_id', '=', parent.company_id)]"/>
+                                    <field name="category" readonly="1"/>
+                                    <field name="serial_number" readonly="1"/>
+                                    <field name="monthly_price"/>
+                                    <field name="delivered_date" readonly="1"/>
+                                    <field name="returned_date" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Deposit (Information Only)" name="deposit">
+                            <div class="alert alert-info" role="alert">
+                                The deposit is recorded for information only and is
+                                not recorded in accounting.
+                            </div>
+                            <group>
+                                <group string="Deposit">
+                                    <field name="deposit_amount"/>
+                                    <field name="deposit_notes"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <group string="Deliveries">
+                                <field name="delivery_ids">
+                                    <list string="Deliveries" create="0" edit="0" delete="0">
+                                        <field name="name"/>
+                                        <field name="planned_date"/>
+                                        <field name="technician_id"/>
+                                        <field name="equipment_count"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Returns">
+                                <field name="return_ids">
+                                    <list string="Returns" create="0" edit="0" delete="0">
+                                        <field name="name"/>
+                                        <field name="return_date"/>
+                                        <field name="technician_id"/>
+                                        <field name="equipment_count"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Billed Lines">
+                                <field name="billing_line_ids">
+                                    <list string="Billed Lines" create="0" edit="0" delete="0">
+                                        <field name="billing_period_id"/>
+                                        <field name="equipment_serial_snapshot"/>
+                                        <field name="equipment_category_snapshot"/>
+                                        <field name="monthly_price"/>
+                                        <field name="amount"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_contract_search" model="ir.ui.view">
+        <field name="name">mob.contract.search</field>
+        <field name="model">mob.contract</field>
+        <field name="arch" type="xml">
+            <search string="Contracts">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <filter name="active" string="Active"
+                        domain="[('state', '=', 'active')]"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="expiring_30" string="Expiring within 30 Days"
+                        domain="[('state', '=', 'active'), ('days_to_expiry', '&gt;=', 0), ('days_to_expiry', '&lt;=', 30)]"/>
+                <filter name="ended" string="Ended"
+                        domain="[('state', '=', 'ended')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company"
+                            context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== mob.delivery ==================== -->
+    <record id="view_mob_delivery_list" model="ir.ui.view">
+        <field name="name">mob.delivery.list</field>
+        <field name="model">mob.delivery</field>
+        <field name="arch" type="xml">
+            <list string="Deliveries" create="1" edit="1" delete="0">
+                <field name="planned_date" decoration-danger="is_late"/>
+                <field name="partner_id" decoration-danger="is_late"/>
+                <field name="contract_id"/>
+                <field name="technician_id"/>
+                <field name="equipment_count"/>
+                <field name="signature_collected"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'delivered'"
+                       decoration-warning="state == 'planned'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_delivery_calendar" model="ir.ui.view">
+        <field name="name">mob.delivery.calendar</field>
+        <field name="model">mob.delivery</field>
+        <field name="arch" type="xml">
+            <calendar string="Deliveries" date_start="planned_date" mode="month">
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="technician_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_mob_delivery_form" model="ir.ui.view">
+        <field name="name">mob.delivery.form</field>
+        <field name="model">mob.delivery</field>
+        <field name="arch" type="xml">
+            <form string="Delivery">
+                <header>
+                    <button name="action_confirm_delivery" type="object"
+                            string="Confirm Delivery" class="btn-primary"
+                            invisible="state != 'planned'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" confirm="Cancel this planned delivery?"
+                            invisible="state != 'planned'"/>
+                    <button name="%(mobility_equipment_rental_manager.action_report_mob_delivery)d"
+                            type="action" string="Print Delivery Note"
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="planned,delivered,cancelled"/>
+                </header>
+                <div class="alert alert-danger" role="alert"
+                     invisible="not is_late">
+                    This delivery is late: the planned date is in the past and
+                    the delivery has not been confirmed yet.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Delivery">
+                            <field name="contract_id"
+                                   domain="[('state', '=', 'active')]"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="technician_id"/>
+                        </group>
+                        <group string="Dates and Company">
+                            <field name="planned_date"/>
+                            <field name="actual_date"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Delivery" name="delivery">
+                            <group>
+                                <group string="Access and Installation">
+                                    <field name="access_instructions"
+                                           placeholder="Access instructions: building code, floor, person present, installation notes"/>
+                                </group>
+                                <group string="Signature">
+                                    <field name="signature_collected"/>
+                                    <field name="signer_name"/>
+                                </group>
+                            </group>
+                            <field name="notes" placeholder="Internal notes (not printed)"/>
+                        </page>
+                        <page string="Equipment" name="equipment">
+                            <field name="equipment_count" invisible="1"/>
+                            <field name="line_ids">
+                                <list string="Equipment">
+                                    <field name="equipment_id"
+                                           domain="[('company_id', '=', parent.company_id)]"/>
+                                    <field name="contract_line_id"
+                                           domain="[('contract_id', '=', parent.contract_id)]"/>
+                                    <field name="category" readonly="1"/>
+                                    <field name="serial_number" readonly="1"/>
+                                    <field name="brand_model" readonly="1"/>
+                                    <field name="condition_notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_delivery_search" model="ir.ui.view">
+        <field name="name">mob.delivery.search</field>
+        <field name="model">mob.delivery</field>
+        <field name="arch" type="xml">
+            <search string="Deliveries">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="technician_id"/>
+                <filter name="planned" string="Planned"
+                        domain="[('state', '=', 'planned')]"/>
+                <filter name="delivered" string="Delivered"
+                        domain="[('state', '=', 'delivered')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <filter name="late" string="Late"
+                        domain="[('is_late', '=', True)]"/>
+                <group>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_technician" string="Technician"
+                            context="{'group_by': 'technician_id'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== mob.maintenance ==================== -->
+    <record id="view_mob_maintenance_list" model="ir.ui.view">
+        <field name="name">mob.maintenance.list</field>
+        <field name="model">mob.maintenance</field>
+        <field name="arch" type="xml">
+            <list string="Maintenances" create="1" edit="1" delete="0">
+                <field name="scheduled_date" decoration-danger="is_overdue"/>
+                <field name="equipment_id"/>
+                <field name="equipment_serial" decoration-danger="is_overdue"/>
+                <field name="partner_id"/>
+                <field name="technician_id"/>
+                <field name="maintenance_type"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'planned'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_maintenance_kanban" model="ir.ui.view">
+        <field name="name">mob.maintenance.kanban</field>
+        <field name="model">mob.maintenance</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1" default_group_by="state">
+                <field name="name"/>
+                <field name="equipment_serial"/>
+                <field name="maintenance_type"/>
+                <field name="scheduled_date"/>
+                <field name="partner_id"/>
+                <field name="technician_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <strong><field name="equipment_serial"/></strong>
+                            <div><field name="maintenance_type"/></div>
+                            <div class="text-muted"><field name="partner_id"/></div>
+                            <div class="small">
+                                <field name="scheduled_date"/> - <field name="technician_id"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_mob_maintenance_calendar" model="ir.ui.view">
+        <field name="name">mob.maintenance.calendar</field>
+        <field name="model">mob.maintenance</field>
+        <field name="arch" type="xml">
+            <calendar string="Maintenances" date_start="scheduled_date" mode="month">
+                <field name="equipment_id"/>
+                <field name="maintenance_type"/>
+                <field name="technician_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_mob_maintenance_form" model="ir.ui.view">
+        <field name="name">mob.maintenance.form</field>
+        <field name="model">mob.maintenance</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Visit">
+                <header>
+                    <button name="action_start" type="object"
+                            string="Start"
+                            invisible="state != 'planned'"/>
+                    <button name="action_done" type="object"
+                            string="Done" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" confirm="Cancel this maintenance visit?"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="planned,in_progress,done,cancelled"/>
+                </header>
+                <div class="alert alert-danger" role="alert"
+                     invisible="not is_overdue">
+                    This maintenance visit is overdue.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Equipment">
+                            <field name="equipment_id"/>
+                            <field name="contract_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="technician_id"/>
+                        </group>
+                        <group string="Schedule">
+                            <field name="maintenance_type"/>
+                            <field name="scheduled_date"/>
+                            <field name="done_date"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Visit" name="visit">
+                            <field name="notes" placeholder="Internal notes"/>
+                        </page>
+                        <page string="Checklist and Resolution" name="checklist">
+                            <group>
+                                <group string="Reported Problem">
+                                    <field name="problem_description"
+                                           placeholder="Reported problem"/>
+                                </group>
+                                <group string="Checklist">
+                                    <field name="checklist_notes"
+                                           placeholder="Simple checklist in free text (brakes, tyres, battery, straps...)"/>
+                                    <field name="checklist_done"/>
+                                </group>
+                            </group>
+                            <field name="resolution"
+                                   placeholder="Resolution (required to close). For an exchange, write the replacement serial number here."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_maintenance_search" model="ir.ui.view">
+        <field name="name">mob.maintenance.search</field>
+        <field name="model">mob.maintenance</field>
+        <field name="arch" type="xml">
+            <search string="Maintenances">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="partner_id"/>
+                <field name="technician_id"/>
+                <filter name="planned" string="Planned"
+                        domain="[('state', '=', 'planned')]"/>
+                <filter name="in_progress" string="In Progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done" string="Done"
+                        domain="[('state', '=', 'done')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <filter name="overdue" string="Overdue"
+                        domain="[('is_overdue', '=', True)]"/>
+                <group>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="Type"
+                            context="{'group_by': 'maintenance_type'}"/>
+                    <filter name="group_technician" string="Technician"
+                            context="{'group_by': 'technician_id'}"/>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== mob.return ==================== -->
+    <record id="view_mob_return_list" model="ir.ui.view">
+        <field name="name">mob.return.list</field>
+        <field name="model">mob.return</field>
+        <field name="arch" type="xml">
+            <list string="Returns" create="1" edit="1" delete="0">
+                <field name="return_date"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="technician_id"/>
+                <field name="equipment_count"/>
+                <field name="decontamination_count"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-warning="state == 'draft'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_return_form" model="ir.ui.view">
+        <field name="name">mob.return.form</field>
+        <field name="model">mob.return</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Return">
+                <header>
+                    <button name="action_confirm_return" type="object"
+                            string="Confirm Return" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" confirm="Cancel this return?"
+                            invisible="state != 'draft'"/>
+                    <button name="action_create_decontamination" type="object"
+                            string="Create Decontamination Certificate"
+                            invisible="state != 'confirmed' or decontamination_count == 0"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Return">
+                            <field name="contract_id"
+                                   domain="[('state', 'in', ['active', 'ended'])]"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="technician_id"/>
+                        </group>
+                        <group string="Date and Company">
+                            <field name="return_date"/>
+                            <field name="signature_collected"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Return" name="return">
+                            <field name="notes" placeholder="Internal notes"/>
+                        </page>
+                        <page string="Equipment" name="equipment">
+                            <field name="equipment_count" invisible="1"/>
+                            <field name="line_ids">
+                                <list string="Equipment">
+                                    <field name="equipment_id"
+                                           domain="[('company_id', '=', parent.company_id)]"/>
+                                    <field name="contract_line_id"
+                                           domain="[('contract_id', '=', parent.contract_id)]"/>
+                                    <field name="category" readonly="1"/>
+                                    <field name="serial_number" readonly="1"/>
+                                    <field name="condition"/>
+                                    <field name="decontamination_required"/>
+                                    <field name="condition_notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_return_search" model="ir.ui.view">
+        <field name="name">mob.return.search</field>
+        <field name="model">mob.return</field>
+        <field name="arch" type="xml">
+            <search string="Returns">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="technician_id"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== mob.decontamination ==================== -->
+    <record id="view_mob_decontamination_list" model="ir.ui.view">
+        <field name="name">mob.decontamination.list</field>
+        <field name="model">mob.decontamination</field>
+        <field name="arch" type="xml">
+            <list string="Decontaminations" create="1" edit="1" delete="0">
+                <field name="decontamination_date"/>
+                <field name="operator_id"/>
+                <field name="return_id"/>
+                <field name="partner_id"/>
+                <field name="equipment_count"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'certified'"
+                       decoration-warning="state == 'draft'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_decontamination_form" model="ir.ui.view">
+        <field name="name">mob.decontamination.form</field>
+        <field name="model">mob.decontamination</field>
+        <field name="arch" type="xml">
+            <form string="Decontamination Certificate">
+                <header>
+                    <button name="action_certify" type="object"
+                            string="Certify" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" confirm="Cancel this decontamination draft?"
+                            invisible="state != 'draft'"/>
+                    <button name="%(mobility_equipment_rental_manager.action_report_mob_decontamination)d"
+                            type="action" string="Print Certificate"
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,certified,cancelled"/>
+                </header>
+                <div class="alert alert-warning" role="alert"
+                     invisible="state != 'draft'">
+                    Draft certificate: this document is not certified yet.
+                    Complete the method and certify it to release the equipment.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Certificate Number"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <notebook>
+                        <page string="Certificate" name="certificate">
+                            <group>
+                                <group string="Origin">
+                                    <field name="return_id"/>
+                                    <field name="partner_id" readonly="1"/>
+                                    <field name="decontamination_date"/>
+                                </group>
+                                <group string="Operator and Company">
+                                    <field name="operator_id"/>
+                                    <field name="certified_at" readonly="1"/>
+                                    <field name="company_id"
+                                           groups="base.group_multi_company"/>
+                                </group>
+                            </group>
+                            <field name="method"
+                                   placeholder="Decontamination method in free text (product, process) - required to certify"/>
+                            <field name="notes" placeholder="Internal notes"/>
+                        </page>
+                        <page string="Equipment" name="equipment">
+                            <field name="equipment_count" invisible="1"/>
+                            <field name="line_ids">
+                                <list string="Equipment">
+                                    <field name="equipment_id"
+                                           domain="[('company_id', '=', parent.company_id)]"/>
+                                    <field name="return_line_id"
+                                           domain="[('return_id', '=', parent.return_id)]"/>
+                                    <field name="category" readonly="1"/>
+                                    <field name="serial_number" readonly="1"/>
+                                    <field name="result"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_decontamination_search" model="ir.ui.view">
+        <field name="name">mob.decontamination.search</field>
+        <field name="model">mob.decontamination</field>
+        <field name="arch" type="xml">
+            <search string="Decontaminations">
+                <field name="name"/>
+                <field name="return_id"/>
+                <field name="partner_id"/>
+                <field name="operator_id"/>
+                <filter name="draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="certified" string="Certified"
+                        domain="[('state', '=', 'certified')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_operator" string="Operator"
+                            context="{'group_by': 'operator_id'}"/>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== mob.billing.period ==================== -->
+    <record id="view_mob_billing_period_list" model="ir.ui.view">
+        <field name="name">mob.billing.period.list</field>
+        <field name="model">mob.billing.period</field>
+        <field name="arch" type="xml">
+            <list string="Monthly Billing" create="1" edit="1" delete="0">
+                <field name="partner_id"/>
+                <field name="period"/>
+                <field name="period_start"/>
+                <field name="period_end"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'generated'"
+                       decoration-warning="state == 'pending'"/>
+                <field name="line_count"/>
+                <field name="total_amount"/>
+                <field name="invoice_id"/>
+                <field name="generated_at"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mob_billing_period_form" model="ir.ui.view">
+        <field name="name">mob.billing.period.form</field>
+        <field name="model">mob.billing.period</field>
+        <field name="arch" type="xml">
+            <form string="Monthly Billing Period">
+                <header>
+                    <button name="action_generate_invoice" type="object"
+                            string="Generate Invoice Draft" class="btn-primary"
+                            groups="mobility_equipment_rental_manager.mobility_rental_group_manager"
+                            invisible="state != 'pending'"/>
+                    <button name="%(mobility_equipment_rental_manager.action_report_mob_monthly_statement)d"
+                            type="action" string="Print Monthly Statement"
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,generated"/>
+                </header>
+                <div class="alert alert-warning" role="alert"
+                     invisible="state != 'pending'">
+                    Preview: no invoice has been generated for this period yet.
+                    The statement below is a preview only.
+                </div>
+                <sheet>
+                    <div class="oe_button_box">
+                        <button name="action_open_invoice" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not invoice_id">
+                            <field name="invoice_id" invisible="1"/>
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Invoice</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Generated"
+                            bg_color="bg-success" invisible="state != 'generated'"/>
+                    <div class="oe_title">
+                        <label for="name" string="Statement"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Partner and Period">
+                            <field name="partner_id"/>
+                            <field name="period"/>
+                            <field name="period_start" readonly="1"/>
+                            <field name="period_end" readonly="1"/>
+                        </group>
+                        <group string="Invoicing">
+                            <field name="invoice_id" readonly="1"
+                                   help="Click the invoice to open it in Accounting."/>
+                            <field name="line_count" readonly="1"/>
+                            <field name="total_amount" readonly="1"/>
+                            <field name="generated_at" readonly="1"/>
+                            <field name="generated_by_id" readonly="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Statement" name="statement">
+                            <div class="alert alert-info" role="alert">
+                                Fees are due for any month during which the equipment
+                                was at the customer's home (no pro-rating).
+                            </div>
+                        </page>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids">
+                                <list string="Lines" create="0" edit="0" delete="0">
+                                    <field name="equipment_serial_snapshot"/>
+                                    <field name="equipment_category_snapshot"/>
+                                    <field name="contract_id"/>
+                                    <field name="description"/>
+                                    <field name="monthly_price"/>
+                                    <field name="quantity"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mob_billing_period_search" model="ir.ui.view">
+        <field name="name">mob.billing.period.search</field>
+        <field name="model">mob.billing.period</field>
+        <field name="arch" type="xml">
+            <search string="Monthly Billing">
+                <field name="partner_id"/>
+                <field name="period"/>
+                <filter name="pending" string="Pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter name="generated" string="Generated"
+                        domain="[('state', '=', 'generated')]"/>
+                <group>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_period" string="Period"
+                            context="{'group_by': 'period'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company"
+                            context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== Window actions ==================== -->
+    <record id="action_mob_equipment" model="ir.actions.act_window">
+        <field name="name">Equipment</field>
+        <field name="res_model">mob.equipment</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first equipment item
+            </p>
+            <p>
+                Register every unit by its serial number: wheelchairs, medical
+                beds, oxygen concentrators, patient lifts and walkers.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_mob_contract" model="ir.actions.act_window">
+        <field name="name">Rental Contracts</field>
+        <field name="res_model">mob.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first rental contract
+            </p>
+            <p>
+                One contract per beneficiary, one line per identified unit
+                with its monthly price.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_mob_delivery" model="ir.actions.act_window">
+        <field name="name">Deliveries</field>
+        <field name="res_model">mob.delivery</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Plan a delivery
+            </p>
+            <p>
+                Confirm the delivery on site to hand over the equipment and
+                collect the signed delivery note.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_mob_maintenance" model="ir.actions.act_window">
+        <field name="name">Maintenances</field>
+        <field name="res_model">mob.maintenance</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Schedule a maintenance visit
+            </p>
+            <p>
+                Preventive maintenance, repairs and exchanges at the
+                customer's home or at the depot.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_mob_return" model="ir.actions.act_window">
+        <field name="name">Returns</field>
+        <field name="res_model">mob.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record an equipment return
+            </p>
+            <p>
+                Confirm the return with its condition report, then create
+                the decontamination certificate if needed.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_mob_decontamination" model="ir.actions.act_window">
+        <field name="name">Decontaminations</field>
+        <field name="res_model">mob.decontamination</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a decontamination certificate
+            </p>
+            <p>
+                Certify that returned equipment was decontaminated before
+                it goes back into rental.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_mob_billing_period" model="ir.actions.act_window">
+        <field name="name">Monthly Billing</field>
+        <field name="res_model">mob.billing.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No billing period yet
+            </p>
+            <p>
+                Generate the monthly draft invoice per beneficiary from the
+                frozen price snapshots.
+            </p>
+        </field>
+    </record>
+</odoo>

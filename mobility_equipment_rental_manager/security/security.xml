@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mobility_rental_group_user" model="res.groups">
+        <field name="name">Mobility Rental User</field>
+        <field name="comment">View and use mobility rental documents.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="mobility_rental_group_manager" model="res.groups">
+        <field name="name">Mobility Rental Manager</field>
+        <field name="comment">Manage the fleet, contracts and monthly billing.</field>
+        <field name="implied_ids" eval="[(4, ref('mobility_equipment_rental_manager.mobility_rental_group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
