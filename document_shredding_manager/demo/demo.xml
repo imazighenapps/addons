@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_lawfirm" model="res.partner">
+            <field name="name">Martin and Associates Law Firm</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+33 1 00 00 00 01</field>
+            <field name="email">office@martin-associates.example.com</field>
+        </record>
+
+        <record id="site_demo_hq" model="shred.service.point">
+            <field name="name">Martin and Associates - Headquarters</field>
+            <field name="partner_id" ref="partner_demo_lawfirm"/>
+            <field name="address">12 Rue de la Paix, Paris</field>
+            <field name="contact_name">Claire Martin</field>
+            <field name="contact_phone">+33 1 00 00 00 02</field>
+            <field name="access_notes">Service entrance at the back, badge required. Containers in the archive room, floor -1.</field>
+            <field name="frequency">weekly</field>
+            <field name="seal_required">True</field>
+        </record>
+        <record id="site_demo_annex" model="shred.service.point">
+            <field name="name">Martin and Associates - Annex Office</field>
+            <field name="partner_id" ref="partner_demo_lawfirm"/>
+            <field name="address">4 Avenue Victor Hugo, Paris</field>
+            <field name="contact_name">Hugo Bernard</field>
+            <field name="contact_phone">+33 1 00 00 00 03</field>
+            <field name="access_notes">Call the contact before arrival. Console on the 2nd floor near the copier.</field>
+            <field name="frequency">biweekly</field>
+            <field name="seal_required">True</field>
+        </record>
+
+        <record id="container_demo_1" model="shred.container">
+            <field name="code">SHRED-CON-001</field>
+            <field name="container_type">console</field>
+            <field name="service_point_id" ref="site_demo_hq"/>
+            <field name="current_seal_no">DEMO-SEAL-001</field>
+            <field name="status">destroyed</field>
+        </record>
+        <record id="container_demo_2" model="shred.container">
+            <field name="code">SHRED-CON-002</field>
+            <field name="container_type">console</field>
+            <field name="service_point_id" ref="site_demo_hq"/>
+            <field name="current_seal_no">DEMO-SEAL-002</field>
+            <field name="status">in_transit</field>
+        </record>
+        <record id="container_demo_3" model="shred.container">
+            <field name="code">SHRED-CON-003</field>
+            <field name="container_type">bin</field>
+            <field name="service_point_id" ref="site_demo_annex"/>
+            <field name="current_seal_no">DEMO-SEAL-003</field>
+            <field name="status">at_customer</field>
+        </record>
+
+        <record id="contract_demo" model="shred.contract">
+            <field name="partner_id" ref="partner_demo_lawfirm"/>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=60)).date()"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=300)).date()"/>
+            <field name="state">active</field>
+            <field name="notes">Demo contract - weekly service at headquarters, biweekly at the annex.</field>
+        </record>
+        <record id="contract_line_demo_1" model="shred.contract.line">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">console</field>
+            <field name="quantity">2</field>
+            <field name="rental_price_monthly">45.0</field>
+            <field name="collection_price">25.0</field>
+        </record>
+        <record id="contract_line_demo_2" model="shred.contract.line">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">bin</field>
+            <field name="quantity">1</field>
+            <field name="rental_price_monthly">20.0</field>
+            <field name="collection_price">15.0</field>
+        </record>
+
+        <record id="route_demo" model="shred.route">
+            <field name="date" eval="(datetime.now()).date()"/>
+            <field name="notes">Demo round: headquarters pickup this morning, annex later today.</field>
+        </record>
+
+        <record id="collection_demo_collected" model="shred.collection">
+            <field name="route_id" ref="route_demo"/>
+            <field name="service_point_id" ref="site_demo_hq"/>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="scheduled_date" eval="(datetime.now()).date()"/>
+            <field name="status">collected</field>
+        </record>
+        <record id="collection_line_demo_collected" model="shred.collection.line">
+            <field name="collection_id" ref="collection_demo_collected"/>
+            <field name="container_id" ref="container_demo_2"/>
+            <field name="action_type">exchanged</field>
+            <field name="seal_out">DEMO-SEAL-002</field>
+            <field name="seal_in">DEMO-SEAL-002</field>
+            <field name="bags_count">2</field>
+            <field name="weight_kg">18.5</field>
+        </record>
+        <record id="collection_demo_planned" model="shred.collection">
+            <field name="route_id" ref="route_demo"/>
+            <field name="service_point_id" ref="site_demo_annex"/>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="scheduled_date" eval="(datetime.now()).date()"/>
+            <field name="status">planned</field>
+        </record>
+        <record id="collection_line_demo_planned" model="shred.collection.line">
+            <field name="collection_id" ref="collection_demo_planned"/>
+            <field name="container_id" ref="container_demo_3"/>
+            <field name="action_type">exchanged</field>
+            <field name="bags_count">1</field>
+            <field name="weight_kg">9.0</field>
+        </record>
+
+        <record id="collection_demo_destroyed" model="shred.collection">
+            <field name="service_point_id" ref="site_demo_hq"/>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="scheduled_date" eval="(datetime.now() - timedelta(days=12)).date()"/>
+            <field name="status">destroyed</field>
+        </record>
+        <record id="collection_line_demo_destroyed" model="shred.collection.line">
+            <field name="collection_id" ref="collection_demo_destroyed"/>
+            <field name="container_id" ref="container_demo_1"/>
+            <field name="action_type">collected</field>
+            <field name="seal_out">DEMO-SEAL-001</field>
+            <field name="seal_in">DEMO-SEAL-001</field>
+            <field name="bags_count">3</field>
+            <field name="weight_kg">27.0</field>
+        </record>
+
+        <record id="batch_demo" model="shred.destruction.batch">
+            <field name="date" eval="(datetime.now() - timedelta(days=10)).date()"/>
+            <field name="method">Cross-cut shredding on site</field>
+            <field name="state">destroyed</field>
+            <field name="collection_ids" eval="[(6, 0, [ref('collection_demo_destroyed')])]"/>
+            <field name="notes">Demo batch destroyed this week.</field>
+        </record>
+
+        <record id="certificate_demo" model="shred.certificate">
+            <field name="batch_id" ref="batch_demo"/>
+            <field name="partner_id" ref="partner_demo_lawfirm"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=10)).date()"/>
+            <field name="state">issued</field>
+            <field name="collection_ids" eval="[(6, 0, [ref('collection_demo_destroyed')])]"/>
+        </record>
+    </data>
+</odoo>

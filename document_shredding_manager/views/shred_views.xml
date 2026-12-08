@@ -1,0 +1,852 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== shred.service.point ===================== -->
+    <record id="view_shred_service_point_list" model="ir.ui.view">
+        <field name="name">shred.service.point.list</field>
+        <field name="model">shred.service.point</field>
+        <field name="arch" type="xml">
+            <list string="Service Points" default_order="name">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contact_name"/>
+                <field name="contact_phone"/>
+                <field name="frequency"/>
+                <field name="seal_required"/>
+                <field name="active" widget="boolean"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_service_point_form" model="ir.ui.view">
+        <field name="name">shred.service.point.form</field>
+        <field name="model">shred.service.point</field>
+        <field name="arch" type="xml">
+            <form string="Service Point">
+                <sheet>
+                    <group>
+                        <group string="Site">
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="address"/>
+                            <field name="company_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Contact">
+                            <field name="contact_name"/>
+                            <field name="contact_phone"/>
+                            <field name="access_notes"/>
+                        </group>
+                    </group>
+                    <group string="Collection schedule">
+                        <group>
+                            <field name="frequency"/>
+                            <field name="weekday" invisible="frequency == 'monthly'"/>
+                        </group>
+                        <group>
+                            <field name="day_of_month" invisible="frequency != 'monthly'"/>
+                            <field name="seal_required"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_service_point_search" model="ir.ui.view">
+        <field name="name">shred.service.point.search</field>
+        <field name="model">shred.service.point</field>
+        <field name="arch" type="xml">
+            <search string="Service Points">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contact_name"/>
+                <field name="contact_phone"/>
+                <filter name="weekly" string="Weekly" domain="[('frequency', '=', 'weekly')]"/>
+                <filter name="biweekly" string="Biweekly" domain="[('frequency', '=', 'biweekly')]"/>
+                <filter name="monthly" string="Monthly" domain="[('frequency', '=', 'monthly')]"/>
+                <filter name="seal_required" string="Seal required" domain="[('seal_required', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_frequency" string="Frequency" context="{'group_by': 'frequency'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_service_point_kanban" model="ir.ui.view">
+        <field name="name">shred.service.point.kanban</field>
+        <field name="model">shred.service.point</field>
+        <field name="arch" type="xml">
+            <kanban string="Service Points">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contact_name"/>
+                <field name="contact_phone"/>
+                <field name="frequency"/>
+                <field name="seal_required"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="frequency"/></span>
+                                </div>
+                                <div class="text-muted"><field name="partner_id"/></div>
+                                <div><field name="contact_name"/></div>
+                                <div><field name="contact_phone"/></div>
+                                <div t-if="record.seal_required.raw_value" class="text-danger">Seal required</div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== shred.container ===================== -->
+    <record id="view_shred_container_list" model="ir.ui.view">
+        <field name="name">shred.container.list</field>
+        <field name="model">shred.container</field>
+        <field name="arch" type="xml">
+            <list string="Containers" default_order="code">
+                <field name="code"/>
+                <field name="container_type"/>
+                <field name="service_point_id"/>
+                <field name="current_seal_no"/>
+                <field name="status"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_container_form" model="ir.ui.view">
+        <field name="name">shred.container.form</field>
+        <field name="model">shred.container</field>
+        <field name="arch" type="xml">
+            <form string="Container">
+                <header>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Container">
+                            <field name="code"/>
+                            <field name="container_type"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group string="Location and seal">
+                            <field name="service_point_id"/>
+                            <field name="current_seal_no"/>
+                            <field name="status"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_container_search" model="ir.ui.view">
+        <field name="name">shred.container.search</field>
+        <field name="model">shred.container</field>
+        <field name="arch" type="xml">
+            <search string="Containers">
+                <field name="code"/>
+                <field name="current_seal_no"/>
+                <field name="service_point_id"/>
+                <filter name="at_customer" string="At customer" domain="[('status', '=', 'at_customer')]"/>
+                <filter name="at_depot" string="At depot" domain="[('status', '=', 'at_depot')]"/>
+                <filter name="in_transit" string="In transit" domain="[('status', '=', 'in_transit')]"/>
+                <filter name="maintenance" string="Maintenance" domain="[('status', '=', 'maintenance')]"/>
+                <filter name="issue" string="Maintenance / out of service" domain="[('status', 'in', ['maintenance', 'out_of_service'])]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'container_type'}"/>
+                    <filter name="group_site" string="Service point" context="{'group_by': 'service_point_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_container_kanban" model="ir.ui.view">
+        <field name="name">shred.container.kanban</field>
+        <field name="model">shred.container</field>
+        <field name="arch" type="xml">
+            <kanban string="Containers">
+                <field name="code"/>
+                <field name="container_type"/>
+                <field name="service_point_id"/>
+                <field name="current_seal_no"/>
+                <field name="status"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="code"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="status"/></span>
+                                </div>
+                                <div><field name="container_type"/></div>
+                                <div class="text-muted"><field name="service_point_id"/></div>
+                                <div>Current seal: <field name="current_seal_no"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== shred.contract ===================== -->
+    <record id="view_shred_contract_list" model="ir.ui.view">
+        <field name="name">shred.contract.list</field>
+        <field name="model">shred.contract</field>
+        <field name="arch" type="xml">
+            <list string="Shredding Contracts" default_order="date_start desc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_contract_form" model="ir.ui.view">
+        <field name="name">shred.contract.form</field>
+        <field name="model">shred.contract</field>
+        <field name="arch" type="xml">
+            <form string="Shredding Contract">
+                <header>
+                    <button name="action_activate" type="object" string="Activate" class="btn-primary"
+                            invisible="state != 'draft'" groups="group_shredding_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state == 'cancelled'" groups="group_shredding_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Contract">
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group string="Period">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom" string="Contract lines">
+                                    <field name="container_type"/>
+                                    <field name="quantity"/>
+                                    <field name="rental_price_monthly"/>
+                                    <field name="collection_price"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes_page">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_contract_search" model="ir.ui.view">
+        <field name="name">shred.contract.search</field>
+        <field name="model">shred.contract</field>
+        <field name="arch" type="xml">
+            <search string="Shredding Contracts">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="ending_soon" string="Ending within 30 days"
+                        domain="[('date_end', '&gt;=', context_today().strftime('%Y-%m-%d')), ('date_end', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d')), ('state', '=', 'active')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_contract_kanban" model="ir.ui.view">
+        <field name="name">shred.contract.kanban</field>
+        <field name="model">shred.contract</field>
+        <field name="arch" type="xml">
+            <kanban string="Shredding Contracts">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="state"/></span>
+                                </div>
+                                <div><field name="partner_id"/></div>
+                                <div class="text-muted"><field name="date_start"/> - <field name="date_end"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== shred.route ===================== -->
+    <record id="view_shred_route_list" model="ir.ui.view">
+        <field name="name">shred.route.list</field>
+        <field name="model">shred.route</field>
+        <field name="arch" type="xml">
+            <list string="Collection Routes" default_order="date desc">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="driver_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_route_form" model="ir.ui.view">
+        <field name="name">shred.route.form</field>
+        <field name="model">shred.route</field>
+        <field name="arch" type="xml">
+            <form string="Collection Route">
+                <header>
+                    <button name="action_done" type="object" string="Mark as Done" class="btn-primary"
+                            invisible="state != 'draft'" groups="group_shredding_user"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Route">
+                            <field name="name"/>
+                            <field name="date"/>
+                        </group>
+                        <group string="Driver">
+                            <field name="driver_id"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Collections" name="collections">
+                            <field name="collection_ids">
+                                <list string="Collections" editable="top">
+                                    <field name="name"/>
+                                    <field name="service_point_id"/>
+                                    <field name="contract_id"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes_page">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_route_search" model="ir.ui.view">
+        <field name="name">shred.route.search</field>
+        <field name="model">shred.route</field>
+        <field name="arch" type="xml">
+            <search string="Collection Routes">
+                <field name="name"/>
+                <field name="driver_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="today" string="Today"
+                        domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_route_kanban" model="ir.ui.view">
+        <field name="name">shred.route.kanban</field>
+        <field name="model">shred.route</field>
+        <field name="arch" type="xml">
+            <kanban string="Collection Routes">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="driver_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="state"/></span>
+                                </div>
+                                <div><field name="date"/></div>
+                                <div class="text-muted"><field name="driver_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== shred.collection ===================== -->
+    <record id="view_shred_collection_list" model="ir.ui.view">
+        <field name="name">shred.collection.list</field>
+        <field name="model">shred.collection</field>
+        <field name="arch" type="xml">
+            <list string="Collections" default_order="scheduled_date desc">
+                <field name="name"/>
+                <field name="scheduled_date"/>
+                <field name="service_point_id"/>
+                <field name="contract_id"/>
+                <field name="route_id"/>
+                <field name="status"/>
+                <field name="seal_mismatch" widget="boolean"/>
+                <field name="exception_resolved" widget="boolean"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_collection_form" model="ir.ui.view">
+        <field name="name">shred.collection.form</field>
+        <field name="model">shred.collection</field>
+        <field name="arch" type="xml">
+            <form string="Collection">
+                <header>
+                    <button name="action_collect" type="object" string="Mark Collected" class="btn-primary"
+                            invisible="status != 'planned'" groups="group_shredding_user"/>
+                    <button name="action_receive" type="object" string="Mark Received" class="btn-primary"
+                            invisible="status != 'collected'" groups="group_shredding_user"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Collection">
+                            <field name="name"/>
+                            <field name="scheduled_date"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group string="Site and contract">
+                            <field name="service_point_id"/>
+                            <field name="contract_id"/>
+                            <field name="route_id"/>
+                        </group>
+                    </group>
+                    <group string="Exceptions">
+                        <group>
+                            <field name="seal_mismatch" widget="boolean"/>
+                            <field name="exception_resolved" widget="boolean"/>
+                        </group>
+                        <group>
+                            <field name="exception_notes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Containers" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom" string="Collection lines">
+                                    <field name="container_id" domain="[('service_point_id', '=', service_point_id)]"/>
+                                    <field name="action_type"/>
+                                    <field name="seal_out"/>
+                                    <field name="seal_in"/>
+                                    <field name="bags_count"/>
+                                    <field name="weight_kg"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_collection_search" model="ir.ui.view">
+        <field name="name">shred.collection.search</field>
+        <field name="model">shred.collection</field>
+        <field name="arch" type="xml">
+            <search string="Collections">
+                <field name="name"/>
+                <field name="service_point_id"/>
+                <field name="contract_id"/>
+                <field name="route_id"/>
+                <filter name="planned" string="Planned" domain="[('status', '=', 'planned')]"/>
+                <filter name="collected" string="Collected" domain="[('status', '=', 'collected')]"/>
+                <filter name="received" string="Received" domain="[('status', '=', 'received')]"/>
+                <filter name="destroyed" string="Destroyed" domain="[('status', '=', 'destroyed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('status', '=', 'cancelled')]"/>
+                <filter name="today" string="Today"
+                        domain="[('scheduled_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="overdue" string="Overdue"
+                        domain="[('scheduled_date', '&lt;', context_today().strftime('%Y-%m-%d')), ('status', 'in', ['planned', 'collected'])]"/>
+                <filter name="seal_mismatch" string="Seal mismatch" domain="[('seal_mismatch', '=', True)]"/>
+                <filter name="exception_open" string="Open exception"
+                        domain="[('exception_notes', '!=', False), ('exception_resolved', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_site" string="Service point" context="{'group_by': 'service_point_id'}"/>
+                    <filter name="group_route" string="Route" context="{'group_by': 'route_id'}"/>
+                    <filter name="group_contract" string="Contract" context="{'group_by': 'contract_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_collection_kanban" model="ir.ui.view">
+        <field name="name">shred.collection.kanban</field>
+        <field name="model">shred.collection</field>
+        <field name="arch" type="xml">
+            <kanban string="Collections">
+                <field name="name"/>
+                <field name="scheduled_date"/>
+                <field name="service_point_id"/>
+                <field name="contract_id"/>
+                <field name="status"/>
+                <field name="seal_mismatch"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="status"/></span>
+                                </div>
+                                <div><field name="scheduled_date"/></div>
+                                <div class="text-muted"><field name="service_point_id"/></div>
+                                <div><field name="contract_id"/></div>
+                                <div t-if="record.seal_mismatch.raw_value" class="text-danger">Seal mismatch</div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_shred_collection_calendar" model="ir.ui.view">
+        <field name="name">shred.collection.calendar</field>
+        <field name="model">shred.collection</field>
+        <field name="arch" type="xml">
+            <calendar string="Collections" date_start="scheduled_date" date_stop="scheduled_date"
+                      color="service_point_id" mode="month">
+                <field name="name"/>
+                <field name="service_point_id"/>
+                <field name="contract_id"/>
+                <field name="route_id"/>
+                <field name="status"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ===================== shred.destruction.batch ===================== -->
+    <record id="view_shred_batch_list" model="ir.ui.view">
+        <field name="name">shred.destruction.batch.list</field>
+        <field name="model">shred.destruction.batch</field>
+        <field name="arch" type="xml">
+            <list string="Destruction Batches" default_order="date desc">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="method"/>
+                <field name="operator_id"/>
+                <field name="state"/>
+                <field name="sla_alert_sent" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_batch_form" model="ir.ui.view">
+        <field name="name">shred.destruction.batch.form</field>
+        <field name="model">shred.destruction.batch</field>
+        <field name="arch" type="xml">
+            <form string="Destruction Batch">
+                <header>
+                    <button name="action_destroy" type="object" string="Destroy" class="btn-primary"
+                            invisible="state != 'draft'" groups="group_shredding_user"/>
+                    <button name="action_generate_certificates" type="object" string="Generate Certificates" class="btn-primary"
+                            invisible="state != 'destroyed'" groups="group_shredding_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Batch">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="method"/>
+                            <field name="operator_id"/>
+                            <field name="sla_alert_sent" widget="boolean"/>
+                        </group>
+                        <group string="Collections in this batch">
+                            <field name="collection_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes_page">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_batch_search" model="ir.ui.view">
+        <field name="name">shred.batch.search</field>
+        <field name="model">shred.destruction.batch</field>
+        <field name="arch" type="xml">
+            <search string="Destruction Batches">
+                <field name="name"/>
+                <field name="method"/>
+                <field name="operator_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="destroyed" string="Destroyed" domain="[('state', '=', 'destroyed')]"/>
+                <filter name="pending" string="Pending destruction" domain="[('state', '=', 'draft')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_method" string="Method" context="{'group_by': 'method'}"/>
+                    <filter name="group_operator" string="Operator" context="{'group_by': 'operator_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_batch_kanban" model="ir.ui.view">
+        <field name="name">shred.destruction.batch.kanban</field>
+        <field name="model">shred.destruction.batch</field>
+        <field name="arch" type="xml">
+            <kanban string="Destruction Batches">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="method"/>
+                <field name="operator_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="state"/></span>
+                                </div>
+                                <div><field name="date"/></div>
+                                <div><field name="method"/></div>
+                                <div class="text-muted"><field name="operator_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== shred.certificate ===================== -->
+    <record id="view_shred_certificate_list" model="ir.ui.view">
+        <field name="name">shred.certificate.list</field>
+        <field name="model">shred.certificate</field>
+        <field name="arch" type="xml">
+            <list string="Destruction Certificates" default_order="date desc">
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="method"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shred_certificate_form" model="ir.ui.view">
+        <field name="name">shred.certificate.form</field>
+        <field name="model">shred.certificate</field>
+        <field name="arch" type="xml">
+            <form string="Destruction Certificate">
+                <header>
+                    <button name="action_issue" type="object" string="Issue" class="btn-primary"
+                            invisible="state != 'draft'" groups="group_shredding_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Certificate">
+                            <field name="name"/>
+                            <field name="batch_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group string="Destruction">
+                            <field name="date"/>
+                            <field name="method"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <group string="Collections covered">
+                        <field name="collection_ids" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_shred_certificate_search" model="ir.ui.view">
+        <field name="name">shred.certificate.search</field>
+        <field name="model">shred.certificate</field>
+        <field name="arch" type="xml">
+            <search string="Destruction Certificates">
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="partner_id"/>
+                <field name="method"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="issued" string="Issued" domain="[('state', '=', 'issued')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_batch" string="Destruction batch" context="{'group_by': 'batch_id'}"/>
+                    <filter name="group_method" string="Method" context="{'group_by': 'method'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_shred_certificate_kanban" model="ir.ui.view">
+        <field name="name">shred.certificate.kanban</field>
+        <field name="model">shred.certificate</field>
+        <field name="arch" type="xml">
+            <kanban string="Destruction Certificates">
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="method"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-secondary"><field name="state"/></span>
+                                </div>
+                                <div><field name="partner_id"/></div>
+                                <div class="text-muted"><field name="date"/> - <field name="method"/></div>
+                                <div><field name="batch_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== Actions ===================== -->
+    <record id="action_shred_service_point" model="ir.actions.act_window">
+        <field name="name">Service Points</field>
+        <field name="res_model">shred.service.point</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No service point yet. Create the customer sites where locked containers are installed.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_container" model="ir.actions.act_window">
+        <field name="name">Containers</field>
+        <field name="res_model">shred.container</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No container yet. Register each console, bin or sack frame with its current seal number.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_contract" model="ir.actions.act_window">
+        <field name="name">Shredding Contracts</field>
+        <field name="res_model">shred.contract</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No shredding contract yet. Create a contract and add its container lines.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_route" model="ir.actions.act_window">
+        <field name="name">Collection Routes</field>
+        <field name="res_model">shred.route</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No collection route yet. Create a route, assign a driver and attach collections.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_collection" model="ir.actions.act_window">
+        <field name="name">Collections</field>
+        <field name="res_model">shred.collection</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No collection yet. Collections are scheduled per service point and tracked from driver pickup to destruction.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_batch" model="ir.actions.act_window">
+        <field name="name">Destruction Batches</field>
+        <field name="res_model">shred.destruction.batch</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No destruction batch yet. Group received collections, destroy them, then generate certificates.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_certificate" model="ir.actions.act_window">
+        <field name="name">Destruction Certificates</field>
+        <field name="res_model">shred.certificate</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No certificate yet. Certificates are generated from destroyed batches and can be printed as PDF.</p>
+        </field>
+    </record>
+
+    <record id="action_shred_dashboard" model="ir.actions.client">
+        <field name="name">Shredding Dashboard</field>
+        <field name="tag">shred_dashboard</field>
+    </record>
+
+    <!-- ===================== Menus ===================== -->
+    <menuitem id="menu_shred_root" name="Document Shredding" sequence="90"
+              web_icon="document_shredding_manager,static/description/icon.png"/>
+    <menuitem id="menu_shred_dashboard" name="Dashboard" parent="menu_shred_root" sequence="10"
+              action="action_shred_dashboard"/>
+    <menuitem id="menu_shred_collection" name="Collections" parent="menu_shred_root" sequence="20"
+              action="action_shred_collection"/>
+    <menuitem id="menu_shred_route" name="Routes" parent="menu_shred_root" sequence="30"
+              action="action_shred_route"/>
+    <menuitem id="menu_shred_batch" name="Destruction Batches" parent="menu_shred_root" sequence="40"
+              action="action_shred_batch"/>
+    <menuitem id="menu_shred_certificate" name="Certificates" parent="menu_shred_root" sequence="50"
+              action="action_shred_certificate"/>
+    <menuitem id="menu_shred_service_point" name="Service Points" parent="menu_shred_root" sequence="60"
+              action="action_shred_service_point"/>
+    <menuitem id="menu_shred_container" name="Containers" parent="menu_shred_root" sequence="70"
+              action="action_shred_container"/>
+    <menuitem id="menu_shred_contract" name="Contracts" parent="menu_shred_root" sequence="80"
+              action="action_shred_contract"/>
+</odoo>

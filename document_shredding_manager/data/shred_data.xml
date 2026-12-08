@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_shred_contract" model="ir.sequence">
+            <field name="name">Shredding Contract</field>
+            <field name="code">shred.contract</field>
+            <field name="prefix">SHRED/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_shred_route" model="ir.sequence">
+            <field name="name">Shredding Route</field>
+            <field name="code">shred.route</field>
+            <field name="prefix">ROUTE/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_shred_collection" model="ir.sequence">
+            <field name="name">Shredding Collection</field>
+            <field name="code">shred.collection</field>
+            <field name="prefix">COLL/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_shred_batch" model="ir.sequence">
+            <field name="name">Shredding Destruction Batch</field>
+            <field name="code">shred.destruction.batch</field>
+            <field name="prefix">DEST/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_shred_certificate" model="ir.sequence">
+            <field name="name">Shredding Certificate</field>
+            <field name="code">shred.certificate</field>
+            <field name="prefix">CERT/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="cron_shred_generate_collections" model="ir.cron">
+            <field name="name">Shredding: generate due collections</field>
+            <field name="model_id" ref="model_shred_collection"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_generate_collections()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=6)).replace(hour=6, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_shred_sla_alerts" model="ir.cron">
+            <field name="name">Shredding: destruction SLA alerts</field>
+            <field name="model_id" ref="model_shred_destruction_batch"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_sla_alerts()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=7)).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_shred_monthly_invoicing" model="ir.cron">
+            <field name="name">Shredding: monthly invoicing</field>
+            <field name="model_id" ref="model_shred_contract"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_monthly_invoicing()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">months</field>
+            <field name="nextcall" eval="(DateTime.now().replace(day=1, hour=6, minute=0, second=0, microsecond=0) + timedelta(days=32)).replace(day=1)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
