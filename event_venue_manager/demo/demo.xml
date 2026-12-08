@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Amelia Hart</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900301</field>
+            <field name="email">amelia.hart@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Daniel Okafor</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900302</field>
+            <field name="email">daniel.okafor@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Northwind Couriers Ltd</field>
+            <field name="is_company">True</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 113 496 0103</field>
+            <field name="email">events@northwind.example.com</field>
+        </record>
+
+        <record id="space_demo_1" model="venue.space">
+            <field name="name">Grand Hall</field>
+            <field name="code">GH</field>
+            <field name="sequence">10</field>
+            <field name="area_sqm">320.0</field>
+            <field name="capacity_banquet">180</field>
+            <field name="capacity_theatre">220</field>
+            <field name="capacity_cocktail">260</field>
+            <field name="capacity_classroom">140</field>
+            <field name="day_rate">1800.0</field>
+            <field name="weekend_rate">2400.0</field>
+            <field name="included_tables">22</field>
+            <field name="included_chairs">180</field>
+            <field name="access_info">Service entrance at the back, guest parking for 80 cars</field>
+        </record>
+        <record id="space_demo_2" model="venue.space">
+            <field name="name">Garden Terrace</field>
+            <field name="code">GT</field>
+            <field name="sequence">20</field>
+            <field name="area_sqm">180.0</field>
+            <field name="capacity_banquet">80</field>
+            <field name="capacity_theatre">100</field>
+            <field name="capacity_cocktail">150</field>
+            <field name="capacity_classroom">60</field>
+            <field name="day_rate">900.0</field>
+            <field name="weekend_rate">1200.0</field>
+            <field name="included_tables">10</field>
+            <field name="included_chairs">80</field>
+            <field name="access_info">Garden access from the side gate, heaters available on request</field>
+        </record>
+        <record id="space_demo_3" model="venue.space">
+            <field name="name">Private Salon</field>
+            <field name="code">PS</field>
+            <field name="sequence">30</field>
+            <field name="area_sqm">90.0</field>
+            <field name="capacity_banquet">40</field>
+            <field name="capacity_theatre">50</field>
+            <field name="capacity_cocktail">60</field>
+            <field name="capacity_classroom">32</field>
+            <field name="day_rate">450.0</field>
+            <field name="weekend_rate">600.0</field>
+            <field name="included_tables">6</field>
+            <field name="included_chairs">40</field>
+        </record>
+
+        <record id="booking_demo_wedding" model="venue.booking">
+            <field name="event_title">Hart &amp; Okafor Wedding</field>
+            <field name="event_type">wedding</field>
+            <field name="customer_id" ref="partner_demo_1"/>
+            <field name="state">confirmed</field>
+            <field name="space_ids" eval="[(6, 0, [ref('space_demo_1'), ref('space_demo_2')])]"/>
+            <field name="setup_from" eval="(datetime.now() + timedelta(days=21)).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="event_start" eval="(datetime.now() + timedelta(days=21)).replace(hour=16, minute=0, second=0, microsecond=0)"/>
+            <field name="event_end" eval="(datetime.now() + timedelta(days=21)).replace(hour=23, minute=0, second=0, microsecond=0)"/>
+            <field name="teardown_until" eval="(datetime.now() + timedelta(days=22)).replace(hour=1, minute=0, second=0, microsecond=0)"/>
+            <field name="setup_style">banquet</field>
+            <field name="guest_expected">140</field>
+            <field name="access_notes">Service entrance code 4521, caterer load-in from 11:00, guest parking in the north lot.</field>
+            <field name="internal_notes">Ceremony in the garden at 16:30 if weather allows, backup plan in the Grand Hall.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'extra', 'description': 'Extra banquet tables', 'quantity': 8.0, 'price_unit': 25.0}),
+                (0, 0, {'line_type': 'extra', 'description': 'Linen set per guest', 'quantity': 140.0, 'price_unit': 4.0}),
+                (0, 0, {'line_type': 'overtime', 'description': 'Extra hour after midnight', 'quantity': 1.0, 'price_unit': 150.0}),
+            ]"/>
+            <field name="milestone_ids" eval="[
+                (0, 0, {'label': 'Deposit on signature', 'due_date': (datetime.now() - timedelta(days=2)).date(), 'amount': 1000.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=2)).date()}),
+                (0, 0, {'label': 'Second payment', 'due_date': (datetime.now() + timedelta(days=5)).date(), 'amount': 1500.0}),
+                (0, 0, {'label': 'Balance', 'due_date': (datetime.now() + timedelta(days=6)).date(), 'amount': 1000.0}),
+            ]"/>
+            <field name="vendor_ids" eval="[
+                (0, 0, {'vendor_type': 'caterer', 'name': 'Green Table Catering', 'contact': '+44 7700 900401', 'arrival': (datetime.now() + timedelta(days=21)).replace(hour=11, minute=0, second=0, microsecond=0), 'departure': (datetime.now() + timedelta(days=21)).replace(hour=23, minute=30, second=0, microsecond=0), 'notes': 'Load-in via service entrance'}),
+                (0, 0, {'vendor_type': 'dj', 'name': 'DJ Marco', 'contact': '+44 7700 900402', 'arrival': (datetime.now() + timedelta(days=21)).replace(hour=18, minute=0, second=0, microsecond=0), 'departure': (datetime.now() + timedelta(days=22)).replace(hour=0, minute=30, second=0, microsecond=0)}),
+            ]"/>
+        </record>
+
+        <record id="booking_demo_corporate" model="venue.booking">
+            <field name="event_title">Northwind Annual Seminar</field>
+            <field name="event_type">corporate</field>
+            <field name="customer_id" ref="partner_demo_3"/>
+            <field name="state">confirmed</field>
+            <field name="space_ids" eval="[(6, 0, [ref('space_demo_1')])]"/>
+            <field name="setup_from" eval="(datetime.now() + timedelta(days=3)).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+            <field name="event_start" eval="(datetime.now() + timedelta(days=3)).replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="event_end" eval="(datetime.now() + timedelta(days=3)).replace(hour=17, minute=0, second=0, microsecond=0)"/>
+            <field name="teardown_until" eval="(datetime.now() + timedelta(days=3)).replace(hour=18, minute=0, second=0, microsecond=0)"/>
+            <field name="setup_style">theatre</field>
+            <field name="guest_expected">90</field>
+            <field name="access_notes">Badge desk in the lobby from 08:00, coffee break in the Private Salon.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'extra', 'description': 'Projector and screen', 'quantity': 1.0, 'price_unit': 120.0}),
+                (0, 0, {'line_type': 'extra', 'description': 'Coffee break service (per guest)', 'quantity': 90.0, 'price_unit': 6.0}),
+            ]"/>
+            <field name="milestone_ids" eval="[
+                (0, 0, {'label': 'Deposit on signature', 'due_date': (datetime.now() - timedelta(days=10)).date(), 'amount': 700.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=10)).date()}),
+                (0, 0, {'label': 'Second payment', 'due_date': (datetime.now() + timedelta(days=1)).date(), 'amount': 800.0}),
+                (0, 0, {'label': 'Balance', 'due_date': (datetime.now() + timedelta(days=2)).date(), 'amount': 600.0}),
+            ]"/>
+        </record>
+
+        <record id="booking_demo_done" model="venue.booking">
+            <field name="event_title">Martin 40th Birthday</field>
+            <field name="event_type">private</field>
+            <field name="customer_id" ref="partner_demo_2"/>
+            <field name="state">completed</field>
+            <field name="space_ids" eval="[(6, 0, [ref('space_demo_2')])]"/>
+            <field name="setup_from" eval="(datetime.now() - timedelta(days=1)).replace(hour=14, minute=0, second=0, microsecond=0)"/>
+            <field name="event_start" eval="(datetime.now() - timedelta(days=1)).replace(hour=18, minute=0, second=0, microsecond=0)"/>
+            <field name="event_end" eval="(datetime.now() - timedelta(days=1)).replace(hour=23, minute=0, second=0, microsecond=0)"/>
+            <field name="teardown_until" eval="(datetime.now() - timedelta(days=1)).replace(hour=23, minute=45, second=0, microsecond=0)"/>
+            <field name="setup_style">cocktail</field>
+            <field name="guest_expected">60</field>
+            <field name="guest_actual">58</field>
+            <field name="incidents_notes">All good, terrace heaters returned, no damage.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'cleaning', 'description': 'Extended cleaning after party', 'quantity': 1.0, 'price_unit': 120.0}),
+                (0, 0, {'line_type': 'extra', 'description': 'Heater rental (x2)', 'quantity': 2.0, 'price_unit': 35.0}),
+            ]"/>
+            <field name="milestone_ids" eval="[
+                (0, 0, {'label': 'Deposit on signature', 'due_date': (datetime.now() - timedelta(days=20)).date(), 'amount': 400.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=20)).date()}),
+                (0, 0, {'label': 'Balance', 'due_date': (datetime.now() - timedelta(days=2)).date(), 'amount': 500.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=2)).date()}),
+            ]"/>
+        </record>
+    </data>
+</odoo>

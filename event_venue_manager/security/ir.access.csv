@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_venue_space_user,venue.space.user,venue.space,group_venue_user,crud,
+access_venue_space_manager,venue.space.manager,venue.space,group_venue_manager,crud,
+access_venue_booking_user,venue.booking.user,venue.booking,group_venue_user,crud,
+access_venue_booking_manager,venue.booking.manager,venue.booking,group_venue_manager,crud,
+access_venue_booking_line_user,venue.booking.line.user,venue.booking.line,group_venue_user,crud,
+access_venue_milestone_user,venue.milestone.user,venue.milestone,group_venue_user,crud,
+access_venue_vendor_line_user,venue.vendor.line.user,venue.vendor.line,group_venue_user,crud,
+rule_venue_booking_company,Venue bookings: multi-company,venue.booking,,crud,"[('company_id', 'in', company_ids)]"
+rule_venue_space_company,Venue spaces: multi-company,venue.space,,crud,"[('company_id', 'in', company_ids)]"

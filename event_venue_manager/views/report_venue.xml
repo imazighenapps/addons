@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_venue_contract" model="ir.actions.report">
+        <field name="name">Venue Contract</field>
+        <field name="model">venue.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">event_venue_manager.report_venue_contract</field>
+        <field name="print_report_name">'Venue contract - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_venue_booking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_event_sheet" model="ir.actions.report">
+        <field name="name">Event Day Sheet</field>
+        <field name="model">venue.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">event_venue_manager.report_event_sheet</field>
+        <field name="print_report_name">'Event sheet - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_venue_booking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_venue_contract">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Venue rental contract <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Client</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.phone" t-field="o.customer_id.phone"/>
+                                <div t-if="o.customer_id.email" t-field="o.customer_id.email"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Event</strong>
+                                <div t-if="o.event_title"><span t-field="o.event_title"/></div>
+                                <div>Type: <span t-field="o.event_type"/></div>
+                                <div>Setup from: <span t-field="o.setup_from"/></div>
+                                <div>Event: <span t-field="o.event_start"/> &#8212; <span t-field="o.event_end"/></div>
+                                <div>Teardown until: <span t-field="o.teardown_until"/></div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Spaces and setup</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Space</th><th class="text-end">Fee</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.space_ids" t-as="space">
+                                    <td><span t-field="space.name"/></td>
+                                    <td class="text-end"><span t-esc="o._space_fee_for(space)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div>
+                            Setup: <span t-field="o.setup_style"/> -
+                            <span t-field="o.guest_expected"/> guests expected,
+                            <span t-field="o.tables_needed"/> tables,
+                            <span t-field="o.chairs_needed"/> chairs
+                        </div>
+
+                        <h4 class="mt-4">Extras and charges</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Subtotal</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Payment schedule</strong>
+                                <table class="table table-sm mt-2">
+                                    <tbody>
+                                        <tr t-foreach="o.milestone_ids" t-as="m">
+                                            <td><span t-field="m.label"/></td>
+                                            <td><span t-field="m.due_date"/></td>
+                                            <td class="text-end"><span t-field="m.amount"/></td>
+                                            <td><span t-if="m.paid">Paid</span><span t-else="">Due</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Untaxed</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr>
+                                    <tr><td>Taxes</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                                    <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6"><div class="border-top pt-2">Client signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Venue signature</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_event_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Event day sheet <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Client / event</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.event_title"><span t-field="o.event_title"/></div>
+                                <div t-if="o.customer_id.phone" t-field="o.customer_id.phone"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Timeline</strong>
+                                <div>Setup from: <span t-field="o.setup_from"/></div>
+                                <div>Guests from: <span t-field="o.event_start"/></div>
+                                <div>Event ends: <span t-field="o.event_end"/></div>
+                                <div>Teardown until: <span t-field="o.teardown_until"/></div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Setup</strong>
+                                <div>Style: <span t-field="o.setup_style"/></div>
+                                <div>Guests expected: <span t-field="o.guest_expected"/></div>
+                                <div>Tables: <span t-field="o.tables_needed"/> - Chairs: <span t-field="o.chairs_needed"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Spaces</strong>
+                                <div t-foreach="o.space_ids" t-as="space">
+                                    <span t-field="space.name"/> (<span t-field="space.capacity_banquet"/> banquet)
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Vendors on site</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Type</th><th>Name</th><th>Contact</th><th>Arrival</th><th>Departure</th><th>Notes</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.vendor_ids" t-as="v">
+                                    <td><span t-field="v.vendor_type"/></td>
+                                    <td><span t-field="v.name"/></td>
+                                    <td><span t-field="v.contact"/></td>
+                                    <td><span t-field="v.arrival"/></td>
+                                    <td><span t-field="v.departure"/></td>
+                                    <td><span t-field="v.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="mt-4">
+                            <strong>Access and logistics</strong>
+                            <div t-field="o.access_notes"/>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Internal notes</strong>
+                            <div t-field="o.internal_notes"/>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Payments</strong>
+                            <div>Paid by milestones: <span t-field="o.amount_paid"/> / <span t-field="o.amount_total"/></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
