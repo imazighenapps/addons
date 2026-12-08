@@ -1,0 +1,22 @@
+id,name,model_id,group_id/id,operation,domain
+access_print_site_user,print.site User,print.site,print_fleet_manager.print_fleet_group_user,cru,
+access_print_site_manager,print.site Manager,print.site,print_fleet_manager.print_fleet_group_manager,crud,
+access_print_device_user,print.device User,print.device,print_fleet_manager.print_fleet_group_user,cru,
+access_print_device_manager,print.device Manager,print.device,print_fleet_manager.print_fleet_group_manager,crud,
+access_print_contract_user,print.contract User,print.contract,print_fleet_manager.print_fleet_group_user,r,
+access_print_contract_manager,print.contract Manager,print.contract,print_fleet_manager.print_fleet_group_manager,crud,
+access_print_meter_reading_user,print.meter.reading User,print.meter.reading,print_fleet_manager.print_fleet_group_user,cru,
+access_print_meter_reading_manager,print.meter.reading Manager,print.meter.reading,print_fleet_manager.print_fleet_group_manager,crud,
+access_print_billing_period_user,print.billing.period User,print.billing.period,print_fleet_manager.print_fleet_group_user,r,
+access_print_billing_period_manager,print.billing.period Manager,print.billing.period,print_fleet_manager.print_fleet_group_manager,crud,
+access_print_service_visit_user,print.service.visit User,print.service.visit,print_fleet_manager.print_fleet_group_user,cru,
+access_print_service_visit_manager,print.service.visit Manager,print.service.visit,print_fleet_manager.print_fleet_group_manager,crud,
+access_print_service_part_line_user,print.service.part.line User,print.service.part.line,print_fleet_manager.print_fleet_group_user,cru,
+access_print_service_part_line_manager,print.service.part.line Manager,print.service.part.line,print_fleet_manager.print_fleet_group_manager,crud,
+rule_print_site_company,print.site: own company only,print.site,,crud,"[('company_id', 'in', company_ids)]"
+rule_print_device_company,print.device: own company only,print.device,,crud,"[('company_id', 'in', company_ids)]"
+rule_print_contract_company,print.contract: own company only,print.contract,,crud,"[('company_id', 'in', company_ids)]"
+rule_print_meter_reading_company,print.meter.reading: own company only,print.meter.reading,,crud,"[('company_id', 'in', company_ids)]"
+rule_print_billing_period_company,print.billing.period: own company only,print.billing.period,,crud,"[('company_id', 'in', company_ids)]"
+rule_print_service_visit_company,print.service.visit: own company only,print.service.visit,,crud,"[('company_id', 'in', company_ids)]"
+rule_print_service_part_line_company,print.service.part.line: own company only,print.service.part.line,,crud,"[('company_id', 'in', company_ids)]"

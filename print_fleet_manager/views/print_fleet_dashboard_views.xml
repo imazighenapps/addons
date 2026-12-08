@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dashboard client action (specification section 8).
+         NOTE for assembly: the ir.actions.client record below is ALSO
+         declared in print_fleet_menus.xml (loaded by the current manifest
+         data list) so the Dashboard menu works as-is. When adding this
+         file to the manifest data list, remove the duplicate record from
+         print_fleet_menus.xml first (same XML ID). -->
+    <record id="action_print_fleet_dashboard_client" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">print_fleet_dashboard</field>
+        <field name="target">main</field>
+    </record>
+</odoo>

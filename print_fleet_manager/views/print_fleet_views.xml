@@ -1,0 +1,1004 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         PrintFleet Manager - backend views (specification section 10)
+         Source 18.0, compatible 19+ : <list> everywhere, expression
+         based invisible/readonly, sensitive buttons manager-only.
+         ============================================================ -->
+
+    <!-- ==================== print.site ==================== -->
+    <record id="view_print_site_list" model="ir.ui.view">
+        <field name="name">print.site.list</field>
+        <field name="model">print.site</field>
+        <field name="arch" type="xml">
+            <list string="Sites" create="1" edit="1" delete="0">
+                <field name="code"/>
+                <field name="name" decoration-warning="has_incomplete_period"/>
+                <field name="partner_id"/>
+                <field name="zone"/>
+                <field name="device_count"/>
+                <field name="has_incomplete_period" widget="boolean"
+                       decoration-danger="has_incomplete_period"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_print_site_kanban" model="ir.ui.view">
+        <field name="name">print.site.kanban</field>
+        <field name="model">print.site</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="zone"/>
+                <field name="device_count"/>
+                <field name="has_incomplete_period"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-warning"
+                                      t-if="record.has_incomplete_period.raw_value">Incomplete period</span>
+                            </div>
+                            <div class="text-muted"><field name="code"/></div>
+                            <div><field name="partner_id"/></div>
+                            <div class="small text-muted">
+                                <field name="zone"/> - <field name="device_count"/> device(s)
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_print_site_form" model="ir.ui.view">
+        <field name="name">print.site.form</field>
+        <field name="model">print.site</field>
+        <field name="arch" type="xml">
+            <form string="Site">
+                <div class="alert alert-warning" role="alert"
+                     invisible="not has_incomplete_period">
+                    This site has an incomplete billing period: meter readings
+                    are missing. Check the Billing Periods tab.
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Site Name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="code"/>
+                            <field name="partner_id"/>
+                            <field name="contact_partner_id"/>
+                            <field name="zone"/>
+                        </group>
+                        <group string="Reading Contact">
+                            <field name="contact_email" readonly="1"/>
+                            <field name="contact_phone" readonly="1"/>
+                            <field name="device_count" readonly="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                    <notebook>
+                        <page string="Devices" name="devices">
+                            <field name="device_ids">
+                                <list string="Devices" create="1" edit="1" delete="0">
+                                    <field name="serial_number"/>
+                                    <field name="brand_model"/>
+                                    <field name="status"/>
+                                    <field name="counter_bw_current"/>
+                                    <field name="counter_color_current"/>
+                                    <field name="last_reading_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Contracts" name="contracts">
+                            <field name="contract_ids">
+                                <list string="Contracts" create="0" edit="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="device_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="state"/>
+                                    <field name="minimum_monthly_amount"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Billing Periods" name="billing_periods">
+                            <field name="billing_period_ids">
+                                <list string="Billing Periods" create="0" edit="0" delete="0">
+                                    <field name="period"/>
+                                    <field name="period_start"/>
+                                    <field name="period_end"/>
+                                    <field name="state"/>
+                                    <field name="missing_device_count"/>
+                                    <field name="invoice_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_print_site_search" model="ir.ui.view">
+        <field name="name">print.site.search</field>
+        <field name="model">print.site</field>
+        <field name="arch" type="xml">
+            <search string="Sites">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <filter name="incomplete" string="Incomplete Period"
+                        domain="[('has_incomplete_period', '=', True)]"/>
+                <group>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_zone" string="Zone"
+                            context="{'group_by': 'zone'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== print.device ==================== -->
+    <record id="view_print_device_list" model="ir.ui.view">
+        <field name="name">print.device.list</field>
+        <field name="model">print.device</field>
+        <field name="arch" type="xml">
+            <list string="Devices" create="1" edit="1" delete="0">
+                <field name="serial_number"/>
+                <field name="brand_model"/>
+                <field name="site_id"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'active'"
+                       decoration-warning="status == 'repair'"
+                       decoration-muted="status == 'retired'"/>
+                <field name="counter_bw_current"/>
+                <field name="counter_color_current"/>
+                <field name="last_reading_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_print_device_kanban" model="ir.ui.view">
+        <field name="name">print.device.kanban</field>
+        <field name="model">print.device</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1" default_group_by="status">
+                <field name="serial_number"/>
+                <field name="brand_model"/>
+                <field name="site_id"/>
+                <field name="status"/>
+                <field name="counter_bw_current"/>
+                <field name="counter_color_current"/>
+                <field name="last_reading_date"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="serial_number"/></strong>
+                                <span class="badge text-bg-success"
+                                      t-if="record.status.raw_value == 'active'">Active</span>
+                                <span class="badge text-bg-warning"
+                                      t-if="record.status.raw_value == 'repair'">Under Repair</span>
+                                <span class="badge text-bg-secondary"
+                                      t-if="record.status.raw_value == 'retired'">Retired</span>
+                            </div>
+                            <div><field name="brand_model"/></div>
+                            <div class="text-muted"><field name="site_id"/></div>
+                            <div class="small">
+                                B&amp;W: <field name="counter_bw_current"/>
+                                - Color: <field name="counter_color_current"/>
+                            </div>
+                            <div class="small text-muted">
+                                Last reading: <field name="last_reading_date"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_print_device_form" model="ir.ui.view">
+        <field name="name">print.device.form</field>
+        <field name="model">print.device</field>
+        <field name="arch" type="xml">
+            <form string="Device">
+                <header>
+                    <button name="action_put_in_repair" type="object"
+                            string="Put Under Repair"
+                            class="btn-primary"
+                            invisible="status != 'active'"/>
+                    <button name="action_return_to_service" type="object"
+                            string="Return to Service"
+                            class="btn-primary"
+                            invisible="status != 'repair'"/>
+                    <button name="action_retire" type="object"
+                            string="Retire from Fleet"
+                            class="btn-danger"
+                            confirm="Retire this device from the fleet? It will no longer be expected to send meter readings."
+                            invisible="status == 'retired'"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="active,repair,retired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="serial_number" string="Serial Number"/>
+                        <h1><field name="serial_number"/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="name"/>
+                            <field name="brand"/>
+                            <field name="model"/>
+                            <field name="brand_model" readonly="1"/>
+                            <field name="site_id"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group string="Installation">
+                            <field name="location_in_site"/>
+                            <field name="installed_date"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                    <notebook>
+                        <page string="Counters" name="counters">
+                            <group string="Counter Values">
+                                <group>
+                                    <field name="initial_index_bw"/>
+                                    <field name="initial_index_color"/>
+                                </group>
+                                <group>
+                                    <field name="counter_bw_current" readonly="1"/>
+                                    <field name="counter_color_current" readonly="1"/>
+                                    <field name="last_reading_id" readonly="1"/>
+                                    <field name="last_reading_date" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="anomaly_threshold_pages"
+                                   help="0 = use the global threshold from Technical Settings."/>
+                        </page>
+                        <page string="Meter Readings" name="readings">
+                            <field name="reading_ids">
+                                <list string="Meter Readings" create="1" edit="1" delete="0">
+                                    <field name="reading_date"/>
+                                    <field name="period"/>
+                                    <field name="index_bw"/>
+                                    <field name="index_color"/>
+                                    <field name="pages_bw"/>
+                                    <field name="pages_color"/>
+                                    <field name="amount_billed"
+                                           decoration-warning="minimum_applied"/>
+                                    <field name="is_anomaly"
+                                           decoration-danger="is_anomaly"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Contracts" name="contracts">
+                            <field name="contract_ids">
+                                <list string="Contracts" create="1" edit="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="state"/>
+                                    <field name="price_per_page_bw" widget="float" digits="[16,4]"/>
+                                    <field name="price_per_page_color" widget="float" digits="[16,4]"/>
+                                    <field name="minimum_monthly_amount"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Service Visits" name="visits">
+                            <field name="visit_ids">
+                                <list string="Service Visits" create="1" edit="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="visit_type"/>
+                                    <field name="state"/>
+                                    <field name="technician_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_print_device_search" model="ir.ui.view">
+        <field name="name">print.device.search</field>
+        <field name="model">print.device</field>
+        <field name="arch" type="xml">
+            <search string="Devices">
+                <field name="serial_number"/>
+                <field name="brand_model"/>
+                <field name="site_id"/>
+                <filter name="active_only" string="Active"
+                        domain="[('status', '=', 'active')]"/>
+                <filter name="under_repair" string="Under Repair"
+                        domain="[('status', '=', 'repair')]"/>
+                <filter name="retired" string="Retired"
+                        domain="[('status', '=', 'retired')]"/>
+                <group>
+                    <filter name="group_site" string="Site"
+                            context="{'group_by': 'site_id'}"/>
+                    <filter name="group_status" string="Status"
+                            context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== print.contract ==================== -->
+    <record id="view_print_contract_list" model="ir.ui.view">
+        <field name="name">print.contract.list</field>
+        <field name="model">print.contract</field>
+        <field name="arch" type="xml">
+            <list string="Contracts" create="1" edit="1" delete="0">
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="site_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="price_per_page_bw" widget="float" digits="[16,4]"/>
+                <field name="price_per_page_color" widget="float" digits="[16,4]"/>
+                <field name="minimum_monthly_amount"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state in ('expired', 'terminated')"/>
+                <field name="days_to_expiry"
+                       decoration-danger="days_to_expiry > 0 and days_to_expiry &lt;= 30"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_print_contract_form" model="ir.ui.view">
+        <field name="name">print.contract.form</field>
+        <field name="model">print.contract</field>
+        <field name="arch" type="xml">
+            <form string="Contract">
+                <header>
+                    <button name="action_activate" type="object"
+                            string="Activate" class="btn-primary"
+                            groups="print_fleet_manager.print_fleet_group_manager"
+                            invisible="state != 'draft'"/>
+                    <button name="action_terminate" type="object"
+                            string="Terminate" class="btn-danger"
+                            confirm="Terminate this contract? Future click invoicing will stop."
+                            groups="print_fleet_manager.print_fleet_group_manager"
+                            invisible="state != 'active'"/>
+                    <button name="action_back_to_draft" type="object"
+                            string="Back to Draft"
+                            groups="print_fleet_manager.print_fleet_group_manager"
+                            invisible="state not in ('expired', 'terminated')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,expired,terminated"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="device_id"/>
+                            <field name="site_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="days_to_expiry" readonly="1"/>
+                            <field name="expiry_alert_sent_date" readonly="1"
+                                   groups="print_fleet_manager.print_fleet_group_manager"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Prices" name="prices">
+                            <group string="Click Prices (tax excluded)">
+                                <field name="price_per_page_bw" widget="float"
+                                       digits="[16,4]"/>
+                                <field name="price_per_page_color" widget="float"
+                                       digits="[16,4]"/>
+                                <field name="minimum_monthly_amount"/>
+                            </group>
+                            <field name="product_id"
+                                   domain="[('type', '=', 'service')]"/>
+                        </page>
+                        <page string="Meter Readings" name="readings">
+                            <field name="reading_ids">
+                                <list string="Meter Readings" create="0" edit="0" delete="0">
+                                    <field name="reading_date"/>
+                                    <field name="period"/>
+                                    <field name="device_id"/>
+                                    <field name="pages_bw"/>
+                                    <field name="pages_color"/>
+                                    <field name="amount_billed"/>
+                                    <field name="is_anomaly"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes_page">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_print_contract_search" model="ir.ui.view">
+        <field name="name">print.contract.search</field>
+        <field name="model">print.contract</field>
+        <field name="arch" type="xml">
+            <search string="Contracts">
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="site_id"/>
+                <filter name="active_only" string="Active"
+                        domain="[('state', '=', 'active')]"/>
+                <filter name="expiring_30d" string="Expiring within 30 days"
+                        domain="[('state', '=', 'active'), ('days_to_expiry', '!=', 0), ('days_to_expiry', '&lt;=', 30)]"/>
+                <filter name="draft_only" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <group>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_site" string="Site"
+                            context="{'group_by': 'site_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== print.meter.reading ==================== -->
+    <record id="view_print_meter_reading_list" model="ir.ui.view">
+        <field name="name">print.meter.reading.list</field>
+        <field name="model">print.meter.reading</field>
+        <field name="arch" type="xml">
+            <list string="Meter Readings" create="1" edit="1" delete="0">
+                <field name="reading_date"/>
+                <field name="period"/>
+                <field name="device_id" decoration-danger="is_anomaly"
+                        decoration-warning="minimum_applied"/>
+                <field name="site_id"/>
+                <field name="index_bw"/>
+                <field name="index_color"/>
+                <field name="pages_bw"/>
+                <field name="pages_color"/>
+                <field name="amount_billed" decoration-warning="minimum_applied"/>
+                <field name="minimum_applied" widget="boolean"
+                       decoration-warning="minimum_applied"/>
+                <field name="is_anomaly" widget="boolean"
+                       decoration-danger="is_anomaly"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_print_meter_reading_form" model="ir.ui.view">
+        <field name="name">print.meter.reading.form</field>
+        <field name="model">print.meter.reading</field>
+        <field name="arch" type="xml">
+            <form string="Meter Reading">
+                <div class="alert alert-danger" role="alert"
+                     invisible="not is_anomaly">
+                    Anomaly: the page jump exceeds the threshold for this
+                    device. Check both indexes before invoicing.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not minimum_applied">
+                    Monthly minimum applied: the billed amount is the
+                    contractual minimum, not the click amount.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Reading">
+                            <field name="device_id" readonly="billing_period_id"/>
+                            <field name="contract_id"
+                                   domain="[('device_id', '=', device_id), ('state', 'in', ('draft', 'active', 'expired'))]"
+                                   readonly="billing_period_id"/>
+                            <field name="site_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group string="Period">
+                            <field name="reading_date" readonly="billing_period_id"/>
+                            <field name="period" readonly="1"/>
+                            <field name="period_start" readonly="1"/>
+                            <field name="period_end" readonly="1"/>
+                            <field name="billing_period_id" readonly="1"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <group string="Indexes Entered">
+                        <group>
+                            <field name="index_bw" readonly="billing_period_id"/>
+                            <field name="index_color" readonly="billing_period_id"/>
+                        </group>
+                        <group>
+                            <field name="previous_index_bw" readonly="1"/>
+                            <field name="previous_index_color" readonly="1"/>
+                            <field name="previous_reading_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Computed Pages and Amounts">
+                        <group>
+                            <field name="pages_bw" readonly="1"/>
+                            <field name="pages_color" readonly="1"/>
+                            <field name="price_per_page_bw" readonly="1"
+                                   widget="float" digits="[16,4]"/>
+                            <field name="price_per_page_color" readonly="1"
+                                   widget="float" digits="[16,4]"/>
+                        </group>
+                        <group>
+                            <field name="amount_bw" readonly="1"/>
+                            <field name="amount_color" readonly="1"/>
+                            <field name="amount_clicks" readonly="1"/>
+                            <field name="minimum_monthly_amount" readonly="1"/>
+                            <field name="amount_billed" readonly="1"/>
+                            <field name="minimum_applied" readonly="1"
+                                   widget="boolean"/>
+                            <field name="is_anomaly" readonly="1" widget="boolean"/>
+                            <field name="anomaly_threshold_used" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Frozen at Invoicing"
+                           groups="print_fleet_manager.print_fleet_group_manager">
+                        <group>
+                            <field name="price_bw_snapshot" readonly="1"
+                                   widget="float" digits="[16,4]"/>
+                            <field name="price_color_snapshot" readonly="1"
+                                   widget="float" digits="[16,4]"/>
+                        </group>
+                        <group>
+                            <field name="minimum_snapshot" readonly="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_print_meter_reading_search" model="ir.ui.view">
+        <field name="name">print.meter.reading.search</field>
+        <field name="model">print.meter.reading</field>
+        <field name="arch" type="xml">
+            <search string="Meter Readings">
+                <field name="period"/>
+                <field name="device_id"/>
+                <field name="site_id"/>
+                <filter name="anomalies" string="Anomalies"
+                        domain="[('is_anomaly', '=', True)]"/>
+                <filter name="minimum_applied" string="Minimum Applied"
+                        domain="[('minimum_applied', '=', True)]"/>
+                <filter name="not_billed" string="Not Billed Yet"
+                        domain="[('billing_period_id', '=', False)]"/>
+                <group>
+                    <filter name="group_period" string="Period"
+                            context="{'group_by': 'period'}"/>
+                    <filter name="group_device" string="Device"
+                            context="{'group_by': 'device_id'}"/>
+                    <filter name="group_site" string="Site"
+                            context="{'group_by': 'site_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== print.billing.period ==================== -->
+    <record id="view_print_billing_period_list" model="ir.ui.view">
+        <field name="name">print.billing.period.list</field>
+        <field name="model">print.billing.period</field>
+        <field name="arch" type="xml">
+            <list string="Billing Periods" create="1" edit="1" delete="0">
+                <field name="name"/>
+                <field name="site_id"/>
+                <field name="period"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'pending'"
+                       decoration-danger="state == 'incomplete'"
+                       decoration-success="state == 'generated'"/>
+                <field name="missing_device_count"
+                       decoration-danger="missing_device_count > 0"/>
+                <field name="invoice_id"/>
+                <field name="generated_at"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_print_billing_period_form" model="ir.ui.view">
+        <field name="name">print.billing.period.form</field>
+        <field name="model">print.billing.period</field>
+        <field name="arch" type="xml">
+            <form string="Billing Period">
+                <header>
+                    <button name="action_generate_invoice" type="object"
+                            string="Generate Draft Invoice"
+                            class="btn-primary"
+                            groups="print_fleet_manager.print_fleet_group_manager"
+                            invisible="state == 'generated'"/>
+                    <button name="%(print_fleet_manager.report_print_meter_report)d"
+                            type="action" string="Print Meter Report"
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,incomplete,generated"/>
+                </header>
+                <div class="alert alert-danger" role="alert"
+                     invisible="state != 'incomplete'">
+                    Incomplete period: readings are still missing for this
+                    site. No invoice will be created until every due device
+                    has been read.
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Site and Period">
+                            <field name="site_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="period"/>
+                            <field name="period_start" readonly="1"/>
+                            <field name="period_end" readonly="1"/>
+                        </group>
+                        <group string="Invoicing">
+                            <field name="invoice_id" readonly="1"
+                                   help="Click the invoice to open it in Accounting."/>
+                            <field name="missing_device_count" readonly="1"/>
+                            <field name="generated_at" readonly="1"/>
+                            <field name="reminder_sent" readonly="1"
+                                   widget="boolean"/>
+                            <field name="last_relaunch_date" readonly="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="incomplete_reason" readonly="1"
+                           placeholder="Incomplete Reason"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_print_billing_period_search" model="ir.ui.view">
+        <field name="name">print.billing.period.search</field>
+        <field name="model">print.billing.period</field>
+        <field name="arch" type="xml">
+            <search string="Billing Periods">
+                <field name="period"/>
+                <field name="site_id"/>
+                <filter name="incomplete" string="Incomplete"
+                        domain="[('state', '=', 'incomplete')]"/>
+                <filter name="generated" string="Generated"
+                        domain="[('state', '=', 'generated')]"/>
+                <filter name="pending" string="Pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <group>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_period" string="Period"
+                            context="{'group_by': 'period'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== print.service.visit ==================== -->
+    <record id="view_print_service_visit_list" model="ir.ui.view">
+        <field name="name">print.service.visit.list</field>
+        <field name="model">print.service.visit</field>
+        <field name="arch" type="xml">
+            <list string="Service Visits" create="1" edit="1" delete="0">
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="site_id"/>
+                <field name="technician_id"/>
+                <field name="visit_type"/>
+                <field name="scheduled_date"/>
+                <field name="done_date"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="parts_total"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_print_service_visit_kanban" model="ir.ui.view">
+        <field name="name">print.service.visit.kanban</field>
+        <field name="model">print.service.visit</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1" default_group_by="state">
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="site_id"/>
+                <field name="visit_type"/>
+                <field name="scheduled_date"/>
+                <field name="technician_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-warning"
+                                      t-if="record.state.raw_value == 'draft'">Draft</span>
+                                <span class="badge text-bg-info"
+                                      t-if="record.state.raw_value == 'in_progress'">In Progress</span>
+                                <span class="badge text-bg-success"
+                                      t-if="record.state.raw_value == 'done'">Done</span>
+                                <span class="badge text-bg-secondary"
+                                      t-if="record.state.raw_value == 'cancelled'">Cancelled</span>
+                            </div>
+                            <div><field name="device_id"/></div>
+                            <div class="text-muted"><field name="site_id"/></div>
+                            <div class="small">
+                                <field name="visit_type"/> -
+                                <field name="scheduled_date"/>
+                            </div>
+                            <div class="small text-muted">
+                                <field name="technician_id"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_print_service_visit_form" model="ir.ui.view">
+        <field name="name">print.service.visit.form</field>
+        <field name="model">print.service.visit</field>
+        <field name="arch" type="xml">
+            <form string="Service Visit">
+                <header>
+                    <button name="action_start" type="object"
+                            string="Start" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object"
+                            string="Mark Done" class="btn-primary"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" class="btn-danger"
+                            confirm="Cancel this service visit?"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="%(print_fleet_manager.report_print_visit_report)d"
+                            type="action" string="Print Visit Report"
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,done,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Machine and Site">
+                            <field name="device_id"/>
+                            <field name="site_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group string="Visit">
+                            <field name="technician_id"/>
+                            <field name="visit_type"/>
+                            <field name="scheduled_date"/>
+                            <field name="done_date" readonly="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Intervention" name="intervention">
+                            <field name="problem_description"
+                                   placeholder="Problem Description"/>
+                            <field name="resolution"
+                                   placeholder="Resolution (required to close the visit)"/>
+                        </page>
+                        <page string="Parts" name="parts">
+                            <field name="part_line_ids">
+                                <list string="Part Lines" create="1" edit="1" delete="1">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal" readonly="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="parts_total" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes_page">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_print_service_visit_search" model="ir.ui.view">
+        <field name="name">print.service.visit.search</field>
+        <field name="model">print.service.visit</field>
+        <field name="arch" type="xml">
+            <search string="Service Visits">
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="site_id"/>
+                <field name="technician_id"/>
+                <filter name="draft_only" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="in_progress" string="In Progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done_only" string="Done"
+                        domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_technician" string="Technician"
+                            context="{'group_by': 'technician_id'}"/>
+                    <filter name="group_site" string="Site"
+                            context="{'group_by': 'site_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== print.service.part.line (standalone) ==================== -->
+    <record id="view_print_service_part_line_list" model="ir.ui.view">
+        <field name="name">print.service.part.line.list</field>
+        <field name="model">print.service.part.line</field>
+        <field name="arch" type="xml">
+            <list string="Part Lines" create="0" edit="0" delete="0">
+                <field name="visit_id"/>
+                <field name="product_id"/>
+                <field name="description"/>
+                <field name="quantity"/>
+                <field name="unit_price"/>
+                <field name="subtotal"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== Window actions ==================== -->
+    <record id="action_print_site" model="ir.actions.act_window">
+        <field name="name">Sites</field>
+        <field name="res_model">print.site</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_print_site_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first customer site.
+            </p>
+            <p>
+                A site groups the devices installed at one customer address.
+                The billed partner and the reading contact are stored here.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_print_device" model="ir.actions.act_window">
+        <field name="name">Machines</field>
+        <field name="res_model">print.device</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_print_device_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first machine.
+            </p>
+            <p>
+                Every copier or printer is tracked by serial number, with its
+                installation indexes and current counters.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_print_contract" model="ir.actions.act_window">
+        <field name="name">Contracts</field>
+        <field name="res_model">print.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_print_contract_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first click contract.
+            </p>
+            <p>
+                Set the B&amp;W and color click prices and the monthly minimum
+                per machine, then activate the contract.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_print_meter_reading" model="ir.actions.act_window">
+        <field name="name">Meter Readings</field>
+        <field name="res_model">print.meter.reading</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_print_meter_reading_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Enter your first meter reading.
+            </p>
+            <p>
+                Pages and amounts are computed automatically. Decreasing
+                indexes are refused and abnormal jumps are flagged.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_print_billing_period" model="ir.actions.act_window">
+        <field name="name">Billing Periods</field>
+        <field name="res_model">print.billing.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_print_billing_period_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No billing period yet.
+            </p>
+            <p>
+                Billing periods are created automatically by the reminders.
+                Generate the draft invoice only when every due device has a
+                reading for the period.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_print_service_visit" model="ir.actions.act_window">
+        <field name="name">Service Visits</field>
+        <field name="res_model">print.service.visit</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_print_service_visit_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Log your first service visit.
+            </p>
+            <p>
+                Record breakdowns, preventive maintenance and toner changes,
+                with the parts used on site.
+            </p>
+        </field>
+    </record>
+</odoo>
