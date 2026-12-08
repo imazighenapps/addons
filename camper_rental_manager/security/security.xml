@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_camper_user" model="res.groups">
+        <field name="name">Rental User</field>
+        <field name="comment">Create bookings, hand over and receive vehicles, record returns.</field>
+    </record>
+
+    <record id="group_camper_manager" model="res.groups">
+        <field name="name">Rental Manager</field>
+        <field name="implied_ids" eval="[(4, ref('group_camper_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Configure the inventory checklist and manage the fleet.</field>
+    </record>
+
+    <record id="rule_camper_rental_company" model="ir.rule">
+        <field name="name">Camper rentals: multi-company</field>
+        <field name="model_id" ref="model_camper_rental"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_camper_vehicle_company" model="ir.rule">
+        <field name="name">Camper vehicles: multi-company</field>
+        <field name="model_id" ref="model_camper_vehicle"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

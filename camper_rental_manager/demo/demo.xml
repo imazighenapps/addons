@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Amelia Hart</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900201</field>
+            <field name="email">amelia.hart@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Daniel Okafor</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900202</field>
+            <field name="email">daniel.okafor@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Sofia Martin</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900203</field>
+            <field name="email">sofia.martin@example.com</field>
+        </record>
+
+        <record id="vehicle_demo_1" model="camper.vehicle">
+            <field name="plate">GK24 VAN</field>
+            <field name="make">Volkswagen</field>
+            <field name="model">Grand California 600</field>
+            <field name="year">2024</field>
+            <field name="layout">Panel van conversion, rear kitchen</field>
+            <field name="berths">4</field>
+            <field name="belted_seats">4</field>
+            <field name="fuel">diesel</field>
+            <field name="gearbox">automatic</field>
+            <field name="mileage">32450</field>
+            <field name="fresh_water_capacity">110</field>
+            <field name="grey_water_capacity">90</field>
+            <field name="gas_bottles">2</field>
+            <field name="equipment">Bike rack for 2, awning, solar panel, outdoor table and chairs</field>
+            <field name="daily_rate">90.0</field>
+            <field name="weekly_rate">590.0</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=120)).date()"/>
+            <field name="technical_expiry" eval="(datetime.now() + timedelta(days=200)).date()"/>
+            <field name="next_maintenance_km">35000</field>
+            <field name="status">cleaning</field>
+        </record>
+        <record id="vehicle_demo_2" model="camper.vehicle">
+            <field name="plate">LR22 ALC</field>
+            <field name="make">Fiat</field>
+            <field name="model">Ducato Alcove 6</field>
+            <field name="year">2022</field>
+            <field name="layout">Alcove, bunk beds</field>
+            <field name="berths">6</field>
+            <field name="belted_seats">6</field>
+            <field name="fuel">diesel</field>
+            <field name="gearbox">manual</field>
+            <field name="mileage">59120</field>
+            <field name="fresh_water_capacity">120</field>
+            <field name="grey_water_capacity">100</field>
+            <field name="gas_bottles">2</field>
+            <field name="equipment">Bike rack for 4, awning, reversing camera</field>
+            <field name="daily_rate">110.0</field>
+            <field name="weekly_rate">690.0</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=25)).date()"/>
+            <field name="technical_expiry" eval="(datetime.now() + timedelta(days=140)).date()"/>
+            <field name="next_maintenance_km">60000</field>
+            <field name="status">rented</field>
+        </record>
+        <record id="vehicle_demo_3" model="camper.vehicle">
+            <field name="plate">MA73 SPR</field>
+            <field name="make">Mercedes</field>
+            <field name="model">Sprinter Westfalia</field>
+            <field name="year">2023</field>
+            <field name="layout">Pop-top roof</field>
+            <field name="berths">4</field>
+            <field name="belted_seats">4</field>
+            <field name="fuel">diesel</field>
+            <field name="gearbox">automatic</field>
+            <field name="mileage">18900</field>
+            <field name="fresh_water_capacity">100</field>
+            <field name="grey_water_capacity">80</field>
+            <field name="gas_bottles">1</field>
+            <field name="equipment">Pop-top roof, bike rack, diesel heater</field>
+            <field name="daily_rate">120.0</field>
+            <field name="weekly_rate">750.0</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=90)).date()"/>
+            <field name="status">available</field>
+        </record>
+
+        <record id="rental_demo_out" model="camper.rental">
+            <field name="vehicle_id" ref="vehicle_demo_2"/>
+            <field name="customer_id" ref="partner_demo_2"/>
+            <field name="state">handed_over</field>
+            <field name="date_pickup" eval="(datetime.now() - timedelta(days=3)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="date_return" eval="(datetime.now() + timedelta(days=4)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="license_number">DEMO-8842-UK</field>
+            <field name="license_expiry" eval="(datetime.now() + timedelta(days=900)).date()"/>
+            <field name="daily_rate">110.0</field>
+            <field name="weekly_rate">690.0</field>
+            <field name="base_amount">690.0</field>
+            <field name="included_km">1000</field>
+            <field name="price_extra_km">0.25</field>
+            <field name="deposit_amount">800.0</field>
+            <field name="deposit_received">True</field>
+            <field name="mileage_out">58840</field>
+            <field name="fuel_out">100</field>
+            <field name="actual_pickup" eval="(datetime.now() - timedelta(days=3)).replace(hour=10, minute=15, second=0, microsecond=0)"/>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'extra', 'description': 'Bedding kit for 6 people', 'quantity': 1.0, 'price_unit': 25.0}),
+                (0, 0, {'line_type': 'extra', 'description': 'Bike rental - 2 adult bikes (week)', 'quantity': 2.0, 'price_unit': 15.0}),
+            ]"/>
+            <field name="handover_line_ids" eval="[
+                (0, 0, {'item_id': ref('item_bodywork'), 'result': 'ok'}),
+                (0, 0, {'item_id': ref('item_fresh_water'), 'result': 'ok', 'notes': 'Full at handover'}),
+                (0, 0, {'item_id': ref('item_grey_water'), 'result': 'ok'}),
+                (0, 0, {'item_id': ref('item_gas'), 'result': 'ok'}),
+                (0, 0, {'item_id': ref('item_keys_manual'), 'result': 'ok'}),
+            ]"/>
+        </record>
+
+        <record id="rental_demo_upcoming" model="camper.rental">
+            <field name="vehicle_id" ref="vehicle_demo_3"/>
+            <field name="customer_id" ref="partner_demo_3"/>
+            <field name="state">confirmed</field>
+            <field name="date_pickup" eval="(datetime.now() + timedelta(days=5)).replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="date_return" eval="(datetime.now() + timedelta(days=12)).replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="license_number">DEMO-5521-UK</field>
+            <field name="license_expiry" eval="(datetime.now() + timedelta(days=700)).date()"/>
+            <field name="daily_rate">120.0</field>
+            <field name="weekly_rate">750.0</field>
+            <field name="base_amount">750.0</field>
+            <field name="included_km">1500</field>
+            <field name="price_extra_km">0.22</field>
+            <field name="deposit_amount">1000.0</field>
+            <field name="deposit_received">True</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'extra', 'description': 'Kitchen kit for 4 people', 'quantity': 1.0, 'price_unit': 20.0}),
+                (0, 0, {'line_type': 'extra', 'description': 'Additional driver', 'quantity': 1.0, 'price_unit': 30.0}),
+            ]"/>
+        </record>
+
+        <record id="rental_demo_returned" model="camper.rental">
+            <field name="vehicle_id" ref="vehicle_demo_1"/>
+            <field name="customer_id" ref="partner_demo_1"/>
+            <field name="state">returned</field>
+            <field name="date_pickup" eval="(datetime.now() - timedelta(days=10)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="date_return" eval="(datetime.now() - timedelta(days=3)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="license_number">DEMO-9910-UK</field>
+            <field name="license_expiry" eval="(datetime.now() + timedelta(days=800)).date()"/>
+            <field name="daily_rate">90.0</field>
+            <field name="weekly_rate">590.0</field>
+            <field name="base_amount">590.0</field>
+            <field name="included_km">500</field>
+            <field name="price_extra_km">0.25</field>
+            <field name="deposit_amount">500.0</field>
+            <field name="deposit_received">True</field>
+            <field name="mileage_out">31800</field>
+            <field name="mileage_in">32450</field>
+            <field name="fuel_out">100</field>
+            <field name="fuel_in">50</field>
+            <field name="actual_pickup" eval="(datetime.now() - timedelta(days=10)).replace(hour=10, minute=5, second=0, microsecond=0)"/>
+            <field name="actual_return" eval="(datetime.now() - timedelta(days=3)).replace(hour=11, minute=20, second=0, microsecond=0)"/>
+            <field name="return_notes">Returned half full, interior left in good condition.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'km_overage', 'description': 'Extra kilometres (150 km)', 'quantity': 150.0, 'price_unit': 0.25}),
+                (0, 0, {'line_type': 'fuel', 'description': 'Missing fuel (half tank)', 'quantity': 1.0, 'price_unit': 45.0}),
+            ]"/>
+            <field name="return_line_ids" eval="[
+                (0, 0, {'item_id': ref('item_fresh_water'), 'result': 'attention', 'notes': 'Tank left at 1/4'}),
+                (0, 0, {'item_id': ref('item_grey_water'), 'result': 'attention', 'notes': 'Not emptied'}),
+                (0, 0, {'item_id': ref('item_cleanliness'), 'result': 'ok'}),
+                (0, 0, {'item_id': ref('item_bodywork'), 'result': 'ok'}),
+            ]"/>
+        </record>
+    </data>
+</odoo>
