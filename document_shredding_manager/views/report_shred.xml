@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== Destruction certificate ===================== -->
+    <template id="report_destruction_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;">
+                    <h2 style="text-align:center;">Certificate of Destruction</h2>
+                    <p style="text-align:center;color:#555555;">Document shredding service &#8212; destruction confirmation</p>
+
+                    <table style="width:100%;border-collapse:collapse;margin-top:20px;">
+                        <tr>
+                            <td style="padding:8px;border:1px solid #dddddd;width:50%;">
+                                <strong>Certificate number</strong><br/>
+                                <t t-esc="o.name or '-'"/>
+                            </td>
+                            <td style="padding:8px;border:1px solid #dddddd;width:50%;">
+                                <strong>Destruction date</strong><br/>
+                                <t t-esc="o.date or '-'"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px;border:1px solid #dddddd;">
+                                <strong>Customer</strong><br/>
+                                <t t-esc="o.partner_id.name or '-'"/>
+                                <t t-if="o.partner_id">
+                                    <br/><t t-esc="o.partner_id.street or ''"/>
+                                    <t t-if="o.partner_id.city"><br/><t t-esc="o.partner_id.city or ''"/> <t t-esc="o.partner_id.zip or ''"/></t>
+                                </t>
+                            </td>
+                            <td style="padding:8px;border:1px solid #dddddd;">
+                                <strong>Destruction method</strong><br/>
+                                <t t-esc="o.method or '-'"/><br/>
+                                <strong>Batch</strong><br/>
+                                <t t-esc="o.batch_id.name or '-'"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top:16px;font-size:13px;">
+                        We confirm that the documents listed below, collected from the service point(s)
+                        indicated, were destroyed by the method stated above on the date shown.
+                    </p>
+
+                    <t t-foreach="o.collection_ids" t-as="collection">
+                        <h3 style="margin-top:24px;font-size:16px;">
+                            Collection <t t-esc="collection.name or '-'"/> &#8212;
+                            <t t-esc="collection.service_point_id.name or '-'"/>
+                        </h3>
+                        <p style="font-size:13px;margin-top:4px;">
+                            <strong>Collection date:</strong> <t t-esc="collection.scheduled_date or '-'"/>
+                            &#160;&#160;
+                            <strong>Service point:</strong> <t t-esc="collection.service_point_id.name or '-'"/>
+                            <t t-if="collection.service_point_id"><br/><t t-esc="collection.service_point_id.address or ''"/></t>
+                        </p>
+                        <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Container</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Action</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Seal out</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Seal in</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:right;">Bags</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:right;">Weight (kg)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="collection.line_ids" t-as="line">
+                                    <tr>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.container_id.code or '-'"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.action_type or '-'"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.seal_out or '-'"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.seal_in or '-'"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;text-align:right;"><t t-esc="line.bags_count"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;text-align:right;"><t t-esc="line.weight_kg"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <table style="width:100%;margin-top:36px;border-collapse:collapse;">
+                        <tr>
+                            <td style="width:48%;vertical-align:top;">
+                                <p style="margin:0 0 8px;"><strong>Operator signature</strong></p>
+                                <div style="border:1px solid #dddddd;height:110px;"></div>
+                                <p style="color:#888888;font-size:12px;margin-top:8px;">Name: <t t-esc="o.batch_id.operator_id.name or ''"/></p>
+                            </td>
+                            <td style="width:4%;"><t t-esc="''"/></td>
+                            <td style="width:48%;vertical-align:top;">
+                                <p style="margin:0 0 8px;"><strong>Customer signature</strong></p>
+                                <div style="border:1px solid #dddddd;height:110px;"></div>
+                                <p style="color:#888888;font-size:12px;margin-top:8px;">Name: <t t-esc="o.partner_id.name or ''"/></p>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top:32px;color:#888888;font-size:12px;">
+                        This certificate records the destruction operation described above.
+                        The destruction method is stated as recorded on the batch; no standard or certification is claimed by this document.
+                    </p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_destruction_certificate_action" model="ir.actions.report">
+        <field name="name">Destruction Certificate</field>
+        <field name="model">shred.certificate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">document_shredding_manager.report_destruction_certificate</field>
+        <field name="binding_model_id" ref="model_shred_certificate"/>
+        <field name="print_report_name">'Destruction Certificate - ' + (object.name or '')</field>
+    </record>
+
+    <!-- ===================== Route manifest ===================== -->
+    <template id="report_route_manifest">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif;">
+                    <h2 style="text-align:center;">Route Manifest</h2>
+                    <p style="text-align:center;color:#555555;">Daily collection route &#8212; driver copy</p>
+
+                    <table style="width:100%;border-collapse:collapse;margin-top:20px;">
+                        <tr>
+                            <td style="padding:8px;border:1px solid #dddddd;width:33%;">
+                                <strong>Route</strong><br/>
+                                <t t-esc="o.name or '-'"/>
+                            </td>
+                            <td style="padding:8px;border:1px solid #dddddd;width:33%;">
+                                <strong>Date</strong><br/>
+                                <t t-esc="o.date or '-'"/>
+                            </td>
+                            <td style="padding:8px;border:1px solid #dddddd;width:34%;">
+                                <strong>Driver</strong><br/>
+                                <t t-esc="o.driver_id.name or '-'"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <t t-foreach="o.collection_ids" t-as="collection">
+                        <h3 style="margin-top:24px;font-size:16px;">
+                            <t t-esc="collection.name or '-'"/> &#8212;
+                            <t t-esc="collection.service_point_id.name or '-'"/>
+                        </h3>
+                        <p style="font-size:13px;margin-top:4px;">
+                            <strong>Scheduled:</strong> <t t-esc="collection.scheduled_date or '-'"/>
+                            &#160;&#160;
+                            <strong>Customer:</strong>
+                            <t t-esc="collection.service_point_id.partner_id.name or '-'"/>
+                            <t t-if="collection.service_point_id">
+                                <br/><strong>Address:</strong> <t t-esc="collection.service_point_id.address or '-'"/>
+                                <t t-if="collection.service_point_id and collection.service_point_id.access_notes">
+                                    <br/><strong>Access:</strong> <t t-esc="collection.service_point_id.access_notes"/>
+                                </t>
+                                <t t-if="collection.service_point_id">
+                                    <br/><strong>Contact:</strong> <t t-esc="collection.service_point_id.contact_name or ''"/>
+                                    <t t-esc="collection.service_point_id.contact_phone or ''"/>
+                                </t>
+                            </t>
+                        </p>
+                        <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Expected container</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Seal on container</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Seal out (to record)</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Seal in (to record)</th>
+                                    <th style="padding:8px;border:1px solid #dddddd;text-align:left;">Bags / weight</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="collection.line_ids" t-as="line">
+                                    <tr>
+                                        <td style="padding:8px;border:1px solid #dddddd;">
+                                            <t t-esc="line.container_id.code or '-'"/>
+                                            <t t-if="line.container_id"> &#8212; <t t-esc="line.container_id.container_type or ''"/></t>
+                                        </td>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.container_id.current_seal_no or '-'"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.seal_out or ''"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;"><t t-esc="line.seal_in or ''"/></td>
+                                        <td style="padding:8px;border:1px solid #dddddd;">
+                                            <t t-esc="line.bags_count"/> bag(s) &#8212; <t t-esc="line.weight_kg"/> kg
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-if="not collection.line_ids">
+                                    <tr>
+                                        <td colspan="5" style="padding:8px;border:1px solid #dddddd;color:#888888;">
+                                            No container line recorded for this stop.
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <p style="font-size:13px;margin-top:24px;">
+                        <strong>Route notes:</strong><br/>
+                        <t t-esc="o.notes or '-'"/>
+                    </p>
+
+                    <table style="width:100%;margin-top:36px;border-collapse:collapse;">
+                        <tr>
+                            <td style="width:48%;vertical-align:top;">
+                                <p style="margin:0 0 8px;"><strong>Driver signature</strong></p>
+                                <div style="border:1px solid #dddddd;height:100px;"></div>
+                                <p style="color:#888888;font-size:12px;margin-top:8px;">Name: <t t-esc="o.driver_id.name or ''"/></p>
+                            </td>
+                            <td style="width:4%;"><t t-esc="''"/></td>
+                            <td style="width:48%;vertical-align:top;">
+                                <p style="margin:0 0 8px;"><strong>Customer signature (per stop above)</strong></p>
+                                <div style="border:1px solid #dddddd;height:100px;"></div>
+                                <p style="color:#888888;font-size:12px;margin-top:8px;">Sign on delivery / handover at each site.</p>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top:32px;color:#888888;font-size:12px;">Generated with Document Shredding Manager.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_route_manifest_action" model="ir.actions.report">
+        <field name="name">Route Manifest</field>
+        <field name="model">shred.route</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">document_shredding_manager.report_route_manifest</field>
+        <field name="binding_model_id" ref="model_shred_route"/>
+        <field name="print_report_name">'Route Manifest - ' + (object.name or '')</field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+id,name,model_id,group_id/id,operation,domain
+access_shred_service_point_user,shred.service.point User,shred.service.point,document_shredding_manager.group_shredding_user,crud,
+access_shred_service_point_manager,shred.service.point Manager,shred.service.point,document_shredding_manager.group_shredding_manager,crud,
+access_shred_container_user,shred.container User,shred.container,document_shredding_manager.group_shredding_user,crud,
+access_shred_container_manager,shred.container Manager,shred.container,document_shredding_manager.group_shredding_manager,crud,
+access_shred_contract_user,shred.contract User,shred.contract,document_shredding_manager.group_shredding_user,crud,
+access_shred_contract_manager,shred.contract Manager,shred.contract,document_shredding_manager.group_shredding_manager,crud,
+access_shred_contract_line_user,shred.contract.line User,shred.contract.line,document_shredding_manager.group_shredding_user,crud,
+access_shred_contract_line_manager,shred.contract.line Manager,shred.contract.line,document_shredding_manager.group_shredding_manager,crud,
+access_shred_route_user,shred.route User,shred.route,document_shredding_manager.group_shredding_user,crud,
+access_shred_route_manager,shred.route Manager,shred.route,document_shredding_manager.group_shredding_manager,crud,
+access_shred_collection_user,shred.collection User,shred.collection,document_shredding_manager.group_shredding_user,crud,
+access_shred_collection_manager,shred.collection Manager,shred.collection,document_shredding_manager.group_shredding_manager,crud,
+access_shred_collection_line_user,shred.collection.line User,shred.collection.line,document_shredding_manager.group_shredding_user,crud,
+access_shred_collection_line_manager,shred.collection.line Manager,shred.collection.line,document_shredding_manager.group_shredding_manager,crud,
+access_shred_destruction_batch_user,shred.destruction.batch User,shred.destruction.batch,document_shredding_manager.group_shredding_user,crud,
+access_shred_destruction_batch_manager,shred.destruction.batch Manager,shred.destruction.batch,document_shredding_manager.group_shredding_manager,crud,
+access_shred_certificate_user,shred.certificate User,shred.certificate,document_shredding_manager.group_shredding_user,crud,
+access_shred_certificate_manager,shred.certificate Manager,shred.certificate,document_shredding_manager.group_shredding_manager,crud,
+rule_shred_contract_company,shred.contract: own company only,shred.contract,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_shred_container_company,shred.container: own company only,shred.container,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_shred_collection_company,shred.collection: own company only,shred.collection,,crud,"[('company_id', 'in', company_ids + [False])]"
