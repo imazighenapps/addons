@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Vehicles ================= -->
+    <record id="view_charter_vehicle_list" model="ir.ui.view">
+        <field name="name">charter.vehicle.list</field>
+        <field name="model">charter.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="Fleet">
+                <field name="plate"/>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="vehicle_type" widget="badge"/>
+                <field name="seats" optional="show"/>
+                <field name="mileage" optional="show"/>
+                <field name="status" widget="badge" decoration-success="status == 'available'" decoration-warning="status == 'on_trip'" decoration-danger="status == 'out_of_service'"/>
+                <field name="inspection_expiry" optional="hide"/>
+                <field name="trip_count" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_charter_vehicle_form" model="ir.ui.view">
+        <field name="name">charter.vehicle.form</field>
+        <field name="model">charter.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Charter Vehicle">
+                <header>
+                    <button name="action_open_trips" type="object" string="Trips" class="btn-secondary" invisible="not trip_count"/>
+                    <button name="action_mark_available" type="object" string="Mark available" class="btn-success" invisible="status == 'available'"/>
+                    <button name="action_mark_maintenance" type="object" string="Maintenance" invisible="status == 'maintenance'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_trips" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="trip_count" widget="statinfo" string="Trips"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="plate" placeholder="Plate number"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="year"/>
+                            <field name="vehicle_type"/>
+                            <field name="seats"/>
+                            <field name="fuel"/>
+                            <field name="mileage"/>
+                            <field name="status"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Rates and equipment">
+                            <field name="rate_per_km"/>
+                            <field name="rate_per_hour"/>
+                            <field name="amenities" placeholder="Air conditioning, WC, wifi..."/>
+                        </group>
+                    </group>
+                    <group string="Deadlines">
+                        <field name="insurance_expiry"/>
+                        <field name="inspection_expiry"/>
+                        <field name="tachograph_expiry"/>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Known issues, depot location..."/>
+                        </page>
+                        <page string="Trips">
+                            <field name="trip_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_charter_vehicle_search" model="ir.ui.view">
+        <field name="name">charter.vehicle.search</field>
+        <field name="model">charter.vehicle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="plate"/>
+                <field name="make"/>
+                <separator/>
+                <filter name="f_available" string="Available" domain="[('status','=','available')]"/>
+                <filter name="f_bus" string="Coaches" domain="[('vehicle_type','=','coach')]"/>
+                <filter name="f_mini" string="Minibuses" domain="[('vehicle_type','=','minibus')]"/>
+                <group>
+                    <filter name="g_status" string="Status" context="{'group_by':'status'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by':'vehicle_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_charter_vehicle" model="ir.actions.act_window">
+        <field name="name">Fleet</field>
+        <field name="res_model">charter.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_charter_vehicle_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first coach</p>
+            <p>Register each vehicle with seats, km/hour rates and inspection deadlines.</p>
+        </field>
+    </record>
+
+    <!-- ================= Drivers ================= -->
+    <record id="view_charter_driver_list" model="ir.ui.view">
+        <field name="name">charter.driver.list</field>
+        <field name="model">charter.driver</field>
+        <field name="arch" type="xml">
+            <list string="Drivers" decoration-danger="not licence_valid">
+                <field name="name"/>
+                <field name="licence_number" optional="show"/>
+                <field name="licence_category" optional="show"/>
+                <field name="licence_expiry"/>
+                <field name="licence_valid" widget="boolean_toggle" decoration-success="licence_valid"/>
+                <field name="phone" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_charter_driver_form" model="ir.ui.view">
+        <field name="name">charter.driver.form</field>
+        <field name="model">charter.driver</field>
+        <field name="arch" type="xml">
+            <form string="Driver">
+                <sheet>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="name" readonly="1"/>
+                        <field name="licence_number"/>
+                        <field name="licence_category"/>
+                        <field name="licence_expiry"/>
+                        <field name="licence_valid" readonly="1"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <field name="notes" placeholder="Experience, restrictions, preferred routes..."/>
+                    <notebook>
+                        <page string="Trips">
+                            <field name="trip_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="vehicle_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_charter_driver" model="ir.actions.act_window">
+        <field name="name">Drivers</field>
+        <field name="res_model">charter.driver</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= Trips ================= -->
+    <record id="view_charter_trip_list" model="ir.ui.view">
+        <field name="name">charter.trip.list</field>
+        <field name="model">charter.trip</field>
+        <field name="arch" type="xml">
+            <list string="Trips" decoration-warning="state == 'draft'" decoration-info="state == 'in_progress'" decoration-success="state == 'invoiced'">
+                <field name="name"/>
+                <field name="trip_title"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id" optional="show"/>
+                <field name="date_start"/>
+                <field name="passengers" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_charter_trip_kanban" model="ir.ui.view">
+        <field name="name">charter.trip.kanban</field>
+        <field name="model">charter.trip</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="trip_title"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="amount_total"/>
+                <field name="date_start"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="trip_title"/></strong>
+                            <field name="amount_total" widget="monetary"/>
+                        </div>
+                        <div class="text-muted"><field name="name"/> - <field name="date_start"/></div>
+                        <div><field name="customer_id"/> - <field name="vehicle_id"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_charter_trip_calendar" model="ir.ui.view">
+        <field name="name">charter.trip.calendar</field>
+        <field name="model">charter.trip</field>
+        <field name="arch" type="xml">
+            <calendar string="Trips" date_start="date_start" date_stop="date_end" color="vehicle_id" mode="week">
+                <field name="trip_title"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_charter_trip_form" model="ir.ui.view">
+        <field name="name">charter.trip.form</field>
+        <field name="model">charter.trip</field>
+        <field name="arch" type="xml">
+            <form string="Charter Trip">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm trip" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start_trip" type="object" string="Start trip" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_complete" type="object" string="Complete trip" class="btn-success" invisible="state != 'in_progress'"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" invisible="state not in ('completed','invoiced') or invoice_id"/>
+                    <button name="action_open_invoice" type="object" string="Open invoice" invisible="not invoice_id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('invoiced','cancelled','in_progress','completed')"/>
+                    <button name="action_reset_draft" type="object" string="Back to quote" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress,completed,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <field name="invoice_count" widget="statinfo" string="Invoice"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Trip">
+                            <field name="trip_title" placeholder="School museum day"/>
+                            <field name="trip_type"/>
+                            <field name="customer_id"/>
+                            <field name="vehicle_id"/>
+                            <field name="driver_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Route and timing">
+                            <field name="pickup_address"/>
+                            <field name="dropoff_address"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="passengers"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Pricing (estimated)">
+                            <field name="estimated_km"/>
+                            <field name="estimated_hours" readonly="1"/>
+                            <field name="rate_per_km"/>
+                            <field name="rate_per_hour"/>
+                        </group>
+                        <group string="Actuals and deposit">
+                            <field name="mileage_out"/>
+                            <field name="mileage_in"/>
+                            <field name="actual_km" readonly="1"/>
+                            <field name="actual_hours"/>
+                            <field name="deposit_amount"/>
+                            <field name="deposit_received"/>
+                            <field name="amount_total" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Extras and charges" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="line_type"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="tax_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_trip" string="Trip price (km + hours)"/>
+                                <field name="amount_extras"/>
+                                <field name="amount_tax"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Itinerary" name="legs">
+                            <field name="leg_ids">
+                                <list editable="bottom" default_order="planned_time">
+                                    <field name="planned_time"/>
+                                    <field name="description"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Access constraints, escort contact, payment terms..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_charter_trip_search" model="ir.ui.view">
+        <field name="name">charter.trip.search</field>
+        <field name="model">charter.trip</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="trip_title"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state','not in',['invoiced','cancelled'])]"/>
+                <filter name="f_quotes" string="Quotes" domain="[('state','=','draft')]"/>
+                <filter name="f_today" string="Today" domain="[('date_start','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),('date_start','&lt;', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter name="f_on_trip" string="On trip now" domain="[('state','=','in_progress')]"/>
+                <group>
+                    <filter name="g_state" string="Stage" context="{'group_by':'state'}"/>
+                    <filter name="g_vehicle" string="Vehicle" context="{'group_by':'vehicle_id'}"/>
+                    <filter name="g_driver" string="Driver" context="{'group_by':'driver_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_charter_trip" model="ir.actions.act_window">
+        <field name="name">Trips</field>
+        <field name="res_model">charter.trip</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="search_view_id" ref="view_charter_trip_search"/>
+        <field name="context">{'search_default_f_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a charter quote</p>
+            <p>Set route, dates, estimated kilometres and hours, assign vehicle and driver, then confirm and run the trip.</p>
+        </field>
+    </record>
+
+    <!-- ================= Dashboard ================= -->
+    <record id="action_charter_dashboard" model="ir.actions.client">
+        <field name="name">Charter Dashboard</field>
+        <field name="tag">charter_dashboard</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem id="menu_charter_root" name="Coach Charter" sequence="100" web_icon="coach_charter_manager,static/description/icon.png"/>
+    <menuitem id="menu_charter_dashboard" name="Dashboard" parent="menu_charter_root" action="action_charter_dashboard" sequence="5"/>
+    <menuitem id="menu_charter_trips" name="Trips" parent="menu_charter_root" action="action_charter_trip" sequence="10"/>
+    <menuitem id="menu_charter_vehicles" name="Vehicles" parent="menu_charter_root" action="action_charter_vehicle" sequence="20"/>
+    <menuitem id="menu_charter_drivers" name="Drivers" parent="menu_charter_root" action="action_charter_driver" sequence="25"/>
+</odoo>
