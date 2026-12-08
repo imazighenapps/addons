@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="camper_rental_manager.Dashboard">
+        <div class="o_camper_dashboard p-3" style="background:#f6f8fb;min-height:100%;">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0" t-esc="state.labels.title"/>
+                <div class="text-muted" t-if="state.data" t-esc="state.data.company"/>
+            </div>
+
+            <t t-if="state.loading"><p class="text-muted">…</p></t>
+            <t t-elif="!state.data"><p class="text-muted" t-esc="state.labels.none"/></t>
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #10b981;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.available"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-esc="state.data.available"/> <span class="small text-muted">/ <t t-esc="state.data.fleet_total"/></span></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #2563eb;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.rented"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.rented"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #f59e0b;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.cleaning"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.cleaning"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #8b5cf6;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.utilization"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.utilization_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0f766e;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.revenue"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-esc="state.data.revenue_label"/> <span class="small text-muted" t-esc="state.data.currency"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="bg-white rounded-3 p-3 shadow-sm mb-3">
+                            <div class="fw-bold mb-3" t-esc="state.labels.activity"/>
+                            <div class="d-flex align-items-end gap-1" style="height:150px;">
+                                <div t-foreach="state.data.activity" t-as="day" t-key="day.label" class="flex-fill d-flex flex-column align-items-center justify-content-end" style="min-width:0;">
+                                    <div class="small text-muted" t-esc="day.count || ''"/>
+                                    <div class="w-100 rounded-top" t-att-style="'background:#0284c7;height:' + day.height + 'px;'"/>
+                                    <div class="text-muted" style="font-size:.62rem;white-space:nowrap;" t-esc="day.label"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3 p-3 shadow-sm mb-3">
+                            <div class="fw-bold mb-2" t-esc="state.labels.pickups"/>
+                            <t t-if="!state.data.pickups_today.length"><div class="text-muted small" t-esc="state.labels.none"/></t>
+                            <table class="table table-sm mb-0" t-if="state.data.pickups_today.length">
+                                <tbody>
+                                    <tr t-foreach="state.data.pickups_today" t-as="r" t-key="r.id" style="cursor:pointer;" t-on-click="() => this.openRental(r.id)">
+                                        <td class="fw-bold" t-esc="r.plate"/>
+                                        <td><span t-esc="r.vehicle"/><div class="small text-muted" t-esc="r.customer"/></td>
+                                        <td class="text-end fw-bold" t-esc="r.total_label"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-white rounded-3 p-3 shadow-sm">
+                            <div class="fw-bold mb-2" t-esc="state.labels.returns"/>
+                            <t t-if="!state.data.returns_today.length"><div class="text-muted small" t-esc="state.labels.none"/></t>
+                            <table class="table table-sm mb-0" t-if="state.data.returns_today.length">
+                                <tbody>
+                                    <tr t-foreach="state.data.returns_today" t-as="r" t-key="r.id" style="cursor:pointer;" t-on-click="() => this.openRental(r.id)">
+                                        <td class="fw-bold" t-esc="r.plate"/>
+                                        <td><span t-esc="r.vehicle"/><div class="small text-muted" t-esc="r.customer"/></td>
+                                        <td class="text-end fw-bold" t-esc="r.total_label"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="bg-white rounded-3 p-3 shadow-sm mb-3" t-if="state.data.overdue.length">
+                            <div class="fw-bold text-danger mb-2" t-esc="state.labels.overdue"/>
+                            <div t-foreach="state.data.overdue" t-as="r" t-key="r.id" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="cursor:pointer;" t-on-click="() => this.openRental(r.id)">
+                                <div>
+                                    <div class="fw-bold" t-esc="r.plate"/>
+                                    <div class="small text-muted" t-esc="r.customer"/>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold" t-esc="r.total_label"/>
+                                    <div class="small text-danger"><t t-esc="r.days_late"/> <t t-esc="state.labels.days"/></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3 p-3 shadow-sm">
+                            <div class="fw-bold mb-2" t-esc="state.labels.maintenance"/>
+                            <t t-if="!state.data.maintenance_due.length"><div class="text-muted small" t-esc="state.labels.none"/></t>
+                            <div t-foreach="state.data.maintenance_due" t-as="v" t-key="v.id" class="py-1 border-bottom">
+                                <div class="fw-bold" t-esc="v.plate"/>
+                                <div class="small text-muted" t-esc="v.vehicle"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
