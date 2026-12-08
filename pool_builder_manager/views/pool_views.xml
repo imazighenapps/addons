@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Projects ================= -->
+    <record id="view_pool_project_list" model="ir.ui.view">
+        <field name="name">pool.project.list</field>
+        <field name="model">pool.project</field>
+        <field name="arch" type="xml">
+            <list string="Pool Projects" decoration-warning="state == 'draft'" decoration-info="state == 'in_progress'" decoration-success="state in ('handed_over','invoiced')">
+                <field name="name"/>
+                <field name="project_title"/>
+                <field name="customer_id"/>
+                <field name="pool_type" optional="hide"/>
+                <field name="date_start"/>
+                <field name="handover_planned" optional="show"/>
+                <field name="stages_progress" widget="progressbar" options="{'current_value': 'stages_progress'}" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pool_project_kanban" model="ir.ui.view">
+        <field name="name">pool.project.kanban</field>
+        <field name="model">pool.project</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="project_title"/>
+                <field name="customer_id"/>
+                <field name="amount_total"/>
+                <field name="date_start"/>
+                <field name="stages_progress"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="project_title"/></strong>
+                            <field name="amount_total" widget="monetary"/>
+                        </div>
+                        <div class="text-muted"><field name="name"/> - <field name="date_start"/></div>
+                        <div><field name="customer_id"/></div>
+                        <div class="progress mt-1" style="height:5px;">
+                            <div class="progress-bar bg-success" t-attf-style="width:#{stages_progress}%;"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_pool_project_calendar" model="ir.ui.view">
+        <field name="name">pool.project.calendar</field>
+        <field name="model">pool.project</field>
+        <field name="arch" type="xml">
+            <calendar string="Projects" date_start="date_start" date_stop="handover_planned" color="state" mode="month">
+                <field name="project_title"/>
+                <field name="customer_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_pool_project_form" model="ir.ui.view">
+        <field name="name">pool.project.form</field>
+        <field name="model">pool.project</field>
+        <field name="arch" type="xml">
+            <form string="Pool Project">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm contract" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start_construction" type="object" string="Start construction" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_commission" type="object" string="Commission pool" class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_handover" type="object" string="Hand over" class="btn-success" invisible="state != 'commissioned'"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" invisible="state not in ('handed_over','invoiced') or invoice_id"/>
+                    <button name="action_open_invoice" type="object" string="Open invoice" invisible="not invoice_id"/>
+                    <button name="action_open_pool" type="object" string="Built pool" invisible="not pool_id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('invoiced','cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Back to quote" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress,commissioned,handed_over"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <field name="invoice_count" widget="statinfo" string="Invoice"/>
+                        </button>
+                        <button name="action_open_pool" type="object" class="oe_stat_button" icon="fa-life-ring" invisible="not pool_id">
+                            <string>Built pool</string>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Project">
+                            <field name="project_title" placeholder="Hart garden pool"/>
+                            <field name="customer_id"/>
+                            <field name="site_address"/>
+                            <field name="pool_type"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Dimensions">
+                            <field name="length_m"/>
+                            <field name="width_m"/>
+                            <field name="depth_avg_m"/>
+                            <field name="volume_m3" readonly="1"/>
+                            <field name="heated"/>
+                            <field name="salt_system"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Planning">
+                            <field name="date_start"/>
+                            <field name="handover_planned"/>
+                            <field name="warranty_months"/>
+                            <field name="warranty_expiry" readonly="1" invisible="not warranty_expiry"/>
+                        </group>
+                        <group string="Amounts">
+                            <field name="amount_lines" readonly="1"/>
+                            <field name="amount_tax" readonly="1"/>
+                            <field name="amount_total" readonly="1"/>
+                            <field name="amount_paid" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Quote lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="line_type"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="tax_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Construction stages" name="stages">
+                            <div class="text-muted mb-2">Progress: <field name="stages_progress" widget="progressbar" options="{'current_value': 'stages_progress'}"/></div>
+                            <field name="stage_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="planned_date" optional="show"/>
+                                    <field name="done"/>
+                                    <field name="done_date" optional="show"/>
+                                    <field name="notes" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Payment schedule" name="milestones">
+                            <field name="milestone_ids">
+                                <list editable="bottom">
+                                    <field name="label"/>
+                                    <field name="due_date"/>
+                                    <field name="amount"/>
+                                    <field name="paid"/>
+                                    <field name="paid_date"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">Tick “Paid” when each payment arrives. Reminders are sent automatically.</div>
+                        </page>
+                        <page string="Commissioning" name="commissioning">
+                            <group>
+                                <field name="commissioning_date" readonly="1"/>
+                                <field name="ph_level"/>
+                                <field name="chlorine_level"/>
+                                <field name="alkalinity"/>
+                            </group>
+                            <div class="text-muted small">Water balance readings taken at filling/commissioning.</div>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Site constraints, access, client decisions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pool_project_search" model="ir.ui.view">
+        <field name="name">pool.project.search</field>
+        <field name="model">pool.project</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_title"/>
+                <field name="customer_id"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state','not in',['invoiced','cancelled'])]"/>
+                <filter name="f_progress" string="Under construction" domain="[('state','=','in_progress')]"/>
+                <filter name="f_quotes" string="Quotes" domain="[('state','=','draft')]"/>
+                <group>
+                    <filter name="g_state" string="Stage" context="{'group_by':'state'}"/>
+                    <filter name="g_type" string="Pool type" context="{'group_by':'pool_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pool_project" model="ir.actions.act_window">
+        <field name="name">Pool Projects</field>
+        <field name="res_model">pool.project</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="search_view_id" ref="view_pool_project_search"/>
+        <field name="context">{'search_default_f_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a pool project quote</p>
+            <p>Add quote lines, confirm to generate stages and the payment schedule, then build, commission and hand over.</p>
+        </field>
+    </record>
+
+    <!-- ================= Built pools ================= -->
+    <record id="view_pool_pool_list" model="ir.ui.view">
+        <field name="name">pool.pool.list</field>
+        <field name="model">pool.pool</field>
+        <field name="arch" type="xml">
+            <list string="Built Pools">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="pool_type" optional="show"/>
+                <field name="volume_m3" optional="show"/>
+                <field name="commissioning_date" optional="show"/>
+                <field name="warranty_expiry" optional="show"/>
+                <field name="maintenance_plan" optional="show"/>
+                <field name="next_service_due" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pool_pool_form" model="ir.ui.view">
+        <field name="name">pool.pool.form</field>
+        <field name="model">pool.pool</field>
+        <field name="arch" type="xml">
+            <form string="Built Pool">
+                <sheet>
+                    <group>
+                        <group string="Pool">
+                            <field name="name"/>
+                            <field name="customer_id"/>
+                            <field name="site_address"/>
+                            <field name="pool_type"/>
+                            <field name="volume_m3"/>
+                            <field name="project_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Equipment and warranty">
+                            <field name="heating_system"/>
+                            <field name="treatment_system"/>
+                            <field name="commissioning_date"/>
+                            <field name="warranty_expiry"/>
+                            <field name="equipment_notes"/>
+                        </group>
+                    </group>
+                    <group string="Maintenance plan">
+                        <field name="maintenance_plan"/>
+                        <field name="next_service_due"/>
+                    </group>
+                    <field name="notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pool_pool" model="ir.actions.act_window">
+        <field name="name">Built Pools</field>
+        <field name="res_model">pool.pool</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= Dashboard ================= -->
+    <record id="action_pool_dashboard" model="ir.actions.client">
+        <field name="name">Pool Builder Dashboard</field>
+        <field name="tag">pool_dashboard</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem id="menu_pool_root" name="Pool Builder" sequence="101" web_icon="pool_builder_manager,static/description/icon.png"/>
+    <menuitem id="menu_pool_dashboard" name="Dashboard" parent="menu_pool_root" action="action_pool_dashboard" sequence="5"/>
+    <menuitem id="menu_pool_projects" name="Projects" parent="menu_pool_root" action="action_pool_project" sequence="10"/>
+    <menuitem id="menu_pool_pools" name="Built Pools" parent="menu_pool_root" action="action_pool_pool" sequence="20"/>
+</odoo>

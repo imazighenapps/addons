@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_pool_project_user,pool.project.user,pool.project,group_pool_user,crud,
+access_pool_project_manager,pool.project.manager,pool.project,group_pool_manager,crud,
+access_pool_pool_user,pool.pool.user,pool.pool,group_pool_user,crud,
+access_pool_pool_manager,pool.pool.manager,pool.pool,group_pool_manager,crud,
+access_pool_project_line_user,pool.project.line.user,pool.project.line,group_pool_user,crud,
+access_pool_stage_line_user,pool.stage.line.user,pool.stage.line,group_pool_user,crud,
+access_pool_milestone_user,pool.milestone.user,pool.milestone,group_pool_user,crud,
+rule_pool_project_company,Pool projects: multi-company,pool.project,,crud,"[('company_id', 'in', company_ids)]"
+rule_pool_pool_company,Built pools: multi-company,pool.pool,,crud,"[('company_id', 'in', company_ids)]"

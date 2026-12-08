@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_pool_contract" model="ir.actions.report">
+        <field name="name">Pool Contract / Quote</field>
+        <field name="model">pool.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pool_builder_manager.report_pool_contract</field>
+        <field name="print_report_name">'Pool contract - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_pool_project"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_handover_certificate" model="ir.actions.report">
+        <field name="name">Handover Certificate</field>
+        <field name="model">pool.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pool_builder_manager.report_handover_certificate</field>
+        <field name="print_report_name">'Handover - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_pool_project"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_pool_contract">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Pool construction quote <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Customer</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.phone" t-field="o.customer_id.phone"/>
+                                <div t-if="o.customer_id.email" t-field="o.customer_id.email"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Project</strong>
+                                <div t-if="o.project_title"><span t-field="o.project_title"/></div>
+                                <div>Site: <span t-field="o.site_address"/></div>
+                                <div><span t-field="o.pool_type"/> - <span t-field="o.length_m"/> x <span t-field="o.width_m"/> m</div>
+                                <div>Volume: <span t-field="o.volume_m3"/> m&#179;</div>
+                                <div>Planned start: <span t-field="o.date_start"/></div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm mt-4">
+                            <thead><tr><th>Type</th><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Subtotal</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.line_type"/></td>
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Payment schedule</strong>
+                                <table class="table table-sm mt-2">
+                                    <tbody>
+                                        <tr t-foreach="o.milestone_ids" t-as="m">
+                                            <td><span t-field="m.label"/></td>
+                                            <td><span t-field="m.due_date"/></td>
+                                            <td class="text-end"><span t-field="m.amount"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Untaxed</td><td class="text-end"><span t-field="o.amount_lines"/></td></tr>
+                                    <tr><td>Taxes</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                                    <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6"><div class="border-top pt-2">Customer signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Builder signature</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_handover_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Commissioning &amp; handover certificate</h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Customer</strong>
+                                <div t-field="o.customer_id"/>
+                                <div>Site: <span t-field="o.site_address"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Pool</strong>
+                                <div><span t-field="o.pool_type"/> - <span t-field="o.length_m"/> x <span t-field="o.width_m"/> m (<span t-field="o.volume_m3"/> m&#179;)</div>
+                                <div>Commissioned on: <span t-field="o.commissioning_date"/></div>
+                                <div>Warranty until: <span t-field="o.warranty_expiry"/></div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Construction stages completed</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Stage</th><th>Done</th><th>Date</th><th>Notes</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.stage_ids" t-as="s">
+                                    <td><span t-field="s.name"/></td>
+                                    <td><span t-if="s.done">Yes</span><span t-else="">No</span></td>
+                                    <td><span t-field="s.done_date"/></td>
+                                    <td><span t-field="s.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Water balance at commissioning</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr><td>pH</td><td><span t-field="o.ph_level"/></td></tr>
+                                <tr><td>Chlorine (mg/L)</td><td><span t-field="o.chlorine_level"/></td></tr>
+                                <tr><td>Alkalinity (ppm)</td><td><span t-field="o.alkalinity"/></td></tr>
+                            </tbody>
+                        </table>
+
+                        <p class="mt-4">
+                            The pool has been filled, balanced and handed over to the customer.
+                            Equipment handed over as listed in the contract; warranty conditions
+                            apply from the commissioning date.
+                        </p>
+                        <div class="row mt-5">
+                            <div class="col-6"><div class="border-top pt-2">Customer signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Builder signature</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

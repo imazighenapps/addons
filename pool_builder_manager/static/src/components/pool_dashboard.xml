@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="pool_builder_manager.Dashboard">
+        <div class="o_pool_dashboard p-3" style="background:#f0f9ff;min-height:100%;">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0" t-esc="state.labels.title"/>
+                <div class="text-muted" t-if="state.data" t-esc="state.data.company"/>
+            </div>
+            <t t-if="state.loading"><p class="text-muted">…</p></t>
+            <t t-elif="!state.data"><p class="text-muted" t-esc="state.labels.none"/></t>
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0284c7;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.built"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.pools_built"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #2563eb;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.in_progress"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.counts.in_progress"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #f59e0b;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.quotes"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.counts.draft"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #dc2626;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.due"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-esc="state.data.due_label"/> <span class="small text-muted" t-esc="state.data.currency"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0f766e;">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.revenue"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-esc="state.data.revenue_label"/> <span class="small text-muted" t-esc="state.data.currency"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="bg-white rounded-3 p-3 shadow-sm mb-3">
+                            <div class="fw-bold mb-3" t-esc="state.labels.activity"/>
+                            <div class="d-flex align-items-end gap-1" style="height:150px;">
+                                <div t-foreach="state.data.activity" t-as="day" t-key="day.label" class="flex-fill d-flex flex-column align-items-center justify-content-end" style="min-width:0;">
+                                    <div class="small text-muted" t-esc="day.count || ''"/>
+                                    <div class="w-100 rounded-top" t-att-style="'background:#0284c7;height:' + day.height + 'px;'"/>
+                                    <div class="text-muted" style="font-size:.62rem;white-space:nowrap;" t-esc="day.label"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-3 p-3 shadow-sm">
+                            <div class="fw-bold mb-2" t-esc="state.labels.building"/>
+                            <t t-if="!state.data.in_progress.length"><div class="text-muted small" t-esc="state.labels.none"/></t>
+                            <table class="table table-sm mb-0" t-if="state.data.in_progress.length">
+                                <tbody>
+                                    <tr t-foreach="state.data.in_progress" t-as="p" t-key="p.id" style="cursor:pointer;" t-on-click="() => this.openProject(p.id)">
+                                        <td class="fw-bold" t-esc="p.title"/>
+                                        <td><div class="small text-muted" t-esc="p.customer"/></td>
+                                        <td class="text-end"><t t-esc="p.progress"/>%</td>
+                                        <td class="text-end fw-bold" t-esc="p.total_label"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="bg-white rounded-3 p-3 shadow-sm mb-3" t-if="state.data.milestones_due.length">
+                            <div class="fw-bold mb-2" t-esc="state.labels.milestones"/>
+                            <div t-foreach="state.data.milestones_due" t-as="m" t-key="m.id" class="py-1 border-bottom">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold" t-esc="m.label"/>
+                                    <span t-esc="m.amount_label"/>
+                                </div>
+                                <div class="small text-muted"><t t-esc="m.customer"/> - <t t-esc="m.due"/></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-3 p-3 shadow-sm" t-if="state.data.warranty_due.length">
+                            <div class="fw-bold mb-2" t-esc="state.labels.warranty"/>
+                            <div t-foreach="state.data.warranty_due" t-as="p" t-key="p.id" class="py-1 border-bottom">
+                                <div class="fw-bold" t-esc="p.title"/>
+                                <div class="small text-muted"><t t-esc="p.customer"/> - <t t-esc="p.due"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
