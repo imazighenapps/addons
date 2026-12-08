@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <!-- PrintFleet dashboard template: every displayed value is
+         pre-computed in print_dashboard.js, nothing is formatted here. -->
+    <t t-name="print_fleet.Dashboard" owl="1">
+        <div class="o_print_fleet_dashboard p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0"><t t-out="state.labels.title"/></h2>
+                <button class="btn btn-secondary" t-on-click="refresh">
+                    <t t-out="state.labels.refresh"/>
+                </button>
+            </div>
+
+            <div t-if="state.loading" class="alert alert-info">
+                <t t-out="state.labels.loading"/>
+            </div>
+            <div t-elif="state.error" class="alert alert-warning">
+                <t t-out="state.labels.error"/>
+            </div>
+            <div t-elif="state.data">
+                <p class="text-muted">
+                    <t t-out="state.labels.currentPeriod"/>&#160;<t t-out="state.data.period_current"/>
+                    <span t-if="state.data.period_previous">
+                        -&#160;<t t-out="state.labels.period"/>&#160;<t t-out="state.data.period_previous"/>
+                    </span>
+                </p>
+
+                <div class="row mb-3">
+                    <div class="col-12 col-md-4 mb-3">
+                        <button class="card h-100 w-100 text-start"
+                                t-on-click="openActiveMachines">
+                            <div class="card-body">
+                                <div class="text-muted"><t t-out="state.labels.activeMachines"/></div>
+                                <div class="display-6"><t t-out="state.data.machines_label"/></div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <button class="card h-100 w-100 text-start border-warning"
+                                t-on-click="openMissing">
+                            <div class="card-body">
+                                <div class="text-muted"><t t-out="state.labels.missingReadings"/></div>
+                                <div class="display-6"><t t-out="state.data.missing_label"/></div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <button class="card h-100 w-100 text-start"
+                                t-on-click="openRevenue">
+                            <div class="card-body">
+                                <div class="text-muted"><t t-out="state.labels.draftRevenue"/></div>
+                                <div class="display-6"><t t-out="state.data.revenue_label"/></div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <button class="card h-100 w-100 text-start"
+                                t-on-click="openAnomalies">
+                            <div class="card-body">
+                                <div class="text-muted"><t t-out="state.labels.anomalies"/></div>
+                                <div class="display-6"><t t-out="state.data.anomalies_label"/></div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <button class="card h-100 w-100 text-start"
+                                t-on-click="openExpiring">
+                            <div class="card-body">
+                                <div class="text-muted"><t t-out="state.labels.expiringContracts"/></div>
+                                <div class="display-6"><t t-out="state.data.expiring_label"/></div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <button class="card h-100 w-100 text-start"
+                                t-on-click="openIncomplete">
+                            <div class="card-body">
+                                <div class="text-muted"><t t-out="state.labels.incompletePeriods"/></div>
+                                <div class="display-6"><t t-out="state.data.incomplete_label"/></div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><t t-out="state.labels.missingTitle"/></div>
+                            <div class="card-body">
+                                <t t-if="state.data.missing_lines.length">
+                                    <ul>
+                                        <li t-foreach="state.data.missing_lines"
+                                            t-as="line" t-key="line.key">
+                                            <t t-out="line.label"/>
+                                        </li>
+                                    </ul>
+                                </t>
+                                <span t-else=""><t t-out="state.labels.noMissing"/></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><t t-out="state.labels.anomalyTitle"/></div>
+                            <div class="card-body">
+                                <t t-if="state.data.anomaly_lines.length">
+                                    <ul>
+                                        <li t-foreach="state.data.anomaly_lines"
+                                            t-as="line" t-key="line.key">
+                                            <t t-out="line.label"/>
+                                        </li>
+                                    </ul>
+                                </t>
+                                <span t-else=""><t t-out="state.labels.noAnomaly"/></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><t t-out="state.labels.expiringTitle"/></div>
+                            <div class="card-body">
+                                <t t-if="state.data.expiring_lines.length">
+                                    <ul>
+                                        <li t-foreach="state.data.expiring_lines"
+                                            t-as="line" t-key="line.key">
+                                            <t t-out="line.label"/>
+                                        </li>
+                                    </ul>
+                                </t>
+                                <span t-else=""><t t-out="state.labels.noExpiring"/></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
