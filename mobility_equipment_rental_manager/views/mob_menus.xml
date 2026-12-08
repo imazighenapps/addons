@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root menu "Mobility Rental" (specification section 10.1).
+         Dashboard first, then Equipment, Contracts, Deliveries,
+         Maintenances, Returns, Decontaminations, Monthly Billing.
+         No Configuration submenu in V1. -->
+    <menuitem id="menu_mob_root" name="Mobility Rental"
+              web_icon="mobility_equipment_rental_manager,static/description/icon.png"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="10"/>
+
+    <menuitem id="menu_mob_dashboard" name="Dashboard"
+              parent="menu_mob_root"
+              action="action_mobility_rental_dashboard"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="1"/>
+
+    <menuitem id="menu_mob_equipment" name="Equipment"
+              parent="menu_mob_root"
+              action="action_mob_equipment"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="2"/>
+
+    <menuitem id="menu_mob_contract" name="Contracts"
+              parent="menu_mob_root"
+              action="action_mob_contract"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="3"/>
+
+    <menuitem id="menu_mob_delivery" name="Deliveries"
+              parent="menu_mob_root"
+              action="action_mob_delivery"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="4"/>
+
+    <menuitem id="menu_mob_maintenance" name="Maintenances"
+              parent="menu_mob_root"
+              action="action_mob_maintenance"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="5"/>
+
+    <menuitem id="menu_mob_return" name="Returns"
+              parent="menu_mob_root"
+              action="action_mob_return"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="6"/>
+
+    <menuitem id="menu_mob_decontamination" name="Decontaminations"
+              parent="menu_mob_root"
+              action="action_mob_decontamination"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="7"/>
+
+    <menuitem id="menu_mob_billing_period" name="Monthly Billing"
+              parent="menu_mob_root"
+              action="action_mob_billing_period"
+              groups="mobility_equipment_rental_manager.mobility_rental_group_user"
+              sequence="8"/>
+</odoo>
