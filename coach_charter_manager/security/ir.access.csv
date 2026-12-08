@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_charter_vehicle_user,charter.vehicle.user,charter.vehicle,group_charter_user,crud,
+access_charter_vehicle_manager,charter.vehicle.manager,charter.vehicle,group_charter_manager,crud,
+access_charter_driver_user,charter.driver.user,charter.driver,group_charter_user,crud,
+access_charter_driver_manager,charter.driver.manager,charter.driver,group_charter_manager,crud,
+access_charter_trip_user,charter.trip.user,charter.trip,group_charter_user,crud,
+access_charter_trip_manager,charter.trip.manager,charter.trip,group_charter_manager,crud,
+access_charter_trip_line_user,charter.trip.line.user,charter.trip.line,group_charter_user,crud,
+access_charter_leg_user,charter.leg.user,charter.leg,group_charter_user,crud,
+rule_charter_trip_company,Charter trips: multi-company,charter.trip,,crud,"[('company_id', 'in', company_ids)]"
+rule_charter_vehicle_company,Charter vehicles: multi-company,charter.vehicle,,crud,"[('company_id', 'in', company_ids)]"

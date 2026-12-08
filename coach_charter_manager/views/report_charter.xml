@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_trip_sheet" model="ir.actions.report">
+        <field name="name">Trip Sheet</field>
+        <field name="model">charter.trip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coach_charter_manager.report_trip_sheet</field>
+        <field name="print_report_name">'Trip sheet - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_charter_trip"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_charter_quote" model="ir.actions.report">
+        <field name="name">Charter Quote / Contract</field>
+        <field name="model">charter.trip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coach_charter_manager.report_charter_quote</field>
+        <field name="print_report_name">'Charter quote - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_charter_trip"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_trip_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Trip sheet <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Customer</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.phone" t-field="o.customer_id.phone"/>
+                                <div>Trip: <span t-field="o.trip_title"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Vehicle and driver</strong>
+                                <div><span t-field="o.vehicle_id.plate"/> - <span t-field="o.vehicle_id.make"/> <span t-field="o.vehicle_id.model"/></div>
+                                <div t-if="o.driver_id">Driver: <span t-field="o.driver_id.name"/> (<span t-field="o.driver_id.phone"/>)</div>
+                                <div>Passengers: <span t-field="o.passengers"/></div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Route</strong>
+                                <div>Pickup: <span t-field="o.pickup_address"/></div>
+                                <div>Drop-off: <span t-field="o.dropoff_address"/></div>
+                                <div><span t-field="o.date_start"/> &#8212; <span t-field="o.date_end"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Figures</strong>
+                                <div>Estimated: <span t-field="o.estimated_km"/> km - <span t-field="o.estimated_hours"/> h</div>
+                                <div>Mileage at pickup: <span t-field="o.mileage_out"/> km</div>
+                                <div>Mileage at return: <span t-field="o.mileage_in"/> km</div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Itinerary</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Planned time</th><th>Stop / action</th><th>Notes</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.leg_ids" t-as="leg">
+                                    <td><span t-field="leg.planned_time"/></td>
+                                    <td><span t-field="leg.description"/></td>
+                                    <td><span t-field="leg.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="mt-3" t-if="o.notes">
+                            <strong>Dispatch notes</strong>
+                            <div t-field="o.notes"/>
+                        </div>
+                        <div class="row mt-5">
+                            <div class="col-6"><div class="border-top pt-2">Driver signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Dispatch signature</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_charter_quote">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Charter quote <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Customer</strong>
+                                <div t-field="o.customer_id"/>
+                                <div t-if="o.customer_id.street" t-field="o.customer_id.street"/>
+                                <div t-if="o.customer_id.city" t-field="o.customer_id.city"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Trip</strong>
+                                <div t-if="o.trip_title"><span t-field="o.trip_title"/></div>
+                                <div><span t-field="o.date_start"/> &#8212; <span t-field="o.date_end"/></div>
+                                <div>From <span t-field="o.pickup_address"/> to <span t-field="o.dropoff_address"/></div>
+                                <div><span t-field="o.passengers"/> passengers - <span t-field="o.vehicle_id.plate"/></div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm mt-4">
+                            <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td>Kilometres (<span t-field="o.estimated_km"/> km estimated)</td>
+                                    <td class="text-end"><span t-field="o.estimated_km"/></td>
+                                    <td class="text-end"><span t-field="o.rate_per_km"/></td>
+                                    <td class="text-end"><span t-esc="o.estimated_km * o.rate_per_km"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Service hours (<span t-field="o.estimated_hours"/> h estimated)</td>
+                                    <td class="text-end"><span t-field="o.estimated_hours"/></td>
+                                    <td class="text-end"><span t-field="o.rate_per_hour"/></td>
+                                    <td class="text-end"><span t-esc="o.estimated_hours * o.rate_per_hour"/></td>
+                                </tr>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <div>Deposit required: <span t-field="o.deposit_amount"/></div>
+                                <div class="mt-2">Final invoice is based on actual kilometres and hours driven.</div>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Total (incl. extras &amp; taxes)</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6"><div class="border-top pt-2">Customer signature</div></div>
+                            <div class="col-6"><div class="border-top pt-2">Date</div></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
