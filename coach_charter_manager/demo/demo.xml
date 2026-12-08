@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Paul Mercer</field>
+            <field name="phone">+44 7700 900701</field>
+            <field name="email">paul.mercer@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Sarah Novak</field>
+            <field name="phone">+44 7700 900702</field>
+            <field name="email">sarah.novak@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Marco Rossi</field>
+            <field name="phone">+44 7700 900703</field>
+            <field name="email">marco.rossi@example.com</field>
+        </record>
+        <record id="partner_demo_4" model="res.partner">
+            <field name="name">Riverside School</field>
+            <field name="is_company">True</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 113 496 0201</field>
+            <field name="email">office@riverside-school.example.com</field>
+        </record>
+        <record id="partner_demo_5" model="res.partner">
+            <field name="name">Northwind Couriers Ltd</field>
+            <field name="is_company">True</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 113 496 0103</field>
+            <field name="email">events@northwind.example.com</field>
+        </record>
+        <record id="partner_demo_6" model="res.partner">
+            <field name="name">Amelia Hart</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900201</field>
+            <field name="email">amelia.hart@example.com</field>
+        </record>
+
+        <record id="driver_demo_1" model="charter.driver">
+            <field name="partner_id" ref="partner_demo_1"/>
+            <field name="licence_number">MERCE901204UK</field>
+            <field name="licence_category">d</field>
+            <field name="licence_expiry" eval="(datetime.now() + timedelta(days=730)).date()"/>
+        </record>
+        <record id="driver_demo_2" model="charter.driver">
+            <field name="partner_id" ref="partner_demo_2"/>
+            <field name="licence_number">NOVAK880315UK</field>
+            <field name="licence_category">de</field>
+            <field name="licence_expiry" eval="(datetime.now() + timedelta(days=45)).date()"/>
+            <field name="notes">Airport transfers specialist, early shifts.</field>
+        </record>
+        <record id="driver_demo_3" model="charter.driver">
+            <field name="partner_id" ref="partner_demo_3"/>
+            <field name="licence_number">ROSSI770901UK</field>
+            <field name="licence_category">d</field>
+            <field name="licence_expiry" eval="(datetime.now() - timedelta(days=10)).date()"/>
+            <field name="notes">Licence renewal in progress - do not assign until renewed.</field>
+        </record>
+
+        <record id="vehicle_demo_1" model="charter.vehicle">
+            <field name="plate">GK21 COA</field>
+            <field name="make">Setra</field>
+            <field name="model">S 515 HD</field>
+            <field name="year">2021</field>
+            <field name="vehicle_type">coach</field>
+            <field name="seats">53</field>
+            <field name="mileage">84200</field>
+            <field name="fuel">diesel</field>
+            <field name="amenities">Air conditioning, WC, wifi, USB seats</field>
+            <field name="rate_per_km">1.4</field>
+            <field name="rate_per_hour">45.0</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=180)).date()"/>
+            <field name="inspection_expiry" eval="(datetime.now() + timedelta(days=90)).date()"/>
+            <field name="tachograph_expiry" eval="(datetime.now() + timedelta(days=60)).date()"/>
+            <field name="status">available</field>
+        </record>
+        <record id="vehicle_demo_2" model="charter.vehicle">
+            <field name="plate">LR70 MIN</field>
+            <field name="make">Mercedes</field>
+            <field name="model">Sprinter 519</field>
+            <field name="year">2020</field>
+            <field name="vehicle_type">minibus</field>
+            <field name="seats">19</field>
+            <field name="mileage">45200</field>
+            <field name="fuel">diesel</field>
+            <field name="amenities">Air conditioning, USB charging</field>
+            <field name="rate_per_km">1.1</field>
+            <field name="rate_per_hour">38.0</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=240)).date()"/>
+            <field name="inspection_expiry" eval="(datetime.now() + timedelta(days=150)).date()"/>
+            <field name="tachograph_expiry" eval="(datetime.now() + timedelta(days=20)).date()"/>
+            <field name="status">on_trip</field>
+        </record>
+        <record id="vehicle_demo_3" model="charter.vehicle">
+            <field name="plate">MA73 MAN</field>
+            <field name="make">MAN</field>
+            <field name="model">Lion's Coach</field>
+            <field name="year">2023</field>
+            <field name="vehicle_type">coach</field>
+            <field name="seats">49</field>
+            <field name="mileage">61200</field>
+            <field name="fuel">diesel</field>
+            <field name="amenities">Air conditioning, WC, tables, wifi</field>
+            <field name="rate_per_km">1.3</field>
+            <field name="rate_per_hour">42.0</field>
+            <field name="insurance_expiry" eval="(datetime.now() + timedelta(days=300)).date()"/>
+            <field name="inspection_expiry" eval="(datetime.now() + timedelta(days=210)).date()"/>
+            <field name="tachograph_expiry" eval="(datetime.now() + timedelta(days=330)).date()"/>
+            <field name="status">available</field>
+        </record>
+
+        <record id="trip_demo_completed" model="charter.trip">
+            <field name="trip_title">School museum day</field>
+            <field name="trip_type">school</field>
+            <field name="customer_id" ref="partner_demo_4"/>
+            <field name="vehicle_id" ref="vehicle_demo_3"/>
+            <field name="driver_id" ref="driver_demo_1"/>
+            <field name="state">completed</field>
+            <field name="pickup_address">Riverside School, 12 Oak Lane</field>
+            <field name="dropoff_address">City Museum, 5 Harbor Road</field>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() - timedelta(days=1)).replace(hour=17, minute=0, second=0, microsecond=0)"/>
+            <field name="passengers">42</field>
+            <field name="estimated_km">120</field>
+            <field name="rate_per_km">1.3</field>
+            <field name="rate_per_hour">42.0</field>
+            <field name="mileage_out">61060</field>
+            <field name="mileage_in">61200</field>
+            <field name="actual_hours">8.5</field>
+            <field name="actual_start" eval="(datetime.now() - timedelta(days=1)).replace(hour=9, minute=5, second=0, microsecond=0)"/>
+            <field name="actual_end" eval="(datetime.now() - timedelta(days=1)).replace(hour=17, minute=30, second=0, microsecond=0)"/>
+            <field name="deposit_amount">300.0</field>
+            <field name="deposit_received">True</field>
+            <field name="notes">Teacher in charge: Mrs Parker. Two wheelchair spaces requested - rear lift used.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'toll_parking', 'description': 'Motorway tolls and museum parking', 'quantity': 1.0, 'price_unit': 18.0}),
+            ]"/>
+            <field name="leg_ids" eval="[
+                (0, 0, {'planned_time': (datetime.now() - timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0), 'description': 'Pickup at Riverside School - board 42 pupils', 'notes': 'Register check with Mrs Parker'}),
+                (0, 0, {'planned_time': (datetime.now() - timedelta(days=1)).replace(hour=13, minute=0, second=0, microsecond=0), 'description': 'Lunch stop at museum cafe', 'notes': 'Park in coach bay B'}),
+                (0, 0, {'planned_time': (datetime.now() - timedelta(days=1)).replace(hour=17, minute=0, second=0, microsecond=0), 'description': 'Drop-off back at school', 'notes': 'Headcount at exit'}),
+            ]"/>
+        </record>
+
+        <record id="trip_demo_today" model="charter.trip">
+            <field name="trip_title">Airport transfer - Hart family</field>
+            <field name="trip_type">airport</field>
+            <field name="customer_id" ref="partner_demo_6"/>
+            <field name="vehicle_id" ref="vehicle_demo_2"/>
+            <field name="driver_id" ref="driver_demo_2"/>
+            <field name="state">in_progress</field>
+            <field name="pickup_address">14 Willow Street</field>
+            <field name="dropoff_address">City Airport Terminal 2 departures</field>
+            <field name="date_start" eval="datetime.now().replace(hour=6, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="datetime.now().replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="passengers">6</field>
+            <field name="estimated_km">85</field>
+            <field name="rate_per_km">1.1</field>
+            <field name="rate_per_hour">38.0</field>
+            <field name="mileage_out">45120</field>
+            <field name="actual_start" eval="datetime.now().replace(hour=6, minute=5, second=0, microsecond=0)"/>
+            <field name="deposit_amount">0.0</field>
+            <field name="notes">Flight BA2491 - meet in departures hall if delayed.</field>
+            <field name="leg_ids" eval="[
+                (0, 0, {'planned_time': datetime.now().replace(hour=6, minute=0, second=0, microsecond=0), 'description': 'Pickup at 14 Willow Street', 'notes': '2 large suitcases + pushchair'}),
+                (0, 0, {'planned_time': datetime.now().replace(hour=9, minute=0, second=0, microsecond=0), 'description': 'Drop-off Terminal 2 departures', 'notes': ''}),
+            ]"/>
+        </record>
+
+        <record id="trip_demo_upcoming" model="charter.trip">
+            <field name="trip_title">Hart &amp; Doe wedding guests</field>
+            <field name="trip_type">wedding_group</field>
+            <field name="customer_id" ref="partner_demo_6"/>
+            <field name="vehicle_id" ref="vehicle_demo_1"/>
+            <field name="driver_id" ref="driver_demo_1"/>
+            <field name="state">confirmed</field>
+            <field name="pickup_address">Grand Hotel, 1 Palace Square</field>
+            <field name="dropoff_address">Rosewood Manor, Lake District</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=6)).replace(hour=14, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=6)).replace(hour=23, minute=0, second=0, microsecond=0)"/>
+            <field name="passengers">45</field>
+            <field name="estimated_km">60</field>
+            <field name="rate_per_km">1.4</field>
+            <field name="rate_per_hour">45.0</field>
+            <field name="deposit_amount">500.0</field>
+            <field name="deposit_received">True</field>
+            <field name="notes">Return leg after midnight to be confirmed with the couple.</field>
+            <field name="leg_ids" eval="[
+                (0, 0, {'planned_time': (datetime.now() + timedelta(days=6)).replace(hour=14, minute=0, second=0, microsecond=0), 'description': 'Guests boarding at Grand Hotel', 'notes': 'Best man collects wristbands'}),
+                (0, 0, {'planned_time': (datetime.now() + timedelta(days=6)).replace(hour=15, minute=30, second=0, microsecond=0), 'description': 'Arrival at Rosewood Manor', 'notes': 'Park in the gravel court'}),
+            ]"/>
+        </record>
+
+        <record id="trip_demo_quote" model="charter.trip">
+            <field name="trip_title">Northwind team day out (quote)</field>
+            <field name="trip_type">corporate</field>
+            <field name="customer_id" ref="partner_demo_5"/>
+            <field name="vehicle_id" ref="vehicle_demo_1"/>
+            <field name="state">draft</field>
+            <field name="pickup_address">Northwind HQ, Industrial Estate</field>
+            <field name="dropoff_address">Lakeside Activity Centre</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=10)).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=10)).replace(hour=18, minute=0, second=0, microsecond=0)"/>
+            <field name="passengers">30</field>
+            <field name="estimated_km">200</field>
+            <field name="rate_per_km">1.4</field>
+            <field name="rate_per_hour">45.0</field>
+            <field name="deposit_amount">400.0</field>
+            <field name="notes">Quote sent - awaiting confirmation from the client.</field>
+        </record>
+    </data>
+</odoo>
