@@ -206,8 +206,16 @@ class PrintMeterReading(models.Model):
     def _global_anomaly_threshold(self):
         # sudo: ir.config_parameter is restricted to administrators, but
         # only our own technical key is read here (specification §7).
-        param = self.env["ir.config_parameter"].sudo().get_param(
-            "print_fleet.anomaly_threshold_pages", "10000")
+        params = self.env["ir.config_parameter"].sudo()
+        get_param = getattr(params, "get_param", None)
+        if get_param:
+            param = get_param(
+                "print_fleet.anomaly_threshold_pages", "10000")
+        else:  # Odoo 20 removed get_param()
+            record = params.search(
+                [("key", "=", "print_fleet.anomaly_threshold_pages")],
+                limit=1)
+            param = record.value if record else "10000"
         try:
             return int(float(param))
         except (TypeError, ValueError):

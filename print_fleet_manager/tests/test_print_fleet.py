@@ -321,7 +321,20 @@ class TestPrintFleet(TransactionCase):
     # ------------------------------------------------------------------
     def test_at09_anomaly_thresholds(self):
         param = self.env["ir.config_parameter"].sudo()
-        param.set_param("print_fleet.anomaly_threshold_pages", "10000")
+        set_param = getattr(param, "set_param", None)
+        if set_param:
+            set_param("print_fleet.anomaly_threshold_pages", "10000")
+        else:  # Odoo 20 removed set_param()
+            record = param.search(
+                [("key", "=", "print_fleet.anomaly_threshold_pages")],
+                limit=1)
+            if record:
+                record.write({"value": "10000"})
+            else:
+                param.create({
+                    "key": "print_fleet.anomaly_threshold_pages",
+                    "value": "10000",
+                })
         site = self._site()
         device = self._device(site)
         contract = self._contract(device)
