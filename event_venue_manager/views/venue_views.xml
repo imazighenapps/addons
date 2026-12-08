@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Spaces ================= -->
+    <record id="view_venue_space_list" model="ir.ui.view">
+        <field name="name">venue.space.list</field>
+        <field name="model">venue.space</field>
+        <field name="arch" type="xml">
+            <list string="Spaces">
+                <field name="sequence" widget="handle" optional="hide"/>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="capacity_banquet" optional="show"/>
+                <field name="capacity_cocktail" optional="show"/>
+                <field name="day_rate" optional="show"/>
+                <field name="weekend_rate" optional="hide"/>
+                <field name="included_tables" optional="hide"/>
+                <field name="included_chairs" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_venue_space_form" model="ir.ui.view">
+        <field name="name">venue.space.form</field>
+        <field name="model">venue.space</field>
+        <field name="arch" type="xml">
+            <form string="Event Space">
+                <header>
+                    <button name="action_open_bookings" type="object" string="Bookings" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Space">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="area_sqm"/>
+                            <field name="access_info" placeholder="Access times, parking..."/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Included furniture">
+                            <field name="included_tables"/>
+                            <field name="included_chairs"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Capacities (guests)">
+                            <field name="capacity_banquet"/>
+                            <field name="capacity_theatre"/>
+                            <field name="capacity_cocktail"/>
+                            <field name="capacity_classroom"/>
+                        </group>
+                        <group string="Rates">
+                            <field name="day_rate"/>
+                            <field name="weekend_rate"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Photos">
+                            <field name="photo_ids" widget="many2many_image"/>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Layout constraints, neighbours, noise curfew..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_venue_space_search" model="ir.ui.view">
+        <field name="name">venue.space.search</field>
+        <field name="model">venue.space</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <separator/>
+                <filter name="f_large" string="Banquet 100+" domain="[('capacity_banquet','&gt;=',100)]"/>
+                <group>
+                    <filter name="g_banquet" string="Banquet capacity" context="{'group_by':'capacity_banquet'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_venue_space" model="ir.actions.act_window">
+        <field name="name">Spaces</field>
+        <field name="res_model">venue.space</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_venue_space_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first space</p>
+            <p>Describe each room or outdoor area with its capacities and day/weekend rates.</p>
+        </field>
+    </record>
+
+    <!-- ================= Bookings ================= -->
+    <record id="view_venue_booking_list" model="ir.ui.view">
+        <field name="name">venue.booking.list</field>
+        <field name="model">venue.booking</field>
+        <field name="arch" type="xml">
+            <list string="Bookings" decoration-warning="state == 'draft'" decoration-info="state == 'confirmed'" decoration-success="state in ('completed','invoiced')">
+                <field name="name"/>
+                <field name="event_title"/>
+                <field name="customer_id"/>
+                <field name="event_type" optional="hide"/>
+                <field name="event_start"/>
+                <field name="primary_space_id" optional="show"/>
+                <field name="guest_expected" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_venue_booking_kanban" model="ir.ui.view">
+        <field name="name">venue.booking.kanban</field>
+        <field name="model">venue.booking</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="event_title"/>
+                <field name="customer_id"/>
+                <field name="amount_total"/>
+                <field name="event_start"/>
+                <field name="primary_space_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="event_title"/></strong>
+                            <field name="amount_total" widget="monetary"/>
+                        </div>
+                        <div class="text-muted"><field name="name"/> - <field name="event_start"/></div>
+                        <div><field name="customer_id"/> - <field name="primary_space_id"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_venue_booking_calendar" model="ir.ui.view">
+        <field name="name">venue.booking.calendar</field>
+        <field name="model">venue.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Venue diary" date_start="setup_from" date_stop="teardown_until" color="primary_space_id" mode="month">
+                <field name="event_title"/>
+                <field name="primary_space_id"/>
+                <field name="customer_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_venue_booking_form" model="ir.ui.view">
+        <field name="name">venue.booking.form</field>
+        <field name="model">venue.booking</field>
+        <field name="arch" type="xml">
+            <form string="Event Booking">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm booking" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_complete" type="object" string="Complete event" class="btn-success" invisible="state != 'confirmed'"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" invisible="state not in ('completed','invoiced') or invoice_id"/>
+                    <button name="action_open_invoice" type="object" string="Open invoice" invisible="not invoice_id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('invoiced','cancelled','completed')"/>
+                    <button name="action_reset_draft" type="object" string="Back to hold" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,completed,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <field name="invoice_count" widget="statinfo" string="Invoice"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'draft'">
+                        Hold: confirm before <field name="hold_expiry"/>.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not is_over_capacity">
+                        Expected guests exceed the capacity of the selected spaces for this setup.
+                    </div>
+                    <group>
+                        <group string="Event and client">
+                            <field name="event_title" placeholder="Smith &amp; Lee wedding"/>
+                            <field name="event_type"/>
+                            <field name="customer_id"/>
+                            <field name="space_ids" widget="many2many_tags"/>
+                            <field name="primary_space_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="setup_from"/>
+                            <field name="event_start"/>
+                            <field name="event_end"/>
+                            <field name="teardown_until"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Setup">
+                            <field name="setup_style"/>
+                            <field name="guest_expected"/>
+                            <field name="guest_actual"/>
+                            <field name="capacity_total" readonly="1"/>
+                            <field name="tables_needed" readonly="1"/>
+                            <field name="chairs_needed" readonly="1"/>
+                        </group>
+                        <group string="Amounts">
+                            <field name="rental_fee" readonly="1"/>
+                            <field name="amount_extras" readonly="1"/>
+                            <field name="amount_untaxed" readonly="1" string="Untaxed Total"/>
+                            <field name="amount_tax" readonly="1"/>
+                            <field name="amount_total" readonly="1"/>
+                            <field name="amount_paid" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Extras and charges" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="line_type"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="tax_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Payment schedule" name="milestones">
+                            <field name="milestone_ids">
+                                <list editable="bottom">
+                                    <field name="label"/>
+                                    <field name="due_date"/>
+                                    <field name="amount"/>
+                                    <field name="paid"/>
+                                    <field name="paid_date"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">Tick “Paid” and set the paid date when each payment arrives. Reminders are sent automatically.</div>
+                        </page>
+                        <page string="Vendors" name="vendors">
+                            <field name="vendor_ids">
+                                <list editable="bottom" default_order="arrival">
+                                    <field name="vendor_type"/>
+                                    <field name="name"/>
+                                    <field name="contact"/>
+                                    <field name="arrival"/>
+                                    <field name="departure"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Day sheet notes" name="daysheet">
+                            <group>
+                                <field name="access_notes" placeholder="Gate codes, parking, service entrance, load-in constraints..."/>
+                                <field name="internal_notes" placeholder="Team briefing, things to prepare..."/>
+                                <field name="incidents_notes" placeholder="Post-event incidents, damage, leftovers..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_venue_booking_search" model="ir.ui.view">
+        <field name="name">venue.booking.search</field>
+        <field name="model">venue.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="event_title"/>
+                <field name="customer_id"/>
+                <field name="space_ids"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state','not in',['invoiced','cancelled'])]"/>
+                <filter name="f_upcoming" string="Upcoming" domain="[('state','=','confirmed'),('event_start','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="f_holds" string="Holds" domain="[('state','=','draft')]"/>
+                <filter name="f_weddings" string="Weddings" domain="[('event_type','=','wedding')]"/>
+                <group>
+                    <filter name="g_state" string="Stage" context="{'group_by':'state'}"/>
+                    <filter name="g_space" string="Main space" context="{'group_by':'primary_space_id'}"/>
+                    <filter name="g_type" string="Event type" context="{'group_by':'event_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_venue_booking" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">venue.booking</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="search_view_id" ref="view_venue_booking_search"/>
+        <field name="context">{'search_default_f_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a booking hold</p>
+            <p>Pick the spaces and dates (double booking is blocked), confirm to generate the payment schedule, then prepare the day sheet with vendors and timeline.</p>
+        </field>
+    </record>
+
+    <!-- ================= Dashboard ================= -->
+    <record id="action_venue_dashboard" model="ir.actions.client">
+        <field name="name">Venue Dashboard</field>
+        <field name="tag">venue_dashboard</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem id="menu_venue_root" name="Event Venue" sequence="97" web_icon="event_venue_manager,static/description/icon.png"/>
+    <menuitem id="menu_venue_dashboard" name="Dashboard" parent="menu_venue_root" action="action_venue_dashboard" sequence="5"/>
+    <menuitem id="menu_venue_bookings" name="Bookings" parent="menu_venue_root" action="action_venue_booking" sequence="10"/>
+    <menuitem id="menu_venue_spaces" name="Spaces" parent="menu_venue_root" action="action_venue_space" sequence="20"/>
+</odoo>

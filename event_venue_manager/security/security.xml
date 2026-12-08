@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_venue_user" model="res.groups">
+        <field name="name">Venue User</field>
+        <field name="comment">Manage holds, bookings, payment schedules and event day sheets.</field>
+    </record>
+
+    <record id="group_venue_manager" model="res.groups">
+        <field name="name">Venue Manager</field>
+        <field name="implied_ids" eval="[(4, ref('group_venue_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Manage spaces, rates and the full event pipeline.</field>
+    </record>
+
+    <record id="rule_venue_booking_company" model="ir.rule">
+        <field name="name">Venue bookings: multi-company</field>
+        <field name="model_id" ref="model_venue_booking"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_venue_space_company" model="ir.rule">
+        <field name="name">Venue spaces: multi-company</field>
+        <field name="model_id" ref="model_venue_space"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
