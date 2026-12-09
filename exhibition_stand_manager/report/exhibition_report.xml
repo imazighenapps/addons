@@ -1,0 +1,556 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Exhibition Stand Manager - PDF reports (specification
+         section 19). All four reports are anchored on
+         exhibition.deployment and MUST be loaded before the views
+         (Print buttons reference them by XML id).
+         Template ids are the exact report_name suffixes:
+           report_exhibition_assembly_plan
+           report_exhibition_packing_list
+           report_exhibition_assembly_receipt
+           report_exhibition_return_slip
+         Hard rules honoured here: span t-field for formatted
+         fields, t-out for expressions, list comprehensions
+         instead of recordset domain filtering, plain loops.
+         ============================================================ -->
+
+    <!-- ==================== 1. Assembly plan ==================== -->
+    <record id="action_report_exhibition_assembly_plan" model="ir.actions.report">
+        <field name="name">Plan de montage</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">exhibition_stand_manager.report_exhibition_assembly_plan</field>
+        <field name="binding_model_id" ref="model_exhibition_deployment"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.display_name or 'exhibition deployment'</field>
+    </record>
+
+    <template id="report_exhibition_assembly_plan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Plan de montage</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.display_name"/></strong>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Salon</h4>
+                                <div><strong><t t-out="doc.show_id.name"/></strong></div>
+                                <div t-if="doc.show_id.organizer_id">Organisateur : <t t-out="doc.show_id.organizer_id.name"/></div>
+                                <div><t t-out="doc.show_id.venue_name"/> - <t t-out="doc.show_id.city"/></div>
+                                <div t-if="doc.show_stand_number">N° de stand alloué : <t t-out="doc.show_stand_number"/></div>
+                                <div>Dates du salon :
+                                    <span t-field="doc.show_id.start_date"/> -
+                                    <span t-field="doc.show_id.end_date"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Fenêtres imposées</h4>
+                                <div>Montage :
+                                    <span t-field="doc.mounting_start"/> -
+                                    <span t-field="doc.mounting_end"/>
+                                </div>
+                                <div>Démontage :
+                                    <span t-field="doc.dismantling_start"/> -
+                                    <span t-field="doc.dismantling_end"/>
+                                </div>
+                                <div>Statut : <span t-field="doc.state"/></div>
+                            </div>
+                        </div>
+
+                        <h4>Stand</h4>
+                        <div class="mb-1">
+                            <strong><t t-out="doc.stand_id.name"/></strong>
+                            (<t t-out="doc.stand_id.code"/>) -
+                            <span t-field="doc.stand_id.width_m"/> x
+                            <span t-field="doc.stand_id.depth_m"/> x
+                            <span t-field="doc.stand_id.height_m"/> m -
+                            Surface : <span t-field="doc.stand_id.surface_sqm"/> m²
+                        </div>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th style="width:5%;">#</th>
+                                    <th>Type</th>
+                                    <th>Élément</th>
+                                    <th class="text-end">Quantité requise</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.stand_id.element_ids" t-as="element">
+                                    <tr t-if="element.condition != 'retired'">
+                                        <td><t t-out="element_index + 1"/></td>
+                                        <td><span t-field="element.element_type"/></td>
+                                        <td><t t-out="element.name"/></td>
+                                        <td class="text-end"><t t-out="element.quantity_required"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Équipage de montage</h4>
+                                <t t-foreach="doc.mounting_crew_ids" t-as="user">
+                                    <div><t t-out="user.name"/></div>
+                                </t>
+                                <div class="text-muted" t-if="not doc.mounting_crew_ids">Aucun équipage assigné</div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Équipage de démontage</h4>
+                                <t t-foreach="doc.dismantling_crew_ids" t-as="user">
+                                    <div><t t-out="user.name"/></div>
+                                </t>
+                                <div class="text-muted" t-if="not doc.dismantling_crew_ids">Aucun équipage assigné</div>
+                            </div>
+                        </div>
+
+                        <h4>Colisage par caisse</h4>
+                        <t t-foreach="doc.case_ids" t-as="case">
+                            <p class="mb-1">
+                                <strong>Caisse <t t-out="case.case_code"/></strong>
+                                <span t-if="case.label"> - <t t-out="case.label"/></span>
+                            </p>
+                            <table class="table table-sm table-bordered mb-3">
+                                <thead>
+                                    <tr class="bg-light">
+                                        <th>Élément</th>
+                                        <th class="text-end">Quantité colisée</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="case.packing_line_ids" t-as="line">
+                                        <tr>
+                                            <td><t t-out="line.element_id.name"/></td>
+                                            <td class="text-end"><t t-out="line.quantity"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <h4>Checklist de montage (référence)</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <tbody>
+                                <t t-foreach="doc.checklist_line_ids" t-as="line">
+                                    <tr t-if="line.kind == 'montage'">
+                                        <td style="width:6%;text-align:center;">&#9744;</td>
+                                        <td><t t-out="line.name"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="alert alert-warning" t-if="not doc.packing_is_complete">
+                            <strong>Colisage incomplet :</strong>
+                            <t t-out="doc.packing_gap_summary or ''"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ==================== 2. Packing list ==================== -->
+    <record id="action_report_exhibition_packing_list" model="ir.actions.report">
+        <field name="name">Liste de colisage transport</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">exhibition_stand_manager.report_exhibition_packing_list</field>
+        <field name="binding_model_id" ref="model_exhibition_deployment"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.display_name or 'exhibition deployment'</field>
+    </record>
+
+    <template id="report_exhibition_packing_list">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="total_items" t-value="sum(c.total_items for c in doc.case_ids)"/>
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Liste de colisage transport</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.display_name"/></strong>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Stand et salon</h4>
+                                <div>Stand : <strong><t t-out="doc.stand_id.name"/></strong> (<t t-out="doc.stand_id.code"/>)</div>
+                                <div>Salon : <t t-out="doc.show_id.name"/> - <t t-out="doc.show_id.city"/></div>
+                                <div t-if="doc.show_stand_number">N° de stand alloué : <t t-out="doc.show_stand_number"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Transport et fenêtre de montage</h4>
+                                <div>Transport aller :
+                                    <span t-field="doc.transport_out_date"/>
+                                </div>
+                                <div>Transport retour :
+                                    <span t-field="doc.transport_return_date"/>
+                                </div>
+                                <div>Montage :
+                                    <span t-field="doc.mounting_start"/> -
+                                    <span t-field="doc.mounting_end"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <t t-foreach="doc.case_ids" t-as="case">
+                            <h4>
+                                Caisse <t t-out="case.case_code"/>
+                                <span t-if="case.label"> - <t t-out="case.label"/></span>
+                            </h4>
+                            <div class="mb-2">
+                                <span t-if="case.is_sealed">
+                                    Scellée le <span t-field="case.sealed_at"/>
+                                    <span t-if="case.seal_number"> - N° de scellé : <t t-out="case.seal_number"/></span>
+                                </span>
+                                <span t-else="">Non scellée</span>
+                            </div>
+                            <table class="table table-sm table-bordered mb-2">
+                                <thead>
+                                    <tr class="bg-light">
+                                        <th style="width:5%;">#</th>
+                                        <th>Élément</th>
+                                        <th class="text-end">Quantité</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="case.packing_line_ids" t-as="line">
+                                        <tr>
+                                            <td><t t-out="line_index + 1"/></td>
+                                            <td><t t-out="line.element_id.name"/></td>
+                                            <td class="text-end"><t t-out="line.quantity"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr>
+                                        <td colspan="2" class="text-end"><strong>Total de la caisse</strong></td>
+                                        <td class="text-end"><strong><t t-out="case.total_items"/></strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <p class="mt-3" style="font-size:15px;">
+                            <strong>Total général du chargement :</strong>
+                            <strong><t t-out="total_items"/></strong> article(s)
+                        </p>
+
+                        <div class="alert alert-warning" t-if="not doc.packing_is_complete">
+                            <strong>Éléments manquants :</strong>
+                            <t t-out="doc.packing_gap_summary or ''"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ==================== 3. Assembly receipt ==================== -->
+    <record id="action_report_exhibition_assembly_receipt" model="ir.actions.report">
+        <field name="name">Bon de montage-réception</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">exhibition_stand_manager.report_exhibition_assembly_receipt</field>
+        <field name="binding_model_id" ref="model_exhibition_deployment"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.display_name or 'exhibition deployment'</field>
+    </record>
+
+    <template id="report_exhibition_assembly_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Bon de montage-réception</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.display_name"/></strong>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Salon</h4>
+                                <div><strong><t t-out="doc.show_id.name"/></strong></div>
+                                <div t-if="doc.show_id.organizer_id">Organisateur : <t t-out="doc.show_id.organizer_id.name"/></div>
+                                <div><t t-out="doc.show_id.venue_name"/> - <t t-out="doc.show_id.city"/></div>
+                                <div t-if="doc.show_stand_number">N° de stand alloué : <t t-out="doc.show_stand_number"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Stand et fenêtre de montage</h4>
+                                <div>Stand : <strong><t t-out="doc.stand_id.name"/></strong> (<t t-out="doc.stand_id.code"/>)</div>
+                                <div>Montage :
+                                    <span t-field="doc.mounting_start"/> -
+                                    <span t-field="doc.mounting_end"/>
+                                </div>
+                                <div>Démontage :
+                                    <span t-field="doc.dismantling_start"/> -
+                                    <span t-field="doc.dismantling_end"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Équipage de montage</h4>
+                                <t t-foreach="doc.mounting_crew_ids" t-as="user">
+                                    <div><t t-out="user.name"/></div>
+                                </t>
+                                <div class="text-muted" t-if="not doc.mounting_crew_ids">Aucun équipage assigné</div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Équipage de démontage</h4>
+                                <t t-foreach="doc.dismantling_crew_ids" t-as="user">
+                                    <div><t t-out="user.name"/></div>
+                                </t>
+                                <div class="text-muted" t-if="not doc.dismantling_crew_ids">Aucun équipage assigné</div>
+                            </div>
+                        </div>
+
+                        <h4>Checklist de montage arrêtée</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th style="width:6%;text-align:center;">Fait</th>
+                                    <th>Étape</th>
+                                    <th>Opérateur</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.checklist_line_ids" t-as="line">
+                                    <tr t-if="line.kind == 'montage'">
+                                        <td style="text-align:center;">
+                                            <span t-if="line.is_done">&#9746;</span>
+                                            <span t-else="">&#9744;</span>
+                                        </td>
+                                        <td><t t-out="line.name"/></td>
+                                        <td>
+                                            <span t-if="line.completed_by_id"><t t-out="line.completed_by_id.name"/></span>
+                                            <span t-else="">-</span>
+                                        </td>
+                                        <td>
+                                            <span t-if="line.completed_at" t-field="line.completed_at"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h4>Réception</h4>
+                        <div class="mb-1">
+                            Représentant du client :
+                            <strong><t t-out="doc.client_signed_by_name or '-'"/></strong>
+                        </div>
+                        <div class="mb-1">
+                            Réception signée le :
+                            <span t-if="doc.client_signed_at" t-field="doc.client_signed_at"/>
+                            <span t-else="">-</span>
+                        </div>
+                        <div class="mb-4">
+                            Chef d'équipe ayant recueilli la signature :
+                            <span t-if="doc.client_signed_by_user_id"><t t-out="doc.client_signed_by_user_id.name"/></span>
+                            <span t-else="">-</span>
+                        </div>
+
+                        <div class="mb-4" t-if="doc.reception_notes">
+                            <h4>Réserves à la réception</h4>
+                            <p style="white-space:pre-wrap;"><t t-out="doc.reception_notes"/></p>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <p>Signature du représentant du client</p>
+                                <div style="border-bottom:1px solid #333;height:48px;"></div>
+                                <p class="text-muted" style="font-size:11px;">Nom, signature et date</p>
+                            </div>
+                            <div class="col-6">
+                                <p>Chef d'équipe de montage</p>
+                                <div style="border-bottom:1px solid #333;height:48px;"></div>
+                                <p class="text-muted" style="font-size:11px;">Nom, signature et date</p>
+                            </div>
+                        </div>
+
+                        <p class="text-muted mt-4">
+                            Document de réception interne : la réception est une déclaration saisie
+                            (nom du représentant et horodatage) ; elle n'a pas valeur de signature électronique.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ==================== 4. Return slip ==================== -->
+    <record id="action_report_exhibition_return_slip" model="ir.actions.report">
+        <field name="name">Bordereau de retour atelier</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">exhibition_stand_manager.report_exhibition_return_slip</field>
+        <field name="binding_model_id" ref="model_exhibition_deployment"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.display_name or 'exhibition deployment'</field>
+    </record>
+
+    <template id="report_exhibition_return_slip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Bordereau de démontage / retour atelier</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.display_name"/></strong>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Salon et stand</h4>
+                                <div>Salon : <strong><t t-out="doc.show_id.name"/></strong> - <t t-out="doc.show_id.city"/></div>
+                                <div t-if="doc.show_stand_number">N° de stand alloué : <t t-out="doc.show_stand_number"/></div>
+                                <div>Stand : <strong><t t-out="doc.stand_id.name"/></strong> (<t t-out="doc.stand_id.code"/>)</div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Retour</h4>
+                                <div>Démontage :
+                                    <span t-field="doc.dismantling_start"/> -
+                                    <span t-field="doc.dismantling_end"/>
+                                </div>
+                                <div>Transport retour :
+                                    <span t-field="doc.transport_return_date"/>
+                                </div>
+                                <div>Contrôle retour le :
+                                    <span t-if="doc.state in ('returned_check', 'closed')"><span t-field="doc.write_date"/></span>
+                                    <span t-else="">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4>Équipage de démontage</h4>
+                        <div class="mb-4">
+                            <t t-foreach="doc.dismantling_crew_ids" t-as="user">
+                                <div><t t-out="user.name"/></div>
+                            </t>
+                            <div class="text-muted" t-if="not doc.dismantling_crew_ids">Aucun équipage assigné</div>
+                        </div>
+
+                        <h4>Checklist de démontage</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th style="width:6%;text-align:center;">Fait</th>
+                                    <th>Étape</th>
+                                    <th>Opérateur</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.checklist_line_ids" t-as="line">
+                                    <tr t-if="line.kind == 'dismantling'">
+                                        <td style="text-align:center;">
+                                            <span t-if="line.is_done">&#9746;</span>
+                                            <span t-else="">&#9744;</span>
+                                        </td>
+                                        <td><t t-out="line.name"/></td>
+                                        <td>
+                                            <span t-if="line.completed_by_id"><t t-out="line.completed_by_id.name"/></span>
+                                            <span t-else="">-</span>
+                                        </td>
+                                        <td>
+                                            <span t-if="line.completed_at" t-field="line.completed_at"/>
+                                            <span t-else="">-</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h4>Caisses attendues au retour</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Caisse</th>
+                                    <th>Libellé</th>
+                                    <th>N° de scellé d'origine</th>
+                                    <th>État</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.case_ids" t-as="case">
+                                    <tr>
+                                        <td><strong><t t-out="case.case_code"/></strong></td>
+                                        <td><t t-out="case.label or '-'"/></td>
+                                        <td><t t-out="case.seal_number or '-'"/></td>
+                                        <td>
+                                            <span t-if="case.is_sealed">Scellée</span>
+                                            <span t-else="">Non scellée</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h4>Avaries constatées au retour</h4>
+                        <table class="table table-sm table-bordered mb-2">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Élément</th>
+                                    <th>Description</th>
+                                    <th>Photo jointe</th>
+                                    <th class="text-end">Coût de réparation</th>
+                                    <th>Traitement</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.damage_line_ids" t-as="damage">
+                                    <tr>
+                                        <td>
+                                            <span t-if="damage.element_id"><t t-out="damage.element_id.name"/></span>
+                                            <span t-else="">-</span>
+                                        </td>
+                                        <td style="white-space:pre-wrap;"><t t-out="damage.description"/></td>
+                                        <td>
+                                            <span t-if="damage.attachment_ids">Oui</span>
+                                            <span t-else="">Non</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="damage.repair_cost"
+                                                  t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                        <td>
+                                            <span t-if="damage.is_treated">Traitée</span>
+                                            <span t-else="">Non traitée</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr t-if="not doc.damage_line_ids">
+                                    <td colspan="5" class="text-muted">Aucune avarie constatée</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row">
+                            <div class="col-6"></div>
+                            <div class="col-6 text-end">
+                                <p style="font-size:15px;">
+                                    <strong>Total des coûts d'avaries :</strong>
+                                    <strong>
+                                        <span t-field="doc.damage_total"
+                                              t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    </strong>
+                                </p>
+                                <p class="text-muted">
+                                    Avaries ouvertes : <t t-out="doc.open_damage_count"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

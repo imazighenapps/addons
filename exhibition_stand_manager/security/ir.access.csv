@@ -1,0 +1,28 @@
+id,name,model_id,group_id/id,operation,domain
+access_exhibition_stand_technician,exhibition.stand technician,exhibition.stand,exhibition_stand_manager.group_technician,cru,
+access_exhibition_stand_manager,exhibition.stand manager,exhibition.stand,exhibition_stand_manager.group_manager,crud,
+access_exhibition_stand_element_technician,exhibition.stand.element technician,exhibition.stand.element,exhibition_stand_manager.group_technician,cru,
+access_exhibition_stand_element_manager,exhibition.stand.element manager,exhibition.stand.element,exhibition_stand_manager.group_manager,crud,
+access_exhibition_packing_case_technician,exhibition.packing.case technician,exhibition.packing.case,exhibition_stand_manager.group_technician,cru,
+access_exhibition_packing_case_manager,exhibition.packing.case manager,exhibition.packing.case,exhibition_stand_manager.group_manager,crud,
+access_exhibition_packing_line_technician,exhibition.packing.line technician,exhibition.packing.line,exhibition_stand_manager.group_technician,cru,
+access_exhibition_packing_line_manager,exhibition.packing.line manager,exhibition.packing.line,exhibition_stand_manager.group_manager,crud,
+access_exhibition_show_technician,exhibition.show technician,exhibition.show,exhibition_stand_manager.group_technician,r,
+access_exhibition_show_manager,exhibition.show manager,exhibition.show,exhibition_stand_manager.group_manager,crud,
+access_exhibition_deployment_technician,exhibition.deployment technician,exhibition.deployment,exhibition_stand_manager.group_technician,cru,
+access_exhibition_deployment_manager,exhibition.deployment manager,exhibition.deployment,exhibition_stand_manager.group_manager,crud,
+access_exhibition_checklist_line_technician,exhibition.deployment.checklist.line technician,exhibition.deployment.checklist.line,exhibition_stand_manager.group_technician,ru,
+access_exhibition_checklist_line_manager,exhibition.deployment.checklist.line manager,exhibition.deployment.checklist.line,exhibition_stand_manager.group_manager,crud,
+access_exhibition_damage_line_technician,exhibition.deployment.damage.line technician,exhibition.deployment.damage.line,exhibition_stand_manager.group_technician,cru,
+access_exhibition_damage_line_manager,exhibition.deployment.damage.line manager,exhibition.deployment.damage.line,exhibition_stand_manager.group_manager,crud,
+access_exhibition_service_line_technician,exhibition.deployment.service.line technician,exhibition.deployment.service.line,exhibition_stand_manager.group_technician,r,
+access_exhibition_service_line_manager,exhibition.deployment.service.line manager,exhibition.deployment.service.line,exhibition_stand_manager.group_manager,crud,
+rule_exhibition_stand_company,Exhibition — stands : multi-société,exhibition.stand,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_stand_element_company,Exhibition — éléments : multi-société,exhibition.stand.element,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_packing_case_company,Exhibition — caisses : multi-société,exhibition.packing.case,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_packing_line_company,Exhibition — lignes de colisage : multi-société,exhibition.packing.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_show_company,Exhibition — salons : multi-société,exhibition.show,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_deployment_company,Exhibition — déploiements : multi-société,exhibition.deployment,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_checklist_line_company,Exhibition — checklist : multi-société,exhibition.deployment.checklist.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_damage_line_company,Exhibition — avaries : multi-société,exhibition.deployment.damage.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_exhibition_service_line_company,Exhibition — services : multi-société,exhibition.deployment.service.line,,crud,"[('company_id', 'in', company_ids)]"

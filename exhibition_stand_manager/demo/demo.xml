@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Partners -->
+        <record id="partner_demo_client" model="res.partner">
+            <field name="name">Client Démo — Exposant Atlas</field>
+            <field name="customer_rank">1</field>
+            <field name="street">8 avenue des Salons</field>
+            <field name="city">Paris</field>
+            <field name="phone">+33 1 00 00 00 01</field>
+            <field name="email">client-demo@example.com</field>
+        </record>
+        <record id="partner_demo_organizer" model="res.partner">
+            <field name="name">Organisateur Démo — Salons Nord</field>
+            <field name="supplier_rank">1</field>
+            <field name="street">2 rue des Halls</field>
+            <field name="city">Lille</field>
+            <field name="phone">+33 3 00 00 00 02</field>
+            <field name="email">organisateur-demo@example.com</field>
+        </record>
+
+        <!-- Demo service product: a single product.product record
+             (template created automatically; never template+variant). -->
+        <record id="product_demo_service" model="product.product">
+            <field name="name">Prestation stand démo — montage</field>
+            <field name="type">service</field>
+            <field name="list_price">450.0</field>
+            <field name="default_code">EXH-DEMO-SVC</field>
+        </record>
+
+        <!-- Stand 1: multi-case, complete packing -->
+        <record id="stand_demo_1" model="exhibition.stand">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="name">Stand Démo Atlas 36 m²</field>
+            <field name="code">DEMO-STAND-001</field>
+            <field name="width_m">6.0</field>
+            <field name="depth_m">6.0</field>
+            <field name="height_m">3.2</field>
+            <field name="storage_location">Atelier démo — travée B</field>
+            <field name="condition_notes">Stand démo complet, révisé avant le Salon Alpha.</field>
+        </record>
+        <record id="element_demo_1_structure" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="sequence">10</field>
+            <field name="element_type">structure</field>
+            <field name="name">Structure porteuse</field>
+            <field name="quantity_required">1</field>
+        </record>
+        <record id="element_demo_1_partition" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="sequence">20</field>
+            <field name="element_type">partition</field>
+            <field name="name">Cloison vitrée</field>
+            <field name="quantity_required">4</field>
+        </record>
+        <record id="element_demo_1_counter" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="sequence">30</field>
+            <field name="element_type">counter</field>
+            <field name="name">Comptoir accueil</field>
+            <field name="quantity_required">2</field>
+        </record>
+        <record id="element_demo_1_graphic" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="sequence">40</field>
+            <field name="element_type">graphic</field>
+            <field name="name">Visuel grand format</field>
+            <field name="quantity_required">3</field>
+        </record>
+        <record id="element_demo_1_furniture" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="sequence">50</field>
+            <field name="element_type">furniture</field>
+            <field name="name">Chaise visiteur</field>
+            <field name="quantity_required">6</field>
+        </record>
+        <record id="element_demo_1_electrical" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="sequence">60</field>
+            <field name="element_type">electrical</field>
+            <field name="name">Éclairage LED</field>
+            <field name="quantity_required">1</field>
+        </record>
+
+        <record id="case_demo_1" model="exhibition.packing.case">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="case_code">EC-DEMO-001</field>
+            <field name="label">Structure nord</field>
+            <field name="is_sealed" eval="True"/>
+            <field name="seal_number">SC-DEMO-001</field>
+            <field name="sealed_at" eval="(datetime.now() - timedelta(days=20))"/>
+        </record>
+        <record id="case_demo_2" model="exhibition.packing.case">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="case_code">EC-DEMO-002</field>
+            <field name="label">Graphiques et mobilier</field>
+            <field name="is_sealed" eval="True"/>
+            <field name="seal_number">SC-DEMO-002</field>
+            <field name="sealed_at" eval="(datetime.now() - timedelta(days=20))"/>
+        </record>
+        <record id="case_demo_3" model="exhibition.packing.case">
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="case_code">EC-DEMO-003</field>
+            <field name="label">Éclairage et comptoirs</field>
+            <field name="is_sealed" eval="True"/>
+            <field name="seal_number">SC-DEMO-003</field>
+            <field name="sealed_at" eval="(datetime.now() - timedelta(days=20))"/>
+        </record>
+
+        <!-- Packing lines: sums per element == quantity_required exactly -->
+        <record id="pline_demo_1_structure" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_1"/>
+            <field name="element_id" ref="element_demo_1_structure"/>
+            <field name="quantity">1</field>
+        </record>
+        <record id="pline_demo_1_partition" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_1"/>
+            <field name="element_id" ref="element_demo_1_partition"/>
+            <field name="quantity">2</field>
+        </record>
+        <record id="pline_demo_2_partition" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_2"/>
+            <field name="element_id" ref="element_demo_1_partition"/>
+            <field name="quantity">2</field>
+        </record>
+        <record id="pline_demo_2_graphic" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_2"/>
+            <field name="element_id" ref="element_demo_1_graphic"/>
+            <field name="quantity">3</field>
+        </record>
+        <record id="pline_demo_2_furniture" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_2"/>
+            <field name="element_id" ref="element_demo_1_furniture"/>
+            <field name="quantity">6</field>
+        </record>
+        <record id="pline_demo_3_counter" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_3"/>
+            <field name="element_id" ref="element_demo_1_counter"/>
+            <field name="quantity">2</field>
+        </record>
+        <record id="pline_demo_3_electrical" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_3"/>
+            <field name="element_id" ref="element_demo_1_electrical"/>
+            <field name="quantity">1</field>
+        </record>
+
+        <!-- Stand 2: return-check demo -->
+        <record id="stand_demo_2" model="exhibition.stand">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="name">Stand Démo Retour 12 m²</field>
+            <field name="code">DEMO-STAND-002</field>
+            <field name="width_m">4.0</field>
+            <field name="depth_m">3.0</field>
+            <field name="height_m">2.6</field>
+            <field name="storage_location">Atelier démo — travée A</field>
+        </record>
+        <record id="element_demo_2_structure" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_2"/>
+            <field name="sequence">10</field>
+            <field name="element_type">structure</field>
+            <field name="name">Structure démo retour</field>
+            <field name="quantity_required">1</field>
+        </record>
+        <record id="element_demo_2_graphic" model="exhibition.stand.element">
+            <field name="stand_id" ref="stand_demo_2"/>
+            <field name="sequence">20</field>
+            <field name="element_type">graphic</field>
+            <field name="name">Visuel retour</field>
+            <field name="quantity_required">2</field>
+        </record>
+        <record id="case_demo_101" model="exhibition.packing.case">
+            <field name="stand_id" ref="stand_demo_2"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="case_code">EC-DEMO-101</field>
+            <field name="label">Retour atelier</field>
+            <field name="is_sealed" eval="True"/>
+            <field name="seal_number">SC-DEMO-101</field>
+            <field name="sealed_at" eval="(datetime.now() - timedelta(days=6))"/>
+        </record>
+        <record id="pline_demo_101_structure" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_101"/>
+            <field name="element_id" ref="element_demo_2_structure"/>
+            <field name="quantity">1</field>
+        </record>
+        <record id="pline_demo_101_graphic" model="exhibition.packing.line">
+            <field name="case_id" ref="case_demo_101"/>
+            <field name="element_id" ref="element_demo_2_graphic"/>
+            <field name="quantity">2</field>
+        </record>
+
+        <!-- Shows -->
+        <record id="show_demo_a" model="exhibition.show">
+            <field name="organizer_id" ref="partner_demo_organizer"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="name">Salon Démo Alpha</field>
+            <field name="venue_name">Hall 3 — Parc Expo Démo</field>
+            <field name="city">Lyon</field>
+            <field name="allocated_stand_number">H3 — B12</field>
+            <field name="start_date" eval="(datetime.now() - timedelta(days=8)).date().isoformat()"/>
+            <field name="end_date" eval="(datetime.now() + timedelta(days=1)).date().isoformat()"/>
+            <field name="mounting_start" eval="(datetime.now() - timedelta(days=10))"/>
+            <field name="mounting_end" eval="(datetime.now() - timedelta(days=9))"/>
+            <field name="dismantling_start" eval="(datetime.now() + timedelta(days=2))"/>
+            <field name="dismantling_end" eval="(datetime.now() + timedelta(days=3))"/>
+            <field name="notes">Salon démo en cours (déploiement monté).</field>
+        </record>
+        <record id="show_demo_b" model="exhibition.show">
+            <field name="organizer_id" ref="partner_demo_organizer"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="name">Salon Démo Bêta</field>
+            <field name="venue_name">Hall 1 — Centre Démo</field>
+            <field name="city">Lille</field>
+            <field name="allocated_stand_number">H1 — A04</field>
+            <field name="start_date" eval="(datetime.now() + timedelta(days=5)).date().isoformat()"/>
+            <field name="end_date" eval="(datetime.now() + timedelta(days=7)).date().isoformat()"/>
+            <field name="mounting_start" eval="(datetime.now() + timedelta(days=3))"/>
+            <field name="mounting_end" eval="(datetime.now() + timedelta(days=4))"/>
+            <field name="dismantling_start" eval="(datetime.now() + timedelta(days=7, hours=12))"/>
+            <field name="dismantling_end" eval="(datetime.now() + timedelta(days=8))"/>
+            <field name="notes">Salon démo imminent (fenêtre de montage à J-3).</field>
+        </record>
+        <record id="show_demo_c" model="exhibition.show">
+            <field name="organizer_id" ref="partner_demo_organizer"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="name">Salon Démo Gamma</field>
+            <field name="venue_name">Hall 2 — Parc Expo Démo</field>
+            <field name="city">Nantes</field>
+            <field name="allocated_stand_number">H2 — C07</field>
+            <field name="start_date" eval="(datetime.now() - timedelta(days=2)).date().isoformat()"/>
+            <field name="end_date" eval="(datetime.now() - timedelta(days=1)).date().isoformat()"/>
+            <field name="mounting_start" eval="(datetime.now() - timedelta(days=4))"/>
+            <field name="mounting_end" eval="(datetime.now() - timedelta(days=3))"/>
+            <field name="dismantling_start" eval="(datetime.now() - timedelta(days=1))"/>
+            <field name="dismantling_end" eval="(datetime.now() - timedelta(hours=12))"/>
+            <field name="notes">Salon démo passé (fenêtre de montage dépassée).</field>
+        </record>
+
+        <!-- Deployment D1: Stand 1 x Salon A, live -->
+        <record id="deployment_demo_1" model="exhibition.deployment">
+            <field name="company_id" ref="base.main_company"/>
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="show_id" ref="show_demo_a"/>
+            <field name="responsible_user_id" ref="base.user_admin"/>
+            <field name="mounting_crew_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="dismantling_crew_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="case_ids" eval="[(4, ref('case_demo_1')), (4, ref('case_demo_2')), (4, ref('case_demo_3'))]"/>
+            <field name="state">live</field>
+            <field name="transport_out_date" eval="(datetime.now() - timedelta(days=10))"/>
+            <field name="client_signed_by_name">A. Démo (client)</field>
+            <field name="client_signed_by_user_id" ref="base.user_admin"/>
+            <field name="client_signed_at" eval="(datetime.now() - timedelta(days=9))"/>
+            <field name="reception_notes">Réception déclarée sans réserve (démo).</field>
+        </record>
+        <record id="checklist_demo_1_10" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">10</field>
+            <field name="kind">montage</field>
+            <field name="name">Vérifier la stabilité de la structure et les fixations au sol</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=9))"/>
+        </record>
+        <record id="checklist_demo_1_20" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">20</field>
+            <field name="kind">montage</field>
+            <field name="name">Contrôler l'installation électrique et la sécurité</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=9))"/>
+        </record>
+        <record id="checklist_demo_1_30" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">30</field>
+            <field name="kind">montage</field>
+            <field name="name">Tester l'éclairage et l'audiovisuel</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=9))"/>
+        </record>
+        <record id="checklist_demo_1_40" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">40</field>
+            <field name="kind">montage</field>
+            <field name="name">Vérifier la pose des graphiques et visuels</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=9))"/>
+        </record>
+        <record id="checklist_demo_1_50" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">50</field>
+            <field name="kind">montage</field>
+            <field name="name">Photo de contrôle du stand monté</field>
+            <field name="is_mandatory" eval="False"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=9))"/>
+        </record>
+        <record id="service_demo_1_mounting" model="exhibition.deployment.service.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">10</field>
+            <field name="product_id" ref="product_demo_service"/>
+            <field name="name">Montage stand démo</field>
+            <field name="quantity">2.0</field>
+            <field name="price_unit">450.0</field>
+        </record>
+        <record id="service_demo_1_transport" model="exhibition.deployment.service.line">
+            <field name="deployment_id" ref="deployment_demo_1"/>
+            <field name="sequence">20</field>
+            <field name="product_id" ref="product_demo_service"/>
+            <field name="name">Transport aller-retour démo</field>
+            <field name="quantity">1.0</field>
+            <field name="price_unit">350.0</field>
+        </record>
+
+        <!-- Deployment D2: Stand 2 x Salon C, returned_check -->
+        <record id="deployment_demo_2" model="exhibition.deployment">
+            <field name="company_id" ref="base.main_company"/>
+            <field name="stand_id" ref="stand_demo_2"/>
+            <field name="show_id" ref="show_demo_c"/>
+            <field name="responsible_user_id" ref="base.user_admin"/>
+            <field name="mounting_crew_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="dismantling_crew_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="case_ids" eval="[(4, ref('case_demo_101'))]"/>
+            <field name="state">returned_check</field>
+            <field name="transport_out_date" eval="(datetime.now() - timedelta(days=4))"/>
+            <field name="transport_return_date" eval="(datetime.now() - timedelta(days=1))"/>
+            <field name="client_signed_by_name">B. Démo (client)</field>
+            <field name="client_signed_by_user_id" ref="base.user_admin"/>
+            <field name="client_signed_at" eval="(datetime.now() - timedelta(days=3))"/>
+        </record>
+        <record id="checklist_demo_2_10" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_2"/>
+            <field name="sequence">10</field>
+            <field name="kind">dismantling</field>
+            <field name="name">Débrancher l'électricité en sécurité</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=1))"/>
+        </record>
+        <record id="checklist_demo_2_20" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_2"/>
+            <field name="sequence">20</field>
+            <field name="kind">dismantling</field>
+            <field name="name">Démonter graphiques et équipements audiovisuels</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=1))"/>
+        </record>
+        <record id="checklist_demo_2_30" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_2"/>
+            <field name="sequence">30</field>
+            <field name="kind">dismantling</field>
+            <field name="name">Compter les éléments avant colisage retour</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=1))"/>
+        </record>
+        <record id="checklist_demo_2_40" model="exhibition.deployment.checklist.line">
+            <field name="deployment_id" ref="deployment_demo_2"/>
+            <field name="sequence">40</field>
+            <field name="kind">dismantling</field>
+            <field name="name">Sceller les caisses de retour</field>
+            <field name="is_mandatory" eval="True"/>
+            <field name="is_done" eval="True"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+            <field name="completed_at" eval="(datetime.now() - timedelta(days=1))"/>
+        </record>
+        <record id="damage_demo_2" model="exhibition.deployment.damage.line">
+            <field name="deployment_id" ref="deployment_demo_2"/>
+            <field name="element_id" ref="element_demo_2_graphic"/>
+            <field name="description">Coin du visuel grand format écrasé au retour (constat démo, photo à joindre dans Odoo).</field>
+            <field name="repair_cost">250.0</field>
+            <field name="is_treated" eval="False"/>
+        </record>
+        <record id="service_demo_2_repair" model="exhibition.deployment.service.line">
+            <field name="deployment_id" ref="deployment_demo_2"/>
+            <field name="sequence">10</field>
+            <field name="product_id" ref="product_demo_service"/>
+            <field name="name">Réparation visuel grand format (démo)</field>
+            <field name="quantity">1.0</field>
+            <field name="price_unit">250.0</field>
+        </record>
+
+        <!-- Deployment D3: Stand 1 x Salon B, draft (mounting J-3) -->
+        <record id="deployment_demo_3" model="exhibition.deployment">
+            <field name="company_id" ref="base.main_company"/>
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="show_id" ref="show_demo_b"/>
+            <field name="responsible_user_id" ref="base.user_admin"/>
+            <field name="state">draft</field>
+        </record>
+
+        <!-- Deployment D4: Stand 1 x Salon C, draft (window passed) -->
+        <record id="deployment_demo_4" model="exhibition.deployment">
+            <field name="company_id" ref="base.main_company"/>
+            <field name="stand_id" ref="stand_demo_1"/>
+            <field name="show_id" ref="show_demo_c"/>
+            <field name="responsible_user_id" ref="base.user_admin"/>
+            <field name="state">draft</field>
+        </record>
+    </data>
+</odoo>

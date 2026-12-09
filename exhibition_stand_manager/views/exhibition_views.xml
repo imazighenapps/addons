@@ -1,0 +1,840 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Exhibition Stand Manager - views (specification sections 14,
+         20). IMPORTANT load order: the ir.actions.act_window records
+         below are declared BEFORE every view that references them
+         with %(xmlid)d, and report/exhibition_report.xml must be
+         loaded before this file (the Print buttons reference the
+         four report actions). Dashboard client action lives in
+         exhibition_dashboard_views.xml, loaded before the menus.
+         Kanban cards use field tags only.
+         ============================================================ -->
+
+    <!-- ================= Window actions (declared first) ================= -->
+    <record id="action_exhibition_stand" model="ir.actions.act_window">
+        <field name="name">Stands</field>
+        <field name="res_model">exhibition.stand</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez un stand réutilisable, puis ses éléments constitutifs et ses caisses de transport quantifiées.</p>
+        </field>
+    </record>
+
+    <record id="action_exhibition_stand_element" model="ir.actions.act_window">
+        <field name="name">Éléments de stand</field>
+        <field name="res_model">exhibition.stand.element</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_exhibition_packing_case" model="ir.actions.act_window">
+        <field name="name">Caisses</field>
+        <field name="res_model">exhibition.packing.case</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez les caisses du stand et quantifiez leur contenu élément par élément.</p>
+        </field>
+    </record>
+
+    <record id="action_exhibition_show" model="ir.actions.act_window">
+        <field name="name">Salons</field>
+        <field name="res_model">exhibition.show</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez un salon avec ses fenêtres de montage et de démontage imposées par l'organisateur.</p>
+        </field>
+    </record>
+
+    <record id="action_exhibition_deployment" model="ir.actions.act_window">
+        <field name="name">Déploiements</field>
+        <field name="res_model">exhibition.deployment</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez un déploiement stand x salon : sélectionnez les caisses et les équipages, puis suivez les étapes du colisage à la clôture.</p>
+        </field>
+    </record>
+
+    <record id="view_exhibition_deployment_calendar_mounting" model="ir.ui.view">
+        <field name="name">exhibition.deployment.calendar.mounting</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="arch" type="xml">
+            <calendar string="Calendrier de montage" date_start="mounting_start" date_stop="mounting_end"
+                      color="state" mode="month">
+                <field name="stand_id"/>
+                <field name="show_id"/>
+                <field name="state"/>
+                <field name="responsible_user_id"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_exhibition_deployment_calendar_dismantling" model="ir.ui.view">
+        <field name="name">exhibition.deployment.calendar.dismantling</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="arch" type="xml">
+            <calendar string="Calendrier de démontage" date_start="dismantling_start" date_stop="dismantling_end"
+                      color="state" mode="month">
+                <field name="stand_id"/>
+                <field name="show_id"/>
+                <field name="state"/>
+                <field name="responsible_user_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_exhibition_deployment_calendar_mounting" model="ir.actions.act_window">
+        <field name="name">Calendrier de montage</field>
+        <field name="res_model">exhibition.deployment</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_exhibition_deployment_calendar_mounting"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_exhibition_deployment_calendar_dismantling" model="ir.actions.act_window">
+        <field name="name">Calendrier de démontage</field>
+        <field name="res_model">exhibition.deployment</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_exhibition_deployment_calendar_dismantling"/>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ================= exhibiting.stand : list ================= -->
+    <record id="view_exhibition_stand_list" model="ir.ui.view">
+        <field name="name">exhibition.stand.list</field>
+        <field name="model">exhibition.stand</field>
+        <field name="arch" type="xml">
+            <list string="Stands">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="width_m"/>
+                <field name="depth_m"/>
+                <field name="height_m"/>
+                <field name="surface_sqm" readonly="1"/>
+                <field name="stand_state" readonly="1"/>
+                <field name="element_count" readonly="1"/>
+                <field name="case_count" readonly="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.stand : form ================= -->
+    <record id="view_exhibition_stand_form" model="ir.ui.view">
+        <field name="name">exhibition.stand.form</field>
+        <field name="model">exhibition.stand</field>
+        <field name="arch" type="xml">
+            <form string="Stand">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_exhibition_stand_element)d" type="action"
+                                class="oe_stat_button" icon="fa-puzzle-piece">
+                            <field name="element_count" widget="statinfo"/>
+                            <span class="o_stat_text">Éléments</span>
+                        </button>
+                        <button name="%(action_exhibition_packing_case)d" type="action"
+                                class="oe_stat_button" icon="fa-archive">
+                            <field name="case_count" widget="statinfo"/>
+                            <span class="o_stat_text">Caisses</span>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Stand">
+                            <field name="partner_id"/>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="stand_state" readonly="1"/>
+                            <field name="storage_location"/>
+                            <field name="condition_notes"/>
+                        </group>
+                        <group string="Dimensions">
+                            <field name="width_m"/>
+                            <field name="depth_m"/>
+                            <field name="height_m"/>
+                            <field name="surface_sqm" readonly="1"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Éléments">
+                            <field name="element_ids">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="element_type"/>
+                                    <field name="name"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="quantity_required"/>
+                                    <field name="condition"/>
+                                    <field name="packed_quantity" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Caisses">
+                            <field name="case_ids">
+                                <list editable="bottom">
+                                    <field name="case_code"/>
+                                    <field name="label"/>
+                                    <field name="is_sealed"/>
+                                    <field name="seal_number" optional="hide"/>
+                                    <field name="sealed_at" readonly="1"/>
+                                    <field name="total_items" readonly="1"/>
+                                    <field name="case_state" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Déploiements">
+                            <field name="deployment_ids" readonly="1">
+                                <list>
+                                    <field name="show_id"/>
+                                    <field name="state"/>
+                                    <field name="mounting_start"/>
+                                    <field name="mounting_end"/>
+                                    <field name="responsible_user_id"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="stand_id" readonly="1"/>
+                                        <field name="show_id" readonly="1"/>
+                                        <field name="state" readonly="1"/>
+                                        <field name="responsible_user_id" readonly="1"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.stand : kanban ================= -->
+    <record id="view_exhibition_stand_kanban" model="ir.ui.view">
+        <field name="name">exhibition.stand.kanban</field>
+        <field name="model">exhibition.stand</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stand_state" class="o_kanban_mobile" create="1">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="stand_state"/>
+                <field name="width_m"/>
+                <field name="depth_m"/>
+                <field name="height_m"/>
+                <field name="surface_sqm"/>
+                <field name="element_count"/>
+                <field name="case_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="code"/></strong>
+                                <span class="badge text-bg-primary" t-if="record.stand_state.raw_value == 'at_show'">Sur salon</span>
+                                <span class="badge text-bg-warning" t-if="record.stand_state.raw_value == 'in_transit'">En transit</span>
+                                <span class="badge text-bg-danger" t-if="record.stand_state.raw_value == 'returned_check'">Contrôle retour</span>
+                                <span class="badge text-bg-success" t-if="record.stand_state.raw_value == 'at_workshop'">À l'atelier</span>
+                            </div>
+                            <div class="fw-bold"><field name="name"/></div>
+                            <div class="text-muted"><field name="partner_id"/></div>
+                            <div class="small">
+                                <field name="width_m"/> x <field name="depth_m"/> x <field name="height_m"/> m -
+                                <field name="surface_sqm"/> m²
+                            </div>
+                            <div class="small text-muted">
+                                <field name="element_count"/> élément(s) - <field name="case_count"/> caisse(s)
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.stand : search ================= -->
+    <record id="view_exhibition_stand_search" model="ir.ui.view">
+        <field name="name">exhibition.stand.search</field>
+        <field name="model">exhibition.stand</field>
+        <field name="arch" type="xml">
+            <search string="Stands">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="storage_location"/>
+                <filter string="À l'atelier" name="at_workshop" domain="[('stand_state', '=', 'at_workshop')]"/>
+                <filter string="En transit" name="in_transit" domain="[('stand_state', '=', 'in_transit')]"/>
+                <filter string="Sur salon" name="at_show" domain="[('stand_state', '=', 'at_show')]"/>
+                <filter string="En contrôle retour" name="returned_check" domain="[('stand_state', '=', 'returned_check')]"/>
+                <group>
+                    <filter string="État" name="group_stand_state" context="{'group_by': 'stand_state'}"/>
+                    <filter string="Société" name="group_company" context="{'group_by': 'company_id'}"/>
+                    <filter string="Client" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.stand.element : list / form (no menu) ================= -->
+    <record id="view_exhibition_stand_element_list" model="ir.ui.view">
+        <field name="name">exhibition.stand.element.list</field>
+        <field name="model">exhibition.stand.element</field>
+        <field name="arch" type="xml">
+            <list string="Éléments de stand">
+                <field name="sequence"/>
+                <field name="stand_id"/>
+                <field name="element_type"/>
+                <field name="name"/>
+                <field name="product_id" optional="hide"/>
+                <field name="quantity_required"/>
+                <field name="condition"/>
+                <field name="packed_quantity" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_exhibition_stand_element_form" model="ir.ui.view">
+        <field name="name">exhibition.stand.element.form</field>
+        <field name="model">exhibition.stand.element</field>
+        <field name="arch" type="xml">
+            <form string="Élément de stand">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="stand_id" readonly="1"/>
+                            <field name="sequence"/>
+                            <field name="element_type"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="quantity_required"/>
+                            <field name="condition"/>
+                            <field name="packed_quantity" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.packing.case : list ================= -->
+    <record id="view_exhibition_packing_case_list" model="ir.ui.view">
+        <field name="name">exhibition.packing.case.list</field>
+        <field name="model">exhibition.packing.case</field>
+        <field name="arch" type="xml">
+            <list string="Caisses" decoration-muted="not is_sealed">
+                <field name="case_code"/>
+                <field name="label"/>
+                <field name="stand_id"/>
+                <field name="is_sealed"/>
+                <field name="seal_number"/>
+                <field name="sealed_at" readonly="1"/>
+                <field name="total_items" readonly="1"/>
+                <field name="case_state" readonly="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.packing.case : form ================= -->
+    <record id="view_exhibition_packing_case_form" model="ir.ui.view">
+        <field name="name">exhibition.packing.case.form</field>
+        <field name="model">exhibition.packing.case</field>
+        <field name="arch" type="xml">
+            <form string="Caisse">
+                <header>
+                    <button name="action_seal" type="object" string="Sceller"
+                            class="btn-primary" invisible="is_sealed"/>
+                    <button name="action_unseal" type="object" string="Desceller"
+                            invisible="not is_sealed"/>
+                    <field name="case_state" widget="statusbar" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Caisse">
+                            <field name="stand_id" readonly="packing_line_ids"/>
+                            <field name="case_code"/>
+                            <field name="label"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Scellé">
+                            <field name="is_sealed"/>
+                            <field name="seal_number" invisible="not is_sealed"/>
+                            <field name="sealed_at" readonly="1" invisible="not is_sealed"/>
+                            <field name="total_items" readonly="1"/>
+                            <field name="case_state" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Contenu">
+                            <field name="packing_line_ids">
+                                <list editable="bottom">
+                                    <field name="stand_id" invisible="1"/>
+                                    <field name="element_id" domain="[('stand_id', '=', stand_id)]"/>
+                                    <field name="quantity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Déploiements">
+                            <field name="deployment_ids" readonly="1">
+                                <list>
+                                    <field name="show_id"/>
+                                    <field name="state"/>
+                                    <field name="mounting_start"/>
+                                    <field name="responsible_user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.packing.case : kanban ================= -->
+    <record id="view_exhibition_packing_case_kanban" model="ir.ui.view">
+        <field name="name">exhibition.packing.case.kanban</field>
+        <field name="model">exhibition.packing.case</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="case_state" class="o_kanban_mobile" create="1">
+                <field name="case_code"/>
+                <field name="label"/>
+                <field name="stand_id"/>
+                <field name="is_sealed"/>
+                <field name="seal_number"/>
+                <field name="total_items"/>
+                <field name="case_state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="case_code"/></strong>
+                                <span class="badge text-bg-success" t-if="record.is_sealed.raw_value">Scellée</span>
+                                <span class="badge text-bg-secondary" t-if="not record.is_sealed.raw_value">Non scellée</span>
+                            </div>
+                            <div><field name="label"/></div>
+                            <div class="text-muted"><field name="stand_id"/></div>
+                            <div class="small" t-if="record.is_sealed.raw_value">
+                                N° de scellé : <field name="seal_number"/>
+                            </div>
+                            <div class="small text-muted"><field name="total_items"/> article(s)</div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.packing.case : search ================= -->
+    <record id="view_exhibition_packing_case_search" model="ir.ui.view">
+        <field name="name">exhibition.packing.case.search</field>
+        <field name="model">exhibition.packing.case</field>
+        <field name="arch" type="xml">
+            <search string="Caisses">
+                <field name="case_code"/>
+                <field name="label"/>
+                <field name="stand_id"/>
+                <field name="seal_number"/>
+                <filter string="À l'atelier" name="at_workshop" domain="[('case_state', '=', 'at_workshop')]"/>
+                <filter string="En transit" name="in_transit" domain="[('case_state', '=', 'in_transit')]"/>
+                <filter string="Sur salon" name="at_show" domain="[('case_state', '=', 'at_show')]"/>
+                <filter string="En contrôle retour" name="returned_check" domain="[('case_state', '=', 'returned_check')]"/>
+                <separator/>
+                <filter string="Scellées" name="sealed" domain="[('is_sealed', '=', True)]"/>
+                <filter string="Non scellées" name="unsealed" domain="[('is_sealed', '=', False)]"/>
+                <group>
+                    <filter string="État" name="group_case_state" context="{'group_by': 'case_state'}"/>
+                    <filter string="Stand" name="group_stand" context="{'group_by': 'stand_id'}"/>
+                    <filter string="Société" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.show : list ================= -->
+    <record id="view_exhibition_show_list" model="ir.ui.view">
+        <field name="name">exhibition.show.list</field>
+        <field name="model">exhibition.show</field>
+        <field name="arch" type="xml">
+            <list string="Salons">
+                <field name="name"/>
+                <field name="organizer_id"/>
+                <field name="venue_name"/>
+                <field name="city"/>
+                <field name="country_id" optional="hide"/>
+                <field name="allocated_stand_number"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="mounting_window_status" readonly="1" widget="badge"
+                       decoration-success="mounting_window_status == 'open_now'"
+                       decoration-warning="mounting_window_status == 'upcoming'"
+                       decoration-danger="mounting_window_status == 'passed'"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.show : form ================= -->
+    <record id="view_exhibition_show_form" model="ir.ui.view">
+        <field name="name">exhibition.show.form</field>
+        <field name="model">exhibition.show</field>
+        <field name="arch" type="xml">
+            <form string="Salon">
+                <sheet>
+                    <group>
+                        <group string="Salon">
+                            <field name="name"/>
+                            <field name="organizer_id"/>
+                            <field name="venue_name"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                            <field name="allocated_stand_number"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Dates du salon">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="mounting_window_status" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Fenêtres imposées par l'organisateur">
+                        <group string="Fenêtre de montage">
+                            <field name="mounting_start"/>
+                            <field name="mounting_end"/>
+                        </group>
+                        <group string="Fenêtre de démontage">
+                            <field name="dismantling_start"/>
+                            <field name="dismantling_end"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                    <notebook>
+                        <page string="Déploiements">
+                            <field name="deployment_ids" readonly="1">
+                                <list>
+                                    <field name="stand_id"/>
+                                    <field name="state"/>
+                                    <field name="mounting_start"/>
+                                    <field name="dismantling_start"/>
+                                    <field name="responsible_user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.show : search ================= -->
+    <record id="view_exhibition_show_search" model="ir.ui.view">
+        <field name="name">exhibition.show.search</field>
+        <field name="model">exhibition.show</field>
+        <field name="arch" type="xml">
+            <search string="Salons">
+                <field name="name"/>
+                <field name="venue_name"/>
+                <field name="city"/>
+                <field name="organizer_id"/>
+                <field name="allocated_stand_number"/>
+                <filter string="Fenêtre de montage à venir" name="upcoming" domain="[('mounting_window_status', '=', 'upcoming')]"/>
+                <filter string="Fenêtre de montage ouverte" name="open_now" domain="[('mounting_window_status', '=', 'open_now')]"/>
+                <filter string="Fenêtre de montage dépassée" name="passed" domain="[('mounting_window_status', '=', 'passed')]"/>
+                <group>
+                    <filter string="Pays" name="group_country" context="{'group_by': 'country_id'}"/>
+                    <filter string="Société" name="group_company" context="{'group_by': 'company_id'}"/>
+                    <filter string="Organisateur" name="group_organizer" context="{'group_by': 'organizer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.deployment : list ================= -->
+    <record id="view_exhibition_deployment_list" model="ir.ui.view">
+        <field name="name">exhibition.deployment.list</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="arch" type="xml">
+            <list string="Déploiements" decoration-danger="is_mounting_overdue" decoration-warning="has_open_damage">
+                <field name="stand_id"/>
+                <field name="show_id"/>
+                <field name="show_stand_number" readonly="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('assembled', 'live')"
+                       decoration-warning="state in ('draft', 'packed', 'in_transit_out', 'assembling', 'dismantling', 'returned_check')"
+                       decoration-muted="state == 'closed'"/>
+                <field name="mounting_start" optional="show"/>
+                <field name="mounting_end" optional="hide"/>
+                <field name="dismantling_start" optional="hide"/>
+                <field name="dismantling_end" optional="hide"/>
+                <field name="responsible_user_id"/>
+                <field name="packing_is_complete" readonly="1"/>
+                <field name="has_open_damage" readonly="1"/>
+                <field name="open_damage_count" readonly="1" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.deployment : form ================= -->
+    <record id="view_exhibition_deployment_form" model="ir.ui.view">
+        <field name="name">exhibition.deployment.form</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="arch" type="xml">
+            <form string="Déploiement">
+                <header>
+                    <button name="action_pack" type="object" string="Marquer colisé"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_back_to_draft" type="object" string="Repasser en brouillon"
+                            groups="exhibition_stand_manager.group_manager" invisible="state != 'packed'"/>
+                    <button name="action_start_transit" type="object" string="Départ transport aller"
+                            invisible="state != 'packed'"/>
+                    <button name="action_start_assembly" type="object" string="Débuter le montage"
+                            invisible="state != 'in_transit_out'"/>
+                    <button name="action_mark_assembled" type="object" string="Marquer monté"
+                            class="btn-primary" invisible="state != 'assembling'"/>
+                    <button name="action_sign_reception" type="object" string="Signer la réception"
+                            invisible="state != 'assembled'"/>
+                    <button name="action_start_live" type="object" string="Mettre en service"
+                            class="btn-primary" invisible="state != 'assembled'"/>
+                    <button name="action_start_dismantling" type="object" string="Débuter le démontage"
+                            invisible="state != 'live'"/>
+                    <button name="action_returned_check" type="object" string="Retour atelier — contrôle"
+                            class="btn-primary" invisible="state != 'dismantling'"/>
+                    <button name="action_close" type="object" string="Clôturer"
+                            class="btn-primary" groups="exhibition_stand_manager.group_manager"
+                            invisible="state != 'returned_check'"/>
+                    <button name="action_generate_standard_checklists" type="object"
+                            string="Générer les checklists standard"
+                            invisible="state in ('assembled', 'live', 'dismantling', 'returned_check', 'closed')"/>
+                    <button name="action_create_invoice" type="object" string="Facturer les services"
+                            groups="exhibition_stand_manager.group_manager"
+                            invisible="state in ('draft', 'packed', 'in_transit_out', 'assembling')"/>
+                    <button name="%(action_report_exhibition_assembly_plan)d" type="action"
+                            string="Plan de montage" icon="fa-print"/>
+                    <button name="%(action_report_exhibition_packing_list)d" type="action"
+                            string="Liste de colisage" icon="fa-print"/>
+                    <button name="%(action_report_exhibition_assembly_receipt)d" type="action"
+                            string="Bon de réception" icon="fa-print"
+                            invisible="state not in ('assembled', 'live', 'dismantling', 'returned_check', 'closed')"/>
+                    <button name="%(action_report_exhibition_return_slip)d" type="action"
+                            string="Bordereau de retour" icon="fa-print"
+                            invisible="state not in ('dismantling', 'returned_check', 'closed')"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="packing_is_complete">
+                        <strong>Colisage incomplet :</strong>
+                        <field name="packing_gap_summary" readonly="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not has_open_damage">
+                        <strong>Avaries ouvertes :</strong>
+                        <field name="open_damage_count" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Déploiement">
+                            <field name="stand_id"/>
+                            <field name="show_id"/>
+                            <field name="show_stand_number" readonly="1"/>
+                            <field name="responsible_user_id"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Fenêtres et transport">
+                            <field name="mounting_start" readonly="1"/>
+                            <field name="mounting_end" readonly="1"/>
+                            <field name="dismantling_start" readonly="1"/>
+                            <field name="dismantling_end" readonly="1"/>
+                            <field name="transport_out_date"/>
+                            <field name="transport_return_date"/>
+                        </group>
+                    </group>
+                    <group string="Équipages">
+                        <field name="mounting_crew_ids" widget="many2many_tags" domain="[('active', '=', True)]"/>
+                        <field name="dismantling_crew_ids" widget="many2many_tags" domain="[('active', '=', True)]"/>
+                    </group>
+                    <group string="Totaux" invisible="1">
+                        <field name="packing_is_complete" readonly="1"/>
+                        <field name="is_mounting_overdue" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Caisses">
+                            <field name="case_ids" widget="many2many_tags"
+                                   domain="[('stand_id', '=', stand_id)]"/>
+                            <div class="text-muted">Sélectionnez les caisses du stand qui partent sur ce salon. Le colisage (contenu quantifié) se maintient sur chaque caisse.</div>
+                        </page>
+                        <page string="Checklist montage">
+                            <field name="checklist_line_ids" domain="[('kind', '=', 'montage')]"
+                                   context="{'default_kind': 'montage'}">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="kind" invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="is_done"/>
+                                    <field name="completed_by_id" readonly="1"/>
+                                    <field name="completed_at" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Checklist démontage">
+                            <field name="checklist_line_ids" domain="[('kind', '=', 'dismantling')]"
+                                   context="{'default_kind': 'dismantling'}">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="kind" invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="is_done"/>
+                                    <field name="completed_by_id" readonly="1"/>
+                                    <field name="completed_at" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Avaries">
+                            <field name="damage_line_ids">
+                                <list editable="bottom">
+                                    <field name="element_id"/>
+                                    <field name="description"/>
+                                    <field name="attachment_ids" widget="many2many_binary"/>
+                                    <field name="repair_cost"/>
+                                    <field name="is_treated"/>
+                                    <field name="treated_by_id" readonly="1"/>
+                                    <field name="treated_at" readonly="1"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="damage_total" readonly="1"/>
+                                <field name="open_damage_count" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Services">
+                            <field name="service_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="product_id" readonly="invoice_line_id"/>
+                                    <field name="name" readonly="invoice_line_id"/>
+                                    <field name="quantity" readonly="invoice_line_id"/>
+                                    <field name="price_unit" readonly="invoice_line_id"/>
+                                    <field name="subtotal" readonly="1"/>
+                                    <field name="is_invoiced" readonly="1"/>
+                                    <field name="invoice_line_id" readonly="1" optional="hide"/>
+                                    <field name="invoice_id" readonly="1" optional="hide"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="services_total" readonly="1"/>
+                                <field name="uninvoiced_services_total" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Réception">
+                            <group>
+                                <group string="Réception signée">
+                                    <field name="client_signed_by_name"/>
+                                    <field name="client_signed_by_user_id"/>
+                                    <field name="client_signed_at" readonly="1"/>
+                                </group>
+                                <group string="Réserves">
+                                    <field name="reception_notes"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.deployment : kanban ================= -->
+    <record id="view_exhibition_deployment_kanban" model="ir.ui.view">
+        <field name="name">exhibition.deployment.kanban</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile" create="1">
+                <field name="stand_id"/>
+                <field name="show_id"/>
+                <field name="show_stand_number"/>
+                <field name="state"/>
+                <field name="mounting_start"/>
+                <field name="mounting_end"/>
+                <field name="dismantling_start"/>
+                <field name="dismantling_end"/>
+                <field name="responsible_user_id"/>
+                <field name="packing_is_complete"/>
+                <field name="has_open_damage"/>
+                <field name="open_damage_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="stand_id"/></strong>
+                                <span class="badge text-bg-danger" t-if="record.has_open_damage.raw_value">Avaries ouvertes</span>
+                            </div>
+                            <div><field name="show_id"/></div>
+                            <div class="small text-muted" t-if="record.show_stand_number.raw_value">
+                                Stand n° <field name="show_stand_number"/>
+                            </div>
+                            <div class="small">
+                                Montage : <field name="mounting_start"/>
+                            </div>
+                            <div class="small text-muted">
+                                Démontage : <field name="dismantling_start"/>
+                            </div>
+                            <div class="small text-muted">
+                                <field name="responsible_user_id"/>
+                            </div>
+                            <div class="small">
+                                <span class="badge text-bg-success" t-if="record.packing_is_complete.raw_value">Colisage complet</span>
+                                <span class="badge text-bg-warning" t-if="not record.packing_is_complete.raw_value">Colisage incomplet</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.deployment : search ================= -->
+    <record id="view_exhibition_deployment_search" model="ir.ui.view">
+        <field name="name">exhibition.deployment.search</field>
+        <field name="model">exhibition.deployment</field>
+        <field name="arch" type="xml">
+            <search string="Déploiements">
+                <field name="stand_id"/>
+                <field name="show_id"/>
+                <field name="responsible_user_id"/>
+                <filter string="Brouillon" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Colisé" name="packed" domain="[('state', '=', 'packed')]"/>
+                <filter string="En transit aller" name="in_transit_out" domain="[('state', '=', 'in_transit_out')]"/>
+                <filter string="Montage en cours" name="assembling" domain="[('state', '=', 'assembling')]"/>
+                <filter string="Monté" name="assembled" domain="[('state', '=', 'assembled')]"/>
+                <filter string="En service" name="live" domain="[('state', '=', 'live')]"/>
+                <filter string="Démontage" name="dismantling" domain="[('state', '=', 'dismantling')]"/>
+                <filter string="Contrôle retour" name="returned_check" domain="[('state', '=', 'returned_check')]"/>
+                <filter string="Clos" name="closed" domain="[('state', '=', 'closed')]"/>
+                <separator/>
+                <filter string="Avaries ouvertes" name="open_damage" domain="[('has_open_damage', '=', True)]"/>
+                <filter string="Fenêtre de montage dépassée" name="mounting_overdue" domain="[('is_mounting_overdue', '=', True)]"/>
+                <group>
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Salon" name="group_show" context="{'group_by': 'show_id'}"/>
+                    <filter string="Stand" name="group_stand" context="{'group_by': 'stand_id'}"/>
+                    <filter string="Responsable" name="group_responsible" context="{'group_by': 'responsible_user_id'}"/>
+                    <filter string="Société" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= exhibition.deployment : calendars ================= -->
+
+
+</odoo>

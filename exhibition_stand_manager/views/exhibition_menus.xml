@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root menu "Exhibition Stands". Dashboard first, then Stands,
+         Caisses, Salons, Deployments and the two calendars.
+         menuitem action = PLAIN xmlid, never %(xmlid)d.
+         Groups: group_technician (the manager group implies the
+         technician group, specification section 21). -->
+    <menuitem id="menu_exhibition_root" name="Exhibition Stands"
+              web_icon="exhibition_stand_manager,static/description/icon.png"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="10"/>
+
+    <menuitem id="menu_exhibition_dashboard" name="Dashboard"
+              parent="menu_exhibition_root"
+              action="action_exhibition_dashboard"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="1"/>
+
+    <menuitem id="menu_exhibition_stand" name="Stands"
+              parent="menu_exhibition_root"
+              action="action_exhibition_stand"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="2"/>
+
+    <menuitem id="menu_exhibition_packing_case" name="Caisses"
+              parent="menu_exhibition_root"
+              action="action_exhibition_packing_case"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="3"/>
+
+    <menuitem id="menu_exhibition_show" name="Salons"
+              parent="menu_exhibition_root"
+              action="action_exhibition_show"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="4"/>
+
+    <menuitem id="menu_exhibition_deployment" name="Déploiements"
+              parent="menu_exhibition_root"
+              action="action_exhibition_deployment"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="5"/>
+
+    <menuitem id="menu_exhibition_deployment_calendar_mounting"
+              name="Calendrier de montage"
+              parent="menu_exhibition_root"
+              action="action_exhibition_deployment_calendar_mounting"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="6"/>
+
+    <menuitem id="menu_exhibition_deployment_calendar_dismantling"
+              name="Calendrier de démontage"
+              parent="menu_exhibition_root"
+              action="action_exhibition_deployment_calendar_dismantling"
+              groups="exhibition_stand_manager.group_technician"
+              sequence="7"/>
+</odoo>
