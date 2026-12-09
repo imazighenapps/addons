@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ftth_route_sheet_pdf" model="ir.actions.report">
+        <field name="name">Feuille de route FTTH</field>
+        <field name="model">ftth.route_sheet.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ftth_install_manager.ftth_route_sheet_template</field>
+        <field name="report_file">ftth_install_manager.ftth_route_sheet_template</field>
+        <field name="print_report_name">'Feuille de route FTTH - %s' % object.user_id.name</field>
+        <field name="binding_model_id" ref="model_ftth_route_sheet_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="ftth_route_sheet_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="orders" t-value="doc.get_route_orders()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Feuille de route FTTH</h2>
+                        <p class="mb-0">
+                            Technicien : <span t-field="doc.user_id"/>
+                            &#8212;
+                            Date :
+                            <span t-if="doc.sheet_date" t-out="doc.sheet_date.strftime('%d/%m/%Y')"/>
+                            <span t-else="">&#8212;</span>
+                            &#8212;
+                            Total : <span t-out="len(orders)"/> ordre(s)
+                        </p>
+
+                        <table class="table table-sm mt-4">
+                            <thead>
+                                <tr>
+                                    <th>Heure</th>
+                                    <th>Référence opérateur</th>
+                                    <th>Client final</th>
+                                    <th>Adresse</th>
+                                    <th>Acte</th>
+                                    <th>Tentative</th>
+                                    <th>État</th>
+                                    <th>Téléphone client</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="orders" t-as="order">
+                                    <td>
+                                        <span t-if="order.planned_datetime" t-out="order.planned_datetime.strftime('%H:%M')"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                    <td>
+                                        <span t-field="order.operator_ref"/>
+                                        <span t-if="order.is_reprise" class="badge text-bg-warning">reprise</span>
+                                    </td>
+                                    <td><span t-field="order.client_partner_id"/></td>
+                                    <td><span t-field="order.installation_address"/></td>
+                                    <td>
+                                        <span t-if="order.act_rate_id" t-out="order.act_rate_id.act_type_code"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                    <td><span t-field="order.attempt_number"/></td>
+                                    <td><span t-field="order.state"/></td>
+                                    <td>
+                                        <span t-if="order.client_partner_id.phone" t-field="order.client_partner_id.phone"/>
+                                        <span t-elif="order.client_partner_id.mobile" t-field="order.client_partner_id.mobile"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p class="mt-4">
+                            Nombre d'ordres : <span t-out="len(orders)"/>.
+                            Les lignes portant la mention « reprise » sont des ordres de reprise.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

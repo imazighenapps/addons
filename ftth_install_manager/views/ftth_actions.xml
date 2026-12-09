@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        All window actions live here, at the head of the view files.
+        They force no specific view (no view_id): view_mode ordering
+        selects list / kanban / calendar / form views by type, so there
+        is no forward reference to views loaded afterwards.
+        The client dashboard action lives in ftth_dashboard_views.xml,
+        loaded before the menus and after these actions.
+    -->
+
+    <record id="action_ftth_work_order" model="ir.actions.act_window">
+        <field name="name">Ordres de travail FTTH</field>
+        <field name="res_model">ftth.work.order</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez un ordre de travail FTTH</p>
+            <p>Importez ou saisissez la référence donneur d'ordre, le client final, la grille d'acte et la date planifiée, puis suivez l'ordre en liste, en kanban par état ou au calendrier.</p>
+        </field>
+    </record>
+
+    <record id="action_ftth_installation_report" model="ir.actions.act_window">
+        <field name="name">Rapports d'installation FTTH</field>
+        <field name="res_model">ftth.installation.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun rapport terrain</p>
+            <p>Les rapports se créent depuis un ordre en cours, via le bouton « Créer le rapport ». Un dossier complet (série ONT, fibres, mesures, photo, signature selon la grille) rend l'acte facturable.</p>
+        </field>
+    </record>
+
+    <record id="action_ftth_act_rate" model="ir.actions.act_window">
+        <field name="name">Grilles d'actes FTTH</field>
+        <field name="res_model">ftth.act.rate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez une grille d'actes</p>
+            <p>Définissez le prix par acte pour chaque donneur d'ordre, le prix de reprise et les preuves exigées : mesures, photo et signature.</p>
+        </field>
+    </record>
+
+    <record id="action_ftth_failure_reason" model="ir.actions.act_window">
+        <field name="name">Motifs d'échec FTTH</field>
+        <field name="res_model">ftth.failure.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez un motif d'échec</p>
+            <p>Chaque motif porte une imputabilité : donneur d'ordre, client ou installateur. Elle pilote la facturation de la reprise.</p>
+        </field>
+    </record>
+
+    <record id="action_ftth_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import CSV des ordres FTTH</field>
+        <field name="res_model">ftth.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p>Importez les ordres depuis un fichier CSV : choisissez le donneur d'ordre, mappez les colonnes, prévisualisez puis importez. Les références déjà connues sont rejetées ligne par ligne.</p>
+        </field>
+    </record>
+
+    <record id="action_ftth_route_sheet_wizard" model="ir.actions.act_window">
+        <field name="name">Feuille de route FTTH</field>
+        <field name="res_model">ftth.route_sheet.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p>Choisissez un technicien et une date pour imprimer sa feuille de route journalière.</p>
+        </field>
+    </record>
+</odoo>
