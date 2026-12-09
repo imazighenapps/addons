@@ -854,13 +854,20 @@ class TestDamageRestorationManager(TransactionCase):
     def test_at26_native_attachment(self):
         job = self._make_job()
         visit = self._make_visit(job)
-        attachment = self.env["ir.attachment"].create({
+        attachment_values = {
             "name": "photo-visite.txt",
             "res_model": "restoration.visit",
             "res_id": visit.id,
             "mimetype": "text/plain",
-            "datas": "aGVsbG8=",
-        })
+        }
+        # Odoo 20 removed the base64 'datas' field in favour of
+        # binary 'raw'; older versions only accept 'datas'.
+        if "raw" in self.env["ir.attachment"]._fields:
+            attachment_values["raw"] = b"hello"
+        else:
+            attachment_values["datas"] = "aGVsbG8="
+        attachment = self.env["ir.attachment"].create(
+            attachment_values)
         self.assertEqual(attachment.res_id, visit.id)
         linked = self.env["ir.attachment"].search([
             ("res_model", "=", "restoration.visit"),

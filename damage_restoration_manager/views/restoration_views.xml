@@ -80,19 +80,19 @@
                         <div class="oe_kanban_card oe_kanban_global_click">
                             <div class="o_kanban_record_top">
                                 <div class="o_kanban_record_headings">
-                                    <strong><t t-esc="record.name.value"/></strong>
+                                    <strong><field name="name"/></strong>
                                 </div>
                                 <div class="float-end">
-                                    <span class="badge text-bg-secondary" t-esc="record.stage.value"/>
+                                    <span class="badge text-bg-secondary" ><field name="stage"/></span>
                                 </div>
                             </div>
                             <div class="oe_kanban_details">
-                                <div><t t-esc="record.partner_id.value"/></div>
+                                <div><field name="partner_id"/></div>
                                 <div class="text-muted">
-                                    <t t-esc="record.incident_type.value"/> &#183; <t t-esc="record.urgency.value"/>
+                                    <field name="incident_type"/> &#183; <field name="urgency"/>
                                 </div>
                                 <div class="mt-1">
-                                    <span class="me-2"><t t-esc="record.active_placement_count.value"/> placement(s) actif(s)</span>
+                                    <span class="me-2"><field name="active_placement_count"/> placement(s) actif(s)</span>
                                     <field name="amount_to_invoice" widget="monetary"/>
                                 </div>
                             </div>
@@ -444,14 +444,14 @@
                         <div class="oe_kanban_card oe_kanban_global_click">
                             <div class="o_kanban_record_top">
                                 <div class="o_kanban_record_headings">
-                                    <strong><t t-esc="record.name.value"/></strong>
-                                    <div class="text-muted"><t t-esc="record.serial_number.value"/></div>
+                                    <strong><field name="name"/></strong>
+                                    <div class="text-muted"><field name="serial_number"/></div>
                                 </div>
                             </div>
                             <div class="oe_kanban_details">
-                                <div><t t-esc="record.category.value"/></div>
+                                <div><field name="category"/></div>
                                 <div class="text-muted">
-                                    <t t-esc="record.depot.value"/> &#183;
+                                    <field name="depot"/> &#183;
                                     <span t-if="record.is_available.value">Disponible</span>
                                 </div>
                             </div>
