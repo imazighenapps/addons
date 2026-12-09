@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Jeu démo déterministe (spec §16).
+             Dates relatives eval : datetime.now() (classe) ± timedelta ;
+             dates en .date().isoformat() ; datetimes bruts sans
+             .isoformat(). Un seul product.product service (template
+             auto-créé). Aucun account.move de démo. Partenaires avec
+             company_id explicite. Technicien démo = base.user_admin.
+             Ordres terminaux créés directement dans leur état final
+             avec rapports complets cohérents ; aucun enchaînement
+             d'actions métier en démo.
+             Dashboard attendu le jour de l'installation fraîche :
+             taux 1re visite 40.0 (2/5), pending 3 / 300.00,
+             overdue 1, échecs du mois 1 par imputabilité. -->
+
+        <!-- ============ Produit service unique ============ -->
+        <record id="product_ftth_install" model="product.product">
+            <field name="name">Acte FTTH — Installation</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="list_price">120.0</field>
+            <field name="default_code">FTTH-SVC-INSTALL</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- ============ Partenaires ============ -->
+        <record id="partner_operator_demo" model="res.partner">
+            <field name="name">Opérateur Fibre Démo</field>
+            <field name="is_company" eval="True"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="customer_rank">1</field>
+            <field name="email">ops@operateur-fibre-demo.example</field>
+        </record>
+        <record id="partner_client_demo_1" model="res.partner">
+            <field name="name">Client Démo 1</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="phone">+33 6 10 00 00 01</field>
+            <field name="street">12 rue des Lilas, 75011 Paris</field>
+        </record>
+        <record id="partner_client_demo_2" model="res.partner">
+            <field name="name">Client Démo 2</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="phone">+33 6 10 00 00 02</field>
+            <field name="street">48 avenue Victor Hugo, 69002 Lyon</field>
+        </record>
+        <record id="partner_client_demo_3" model="res.partner">
+            <field name="name">Client Démo 3</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="phone">+33 6 10 00 00 03</field>
+            <field name="street">3 place du Marché, 31000 Toulouse</field>
+        </record>
+        <record id="partner_client_demo_4" model="res.partner">
+            <field name="name">Client Démo 4</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="phone">+33 6 10 00 00 04</field>
+            <field name="street">27 rue Sainte-Catherine, 33000 Bordeaux</field>
+        </record>
+
+        <!-- ============ Grille tarifaire démo ============ -->
+        <record id="act_rate_ftth_install" model="ftth.act.rate">
+            <field name="name">Installation FTTH</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="act_type_code">FTTH-INSTALL</field>
+            <field name="product_id" ref="product_ftth_install"/>
+            <field name="unit_price">120.00</field>
+            <field name="reprise_price">60.00</field>
+            <field name="failure_penalty">0.00</field>
+            <field name="require_measure" eval="True"/>
+            <field name="require_photo" eval="True"/>
+            <field name="require_signature" eval="True"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- ============ Motifs d'échec démo ============ -->
+        <record id="failure_reseau_defaillant" model="ftth.failure.reason">
+            <field name="name">Réseau défaillant</field>
+            <field name="code">RESEAU-DEFAILLANT</field>
+            <field name="imputability">operator</field>
+            <field name="sequence">10</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="failure_absent_client" model="ftth.failure.reason">
+            <field name="name">Client absent</field>
+            <field name="code">ABSENT-CLIENT</field>
+            <field name="imputability">client</field>
+            <field name="sequence">20</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="failure_erreur_soudure" model="ftth.failure.reason">
+            <field name="name">Erreur de soudure</field>
+            <field name="code">ERREUR-SOUDURE</field>
+            <field name="imputability">installer</field>
+            <field name="sequence">30</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- ============ Photo démo (PNG 1×1) ============ -->
+        <record id="att_photo_demo" model="ir.attachment">
+            <field name="name">photo-demo.png</field>
+            <field name="type">binary</field>
+            <field name="datas">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=</field>
+        </record>
+
+        <!-- ============ Ordres démo (états finaux directs) ============ -->
+        <record id="order_demo_001" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-001</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_1"/>
+            <field name="installation_address">12 rue des Lilas, 75011 Paris</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now()"/>
+            <field name="state">completed</field>
+            <field name="attempt_number">1</field>
+            <field name="completed_datetime" eval="datetime.now()"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_002" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-002</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_2"/>
+            <field name="installation_address">48 avenue Victor Hugo, 69002 Lyon</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now()"/>
+            <field name="state">completed</field>
+            <field name="attempt_number">1</field>
+            <field name="completed_datetime" eval="datetime.now()"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_003" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-003</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_3"/>
+            <field name="installation_address">3 place du Marché, 31000 Toulouse</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now()"/>
+            <field name="state">failed</field>
+            <field name="attempt_number">1</field>
+            <field name="completed_datetime" eval="datetime.now()"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_004" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-004</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_4"/>
+            <field name="installation_address">27 rue Sainte-Catherine, 33000 Bordeaux</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now()"/>
+            <field name="state">failed</field>
+            <field name="attempt_number">1</field>
+            <field name="completed_datetime" eval="datetime.now()"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_005" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-005</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_1"/>
+            <field name="installation_address">12 rue des Lilas, 75011 Paris</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now()"/>
+            <field name="state">failed</field>
+            <field name="attempt_number">1</field>
+            <field name="completed_datetime" eval="datetime.now()"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_003_r1" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-003-R1</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_3"/>
+            <field name="installation_address">3 place du Marché, 31000 Toulouse</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now()"/>
+            <field name="state">completed</field>
+            <field name="attempt_number">2</field>
+            <field name="parent_order_id" ref="order_demo_003"/>
+            <field name="completed_datetime" eval="datetime.now()"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_006" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-006</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_2"/>
+            <field name="installation_address">48 avenue Victor Hugo, 69002 Lyon</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="state">assigned</field>
+            <field name="attempt_number">1</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="order_demo_007" model="ftth.work.order">
+            <field name="operator_ref">FTTH-DEMO-007</field>
+            <field name="partner_id" ref="partner_operator_demo"/>
+            <field name="client_partner_id" ref="partner_client_demo_4"/>
+            <field name="installation_address">27 rue Sainte-Catherine, 33000 Bordeaux</field>
+            <field name="act_rate_id" ref="act_rate_ftth_install"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="responsible_id" ref="base.user_admin"/>
+            <field name="planned_datetime" eval="datetime.now() + timedelta(days=1)"/>
+            <field name="state">planned</field>
+            <field name="attempt_number">1</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- ============ Rapports démo ============ -->
+        <record id="report_demo_001" model="ftth.installation.report">
+            <field name="work_order_id" ref="order_demo_001"/>
+            <field name="result">success</field>
+            <field name="ont_serial">ONT-DEMO-001</field>
+            <field name="fibers_spliced">2</field>
+            <field name="power_dbm">-19.20</field>
+            <field name="attenuation_db">0.90</field>
+            <field name="photo_attachment_ids" eval="[(6, 0, [ref('att_photo_demo')])]"/>
+            <field name="client_signatory_name">Client Démo 1</field>
+            <field name="signed_date" eval="(datetime.now()).date().isoformat()"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+        </record>
+        <record id="report_demo_002" model="ftth.installation.report">
+            <field name="work_order_id" ref="order_demo_002"/>
+            <field name="result">success</field>
+            <field name="ont_serial">ONT-DEMO-002</field>
+            <field name="fibers_spliced">2</field>
+            <field name="power_dbm">-18.40</field>
+            <field name="attenuation_db">0.80</field>
+            <field name="photo_attachment_ids" eval="[(6, 0, [ref('att_photo_demo')])]"/>
+            <field name="client_signatory_name">Client Démo 2</field>
+            <field name="signed_date" eval="(datetime.now()).date().isoformat()"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+        </record>
+        <record id="report_demo_003" model="ftth.installation.report">
+            <field name="work_order_id" ref="order_demo_003"/>
+            <field name="result">failure</field>
+            <field name="failure_reason_id" ref="failure_reseau_defaillant"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+        </record>
+        <record id="report_demo_004" model="ftth.installation.report">
+            <field name="work_order_id" ref="order_demo_004"/>
+            <field name="result">failure</field>
+            <field name="failure_reason_id" ref="failure_absent_client"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+        </record>
+        <record id="report_demo_005" model="ftth.installation.report">
+            <field name="work_order_id" ref="order_demo_005"/>
+            <field name="result">failure</field>
+            <field name="failure_reason_id" ref="failure_erreur_soudure"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+        </record>
+        <record id="report_demo_003_r1" model="ftth.installation.report">
+            <field name="work_order_id" ref="order_demo_003_r1"/>
+            <field name="result">success</field>
+            <field name="ont_serial">ONT-DEMO-003-R1</field>
+            <field name="fibers_spliced">2</field>
+            <field name="power_dbm">-17.90</field>
+            <field name="attenuation_db">0.70</field>
+            <field name="photo_attachment_ids" eval="[(6, 0, [ref('att_photo_demo')])]"/>
+            <field name="client_signatory_name">Client Démo 3</field>
+            <field name="signed_date" eval="(datetime.now()).date().isoformat()"/>
+            <field name="completed_by_id" ref="base.user_admin"/>
+        </record>
+    </data>
+</odoo>

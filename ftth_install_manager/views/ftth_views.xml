@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Views for ftth.* models.
+        Actions referenced by expansion below are defined in
+        ftth_actions.xml, loaded before this file.
+        Workflow buttons use simple invisible expressions per state.
+        Manager group: ftth_install_manager.group_manager (validate, invoice, cancel,
+        reprise, planning). Assigned-technician actions also accept
+        the manager via the technician+manager groups list.
+    -->
+
+    <!-- ============================ ftth.work.order ============================ -->
+
+    <record id="view_ftth_work_order_list" model="ir.ui.view">
+        <field name="name">ftth.work.order.list</field>
+        <field name="model">ftth.work.order</field>
+        <field name="arch" type="xml">
+            <list string="Ordres de travail FTTH">
+                <header>
+                    <button name="%(action_ftth_import_wizard)d" type="action"
+                        string="Import CSV" class="btn-primary"
+                        groups="ftth_install_manager.group_manager"/>
+                    <button name="%(action_ftth_route_sheet_wizard)d" type="action"
+                        string="Feuille de route"
+                        groups="ftth_install_manager.group_manager"/>
+                </header>
+                <field name="name"/>
+                <field name="operator_ref"/>
+                <field name="partner_id"/>
+                <field name="client_partner_id"/>
+                <field name="act_rate_id"/>
+                <field name="user_id"/>
+                <field name="scheduled_date"/>
+                <field name="state" widget="badge"/>
+                <field name="attempt_number"/>
+                <field name="billable_amount"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ftth_work_order_form" model="ir.ui.view">
+        <field name="name">ftth.work.order.form</field>
+        <field name="model">ftth.work.order</field>
+        <field name="arch" type="xml">
+            <form string="Ordre de travail FTTH">
+                <header>
+                    <button name="action_plan" type="object" string="Planifier"
+                        class="btn-primary" invisible="state != 'draft'"
+                        groups="ftth_install_manager.group_manager"/>
+                    <button name="action_assign" type="object" string="Assigner"
+                        class="btn-primary" invisible="state != 'planned'"
+                        groups="ftth_install_manager.group_manager"/>
+                    <button name="action_start" type="object" string="Démarrer"
+                        class="btn-primary" invisible="state != 'assigned'"
+                        groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager"/>
+                    <button name="action_create_report" type="object" string="Créer le rapport"
+                        invisible="state != 'in_progress'"
+                        groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager"/>
+                    <button name="action_complete_success" type="object" string="Terminer : succès"
+                        class="btn-primary" invisible="state != 'in_progress'"
+                        groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager"/>
+                    <button name="action_complete_failure" type="object" string="Terminer : échec"
+                        invisible="state != 'in_progress'"
+                        groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager"/>
+                    <button name="action_create_reprise" type="object" string="Créer une reprise"
+                        class="btn-primary" invisible="state != 'failed'"
+                        groups="ftth_install_manager.group_manager"/>
+                    <button name="action_validate" type="object" string="Valider"
+                        class="btn-primary" invisible="state != 'completed'"
+                        groups="ftth_install_manager.group_manager"/>
+                    <button name="action_mark_invoiced" type="object" string="Marquer facturé"
+                        class="btn-primary" invisible="state != 'validated'"
+                        groups="ftth_install_manager.group_manager"/>
+                    <button name="action_print_report" type="object" string="Imprimer le rapport"
+                        invisible="report_id == False"
+                        groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                        class="btn-danger" groups="ftth_install_manager.group_manager"
+                        invisible="state in ('completed', 'failed', 'validated', 'invoiced', 'cancelled')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_report" type="object"
+                            class="oe_stat_button" icon="fa-file-text-o"
+                            invisible="report_id == False"
+                            groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Rapport</span>
+                            </div>
+                        </button>
+                        <button name="action_open_invoice" type="object"
+                            class="oe_stat_button" icon="fa-file-invoice"
+                            invisible="invoice_move_id == False"
+                            groups="ftth_install_manager.group_manager">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Facture</span>
+                            </div>
+                        </button>
+                        <button name="action_create_reprise" type="object"
+                            class="oe_stat_button" icon="fa-clone"
+                            invisible="state != 'failed'"
+                            groups="ftth_install_manager.group_manager">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Reprise</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Annulé" bg_color="bg-danger"
+                        invisible="state != 'cancelled'"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="name" readonly="1"/>
+                    <group string="Identité">
+                        <group>
+                            <field name="operator_ref"/>
+                            <field name="partner_id"/>
+                            <field name="client_partner_id"/>
+                        </group>
+                        <group>
+                            <field name="installation_address"/>
+                        </group>
+                    </group>
+                    <group string="Affectation">
+                        <group>
+                            <field name="act_rate_id"
+                                domain="[('partner_id', '=', partner_id), ('active', '=', True)]"/>
+                            <field name="user_id" domain="[('share', '=', False)]"/>
+                            <field name="assistant_user_id" domain="[('share', '=', False)]"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group>
+                            <field name="planned_datetime"/>
+                            <field name="scheduled_date" readonly="1"/>
+                            <field name="date_start" readonly="1"/>
+                            <field name="date_stop" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Suivi">
+                        <group>
+                            <field name="attempt_number" readonly="1"/>
+                            <field name="is_reprise" readonly="1"/>
+                            <field name="parent_order_id" readonly="1"/>
+                            <field name="child_order_ids" readonly="1"/>
+                            <field name="report_id" readonly="1"/>
+                            <field name="report_imputability" readonly="1"
+                                invisible="report_imputability == False"/>
+                            <field name="failure_reason_id" readonly="1"
+                                invisible="failure_reason_id == False"/>
+                        </group>
+                        <group>
+                            <field name="billable_amount" readonly="1"/>
+                            <field name="billed_amount" readonly="1"/>
+                            <field name="invoice_move_id" readonly="1"/>
+                            <field name="invoice_line_id" readonly="1"/>
+                            <field name="completed_datetime" readonly="1"/>
+                            <field name="completed_date" readonly="1"/>
+                            <field name="validated_datetime" readonly="1"/>
+                            <field name="invoiced_datetime" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Annulation et notes">
+                        <field name="cancellation_reason"/>
+                        <field name="notes"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ftth_work_order_kanban" model="ir.ui.view">
+        <field name="name">ftth.work.order.kanban</field>
+        <field name="model">ftth.work.order</field>
+        <field name="arch" type="xml">
+            <kanban string="Ordres de travail FTTH" default_group_by="state">
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card">
+                            <div class="oe_kanban_content">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="operator_ref"/></strong>
+                                    <span class="badge text-bg-secondary">
+                                        <field name="attempt_number"/>
+                                    </span>
+                                </div>
+                                <div><field name="client_partner_id"/></div>
+                                <div class="text-truncate text-muted small">
+                                    <field name="installation_address"/>
+                                </div>
+                                <div class="d-flex justify-content-between mt-1">
+                                    <span><field name="user_id"/></span>
+                                    <span><field name="scheduled_date"/></span>
+                                </div>
+                                <div class="mt-1">
+                                    <span class="badge text-bg-warning">
+                                        <field name="is_reprise"/>
+                                    </span>
+                                    <field name="name"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_ftth_work_order_calendar" model="ir.ui.view">
+        <field name="name">ftth.work.order.calendar</field>
+        <field name="model">ftth.work.order</field>
+        <field name="arch" type="xml">
+            <calendar string="Ordres de travail FTTH"
+                date_start="date_start" date_stop="date_stop"
+                color="user_id" mode="month">
+                <field name="name"/>
+                <field name="operator_ref"/>
+                <field name="partner_id"/>
+                <field name="client_partner_id"/>
+                <field name="user_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_ftth_work_order_search" model="ir.ui.view">
+        <field name="name">ftth.work.order.search</field>
+        <field name="model">ftth.work.order</field>
+        <field name="arch" type="xml">
+            <search string="Ordres de travail FTTH">
+                <field name="name"/>
+                <field name="operator_ref"/>
+                <field name="partner_id"/>
+                <field name="client_partner_id"/>
+                <field name="act_rate_id"/>
+                <field name="user_id"/>
+                <field name="scheduled_date"/>
+                <filter name="to_validate" string="À valider"
+                    domain="[('state', '=', 'completed')]"/>
+                <filter name="failed" string="Échec"
+                    domain="[('state', '=', 'failed')]"/>
+                <filter name="my_orders" string="Mes ordres"
+                    domain="[('user_id', '=', uid)]"/>
+                <filter name="reprises" string="Reprises"
+                    domain="[('is_reprise', '=', True)]"/>
+                    <filter name="group_partner" string="Donneur d'ordre"
+                        context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_technician" string="Technicien"
+                        context="{'group_by': 'user_id'}"/>
+                    <filter name="group_state" string="État"
+                        context="{'group_by': 'state'}"/>
+                    <filter name="group_planned" string="Date planifiée"
+                        context="{'group_by': 'scheduled_date'}"/>
+                
+            </search>
+        </field>
+    </record>
+
+    <!-- ======================= ftth.installation.report ======================= -->
+
+    <record id="view_ftth_installation_report_list" model="ir.ui.view">
+        <field name="name">ftth.installation.report.list</field>
+        <field name="model">ftth.installation.report</field>
+        <field name="arch" type="xml">
+            <list string="Rapports d'installation FTTH">
+                <field name="work_order_id"/>
+                <field name="partner_id"/>
+                <field name="result"/>
+                <field name="failure_reason_id"/>
+                <field name="imputability"/>
+                <field name="ont_serial"/>
+                <field name="fibers_spliced"/>
+                <field name="is_complete"/>
+                <field name="signed_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ftth_installation_report_form" model="ir.ui.view">
+        <field name="name">ftth.installation.report.form</field>
+        <field name="model">ftth.installation.report</field>
+        <field name="arch" type="xml">
+            <form string="Rapport d'installation FTTH">
+                <header>
+                    <button name="action_print_report" type="object"
+                        string="Imprimer le rapport" class="btn-primary"
+                        invisible="is_complete == False"
+                        groups="ftth_install_manager.group_technician,ftth_install_manager.group_manager"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <group string="Intervention">
+                        <group>
+                            <field name="work_order_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="is_complete" readonly="1"/>
+                            <field name="completed_by_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Résultat">
+                        <group>
+                            <field name="result"/>
+                            <field name="failure_reason_id"
+                                domain="[('active', '=', True)]"
+                                invisible="result != 'failure'"
+                                required="result == 'failure'"/>
+                        </group>
+                        <group>
+                            <field name="imputability" readonly="1"
+                                invisible="result != 'failure'"/>
+                        </group>
+                    </group>
+                    <group string="Matériel installé">
+                        <group>
+                            <field name="ont_product_id"/>
+                            <field name="ont_serial"/>
+                        </group>
+                        <group>
+                            <field name="fibers_spliced"/>
+                        </group>
+                    </group>
+                    <group string="Mesures">
+                        <group>
+                            <field name="power_dbm"/>
+                        </group>
+                        <group>
+                            <field name="attenuation_db"/>
+                        </group>
+                    </group>
+                    <group string="Signature client">
+                        <group>
+                            <field name="client_signatory_name"/>
+                        </group>
+                        <group>
+                            <field name="signed_date"/>
+                        </group>
+                    </group>
+                    <group string="Photos et fichier de test">
+                        <group string="Photos">
+                            <field name="photo_attachment_ids"
+                                widget="many2many_binary"/>
+                        </group>
+                        <group string="Fichier de test">
+                            <field name="test_attachment_ids"
+                                widget="many2many_binary"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ftth_installation_report_search" model="ir.ui.view">
+        <field name="name">ftth.installation.report.search</field>
+        <field name="model">ftth.installation.report</field>
+        <field name="arch" type="xml">
+            <search string="Rapports d'installation FTTH">
+                <field name="work_order_id"/>
+                <field name="partner_id"/>
+                <field name="ont_serial"/>
+                <field name="result"/>
+                <filter name="complete" string="Complets"
+                    domain="[('is_complete', '=', True)]"/>
+                <filter name="success" string="Succès"
+                    domain="[('result', '=', 'success')]"/>
+                <filter name="failure" string="Échecs"
+                    domain="[('result', '=', 'failure')]"/>
+                    <filter name="group_result" string="Résultat"
+                        context="{'group_by': 'result'}"/>
+                    <filter name="group_reason" string="Motif d'échec"
+                        context="{'group_by': 'failure_reason_id'}"/>
+                    <filter name="group_partner" string="Donneur d'ordre"
+                        context="{'group_by': 'partner_id'}"/>
+                
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================ ftth.act.rate ============================ -->
+
+    <record id="view_ftth_act_rate_list" model="ir.ui.view">
+        <field name="name">ftth.act.rate.list</field>
+        <field name="model">ftth.act.rate</field>
+        <field name="arch" type="xml">
+            <list string="Grilles d'actes FTTH">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="act_type_code"/>
+                <field name="product_id"/>
+                <field name="unit_price"/>
+                <field name="reprise_price"/>
+                <field name="failure_penalty"/>
+                <field name="require_measure"/>
+                <field name="require_photo"/>
+                <field name="require_signature"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ftth_act_rate_form" model="ir.ui.view">
+        <field name="name">ftth.act.rate.form</field>
+        <field name="model">ftth.act.rate</field>
+        <field name="arch" type="xml">
+            <form string="Grille d'actes FTTH">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group string="Acte et donneur d'ordre">
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="act_type_code"/>
+                        </group>
+                        <group>
+                            <field name="product_id"
+                                domain="[('type', '=', 'service'), ('sale_ok', '=', True)]"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Tarifs">
+                        <group>
+                            <field name="unit_price"/>
+                            <field name="reprise_price"/>
+                        </group>
+                        <group>
+                            <field name="failure_penalty"/>
+                        </group>
+                    </group>
+                    <group string="Preuves exigées">
+                        <field name="require_measure"/>
+                        <field name="require_photo"/>
+                        <field name="require_signature"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ftth_act_rate_search" model="ir.ui.view">
+        <field name="name">ftth.act.rate.search</field>
+        <field name="model">ftth.act.rate</field>
+        <field name="arch" type="xml">
+            <search string="Grilles d'actes FTTH">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="act_type_code"/>
+                <field name="product_id"/>
+                <filter name="active_only" string="Actives"
+                    domain="[('active', '=', True)]"/>
+                    <filter name="group_partner" string="Donneur d'ordre"
+                        context="{'group_by': 'partner_id'}"/>
+                
+            </search>
+        </field>
+    </record>
+
+    <!-- ========================= ftth.failure.reason ========================= -->
+
+    <record id="view_ftth_failure_reason_list" model="ir.ui.view">
+        <field name="name">ftth.failure.reason.list</field>
+        <field name="model">ftth.failure.reason</field>
+        <field name="arch" type="xml">
+            <list string="Motifs d'échec FTTH">
+                <field name="sequence"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="imputability"/>
+                <field name="description"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ftth_failure_reason_form" model="ir.ui.view">
+        <field name="name">ftth.failure.reason.form</field>
+        <field name="model">ftth.failure.reason</field>
+        <field name="arch" type="xml">
+            <form string="Motif d'échec FTTH">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <group string="Motif">
+                        <group>
+                            <field name="sequence"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="imputability"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ftth_failure_reason_search" model="ir.ui.view">
+        <field name="name">ftth.failure.reason.search</field>
+        <field name="model">ftth.failure.reason</field>
+        <field name="arch" type="xml">
+            <search string="Motifs d'échec FTTH">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="imputability"/>
+                <filter name="active_only" string="Actifs"
+                    domain="[('active', '=', True)]"/>
+                    <filter name="group_imputability" string="Imputabilité"
+                        context="{'group_by': 'imputability'}"/>
+                
+            </search>
+        </field>
+    </record>
+
+    <!-- ========================== ftth.import.wizard ========================== -->
+
+    <record id="view_ftth_import_wizard_form" model="ir.ui.view">
+        <field name="name">ftth.import.wizard.form</field>
+        <field name="model">ftth.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import CSV des ordres FTTH">
+                <header>
+                    <button name="action_preview" type="object" string="Prévisualiser"
+                        class="btn-secondary"/>
+                    <button name="action_import" type="object" string="Importer"
+                        class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group string="Fichier et donneur d'ordre">
+                        <group>
+                            <field name="company_id"/>
+                            <field name="partner_id"/>
+                            <field name="separator"/>
+                        </group>
+                        <group>
+                            <field name="data" filename="filename"/>
+                            <field name="filename"/>
+                        </group>
+                    </group>
+                    <group string="Mapping des colonnes">
+                        <group>
+                            <field name="map_operator_ref"/>
+                            <field name="map_client_name"/>
+                            <field name="map_client_phone"/>
+                            <field name="map_installation_address"/>
+                        </group>
+                        <group>
+                            <field name="map_act_type_code"/>
+                            <field name="map_planned_datetime"/>
+                            <field name="map_user_name"/>
+                            <field name="map_notes"/>
+                        </group>
+                    </group>
+                    <group string="Aperçu et résultat">
+                        <group>
+                            <field name="preview_headers" readonly="1"/>
+                            <field name="preview_line_count" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="imported_count" readonly="1"/>
+                            <field name="error_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Rapport d'erreurs">
+                        <field name="error_report" readonly="1"/>
+                        <field name="created_order_ids" readonly="1"
+                            widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ======================== ftth.route_sheet.wizard ======================== -->
+
+    <record id="view_ftth_route_sheet_wizard_form" model="ir.ui.view">
+        <field name="name">ftth.route_sheet.wizard.form</field>
+        <field name="model">ftth.route_sheet.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Feuille de route FTTH">
+                <header>
+                    <button name="action_print_route" type="object" string="Imprimer"
+                        class="btn-primary"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <group string="Feuille de route">
+                        <field name="user_id" domain="[('share', '=', False)]"/>
+                        <field name="sheet_date"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

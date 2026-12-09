@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Loaded last. Menu action attributes use plain xmlids.
+        CSV import and route sheet wizards are manager-only
+        (spec section 7.2); other entries stay visible to technicians.
+    -->
+    <menuitem id="menu_root" name="FTTH" sequence="90"
+        web_icon="ftth_install_manager,static/description/icon.png"/>
+
+    <menuitem id="menu_ftth_dashboard" name="Tableau de bord"
+        parent="menu_root" action="action_ftth_dashboard" sequence="5"/>
+
+    <menuitem id="menu_ftth_work_order" name="Ordres de travail"
+        parent="menu_root" action="action_ftth_work_order" sequence="10"/>
+
+    <menuitem id="menu_ftth_import_wizard" name="Import CSV"
+        parent="menu_root" action="action_ftth_import_wizard" sequence="20"
+        groups="ftth_install_manager.group_manager"/>
+
+    <menuitem id="menu_ftth_route_sheet" name="Feuille de route"
+        parent="menu_root" action="action_ftth_route_sheet_wizard" sequence="30"
+        groups="ftth_install_manager.group_manager"/>
+
+    <menuitem id="menu_ftth_act_rate" name="Grilles d'actes"
+        parent="menu_root" action="action_ftth_act_rate" sequence="40"/>
+
+    <menuitem id="menu_ftth_failure_reason" name="Motifs d'échec"
+        parent="menu_root" action="action_ftth_failure_reason" sequence="50"/>
+</odoo>

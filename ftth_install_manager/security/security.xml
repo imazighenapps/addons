@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groupes SANS category_id (standard maison) ; sur Odoo 18 le
+         champ membres de res.groups est « users ». Le manager n'est
+         PAS implicite du groupe technicien : les règles sont
+         disjointes (manager = tout via sa règle company,
+         technicien = ses propres ordres). base.user_admin est
+         assigné au groupe manager ; base.user_root (archivé) n'est
+         jamais utilisé. -->
+    <record id="group_technician" model="res.groups">
+        <field name="name">Technicien FTTH</field>
+        <field name="comment">Technicien terrain : voit et traite ses seuls ordres assignés, saisit ses rapports d'installation.</field>
+    </record>
+
+    <record id="group_manager" model="res.groups">
+        <field name="name">Responsable FTTH</field>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="comment">Bureau/dispatch : voit tous les ordres de ses sociétés, valide les dossiers, crée les brouillons de facture, gère grilles, motifs et imports.</field>
+    </record>
+</odoo>
