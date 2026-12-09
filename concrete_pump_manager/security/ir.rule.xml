@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Per-group rules (not global): a global company rule alone
+         would make the operator "own records" restriction useless.
+         Manager implies dispatcher+operator, so the union of the
+         company rule keeps managers fully operational. -->
+    <record id="rule_concrete_pump_company" model="ir.rule">
+        <field name="name">Concrete Pump — pompes : multi-société</field>
+        <field name="model_id" ref="model_concrete_pump"/>
+        <field name="groups" eval="[(4, ref('group_manager')), (4, ref('group_dispatcher')), (4, ref('group_operator'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_concrete_booking_company" model="ir.rule">
+        <field name="name">Concrete Pump — bookings : multi-société (manager/dispatcher)</field>
+        <field name="model_id" ref="model_concrete_booking"/>
+        <field name="groups" eval="[(4, ref('group_manager')), (4, ref('group_dispatcher'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_concrete_booking_operator_own" model="ir.rule">
+        <field name="name">Concrete Pump — bookings opérateur : ses propres</field>
+        <field name="model_id" ref="model_concrete_booking"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('operator_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_concrete_intervention_company" model="ir.rule">
+        <field name="name">Concrete Pump — tickets : multi-société (manager/dispatcher)</field>
+        <field name="model_id" ref="model_concrete_intervention"/>
+        <field name="groups" eval="[(4, ref('group_manager')), (4, ref('group_dispatcher'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_concrete_intervention_operator_own" model="ir.rule">
+        <field name="name">Concrete Pump — tickets opérateur : ses propres</field>
+        <field name="model_id" ref="model_concrete_intervention"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('operator_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_concrete_waiting_company" model="ir.rule">
+        <field name="name">Concrete Pump — attentes : multi-société via ticket (manager/dispatcher)</field>
+        <field name="model_id" ref="model_concrete_intervention_waiting"/>
+        <field name="groups" eval="[(4, ref('group_manager')), (4, ref('group_dispatcher'))]"/>
+        <field name="domain_force">[('intervention_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_concrete_waiting_operator_own" model="ir.rule">
+        <field name="name">Concrete Pump — attentes opérateur : via ticket propre</field>
+        <field name="model_id" ref="model_concrete_intervention_waiting"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('intervention_id.operator_id', '=', user.id)]</field>
+    </record>
+</odoo>

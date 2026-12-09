@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Concrete pump ================= -->
+
+    <record id="view_concrete_pump_list" model="ir.ui.view">
+        <field name="name">concrete.pump.list</field>
+        <field name="model">concrete.pump</field>
+        <field name="arch" type="xml">
+            <list string="Concrete Pumps"
+                decoration-success="status == 'available'"
+                decoration-info="status == 'on_job'"
+                decoration-warning="status == 'workshop'">
+                <field name="name"/>
+                <field name="type"/>
+                <field name="status" widget="badge"/>
+                <field name="depot_id" optional="show"/>
+                <field name="vehicle_registration" optional="hide"/>
+                <field name="max_reach_m" optional="show"/>
+                <field name="nominal_flow_m3h" optional="hide"/>
+                <field name="current_engine_hours" optional="show"/>
+                <field name="hourly_rate" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_concrete_pump_kanban" model="ir.ui.view">
+        <field name="name">concrete.pump.kanban</field>
+        <field name="model">concrete.pump</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="type"/>
+                <field name="status"/>
+                <field name="depot_id"/>
+                <field name="current_engine_hours"/>
+                <field name="maintenance_threshold_hours"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="name"/></strong>
+                            <field name="status" widget="badge"/>
+                        </div>
+                        <div class="text-muted"><field name="type"/> &#8226; <field name="depot_id"/></div>
+                        <div><field name="current_engine_hours"/> h</div>
+                        <div class="text-muted"><field name="maintenance_threshold_hours"/> h</div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_concrete_pump_form" model="ir.ui.view">
+        <field name="name">concrete.pump.form</field>
+        <field name="model">concrete.pump</field>
+        <field name="arch" type="xml">
+            <form string="Concrete Pump">
+                <header>
+                    <button name="action_set_workshop" type="object" string="Send to workshop" class="btn-primary"
+                        invisible="status == 'workshop'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="action_set_available" type="object" string="Back to available" class="btn-primary"
+                        invisible="status == 'available'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <field name="status" widget="statusbar" readonly="1" statusbar_visible="available,on_job,workshop"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_concrete_booking)d" type="action" class="oe_stat_button" icon="fa-calendar"
+                            context="{'search_default_pump_id': id}">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Bookings</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="type"/>
+                            <field name="depot_id" domain="[('is_company','=',True)]"/>
+                            <field name="vehicle_registration"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Capacity">
+                            <field name="max_reach_m"/>
+                            <field name="nominal_flow_m3h"/>
+                        </group>
+                    </group>
+                    <group string="Pricing">
+                        <group>
+                            <field name="hourly_rate"/>
+                            <field name="min_billable_hours"/>
+                            <field name="billable_rounding_hours"/>
+                            <field name="waiting_rate_per_hour"/>
+                            <field name="waiting_free_minutes"/>
+                            <field name="service_product_id" domain="[('type','=','service')]"/>
+                        </group>
+                        <group>
+                            <field name="transport_rate_per_km"/>
+                            <field name="cleaning_fee_outside_depot"/>
+                            <field name="night_surcharge_pct"/>
+                            <field name="weekend_surcharge_pct"/>
+                            <field name="night_start_hour"/>
+                            <field name="night_end_hour"/>
+                        </group>
+                    </group>
+                    <group string="Maintenance">
+                        <field name="current_engine_hours" groups="concrete_pump_manager.group_manager"/>
+                        <field name="maintenance_threshold_hours"/>
+                        <div class="text-muted">Enter a threshold above zero to get a review reminder when the engine counter reaches it.</div>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_concrete_pump_search" model="ir.ui.view">
+        <field name="name">concrete.pump.search</field>
+        <field name="model">concrete.pump</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="depot_id"/>
+                <field name="vehicle_registration"/>
+                <separator/>
+                <filter name="f_available" string="Available" domain="[('status','=','available')]"/>
+                <filter name="f_on_job" string="On job" domain="[('status','=','on_job')]"/>
+                <filter name="f_workshop" string="Workshop" domain="[('status','=','workshop')]"/>
+                <group>
+                    <filter name="g_status" string="Status" context="{'group_by':'status'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by':'type'}"/>
+                    <filter name="g_depot" string="Depot" context="{'group_by':'depot_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

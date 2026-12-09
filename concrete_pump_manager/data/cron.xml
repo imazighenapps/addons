@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Daily crons, house schema: no legacy call-count fields,
+             relative nextcall eval, internal root user. -->
+        <record id="cron_unsigned_tickets" model="ir.cron">
+            <field name="name">Concrete Pump Manager — Tickets non signés J+1</field>
+            <field name="model_id" ref="model_concrete_intervention"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_create_unsigned_tickets()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(days=1)).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="cron_maintenance_alerts" model="ir.cron">
+            <field name="name">Concrete Pump Manager — Alertes révision pompes</field>
+            <field name="model_id" ref="model_concrete_pump"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_create_maintenance_alerts()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(days=1)).replace(hour=7, minute=30, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
