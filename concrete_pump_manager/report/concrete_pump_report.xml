@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_intervention_ticket" model="ir.actions.report">
+        <field name="name">Concrete pumping intervention ticket</field>
+        <field name="model">concrete.intervention</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">concrete_pump_manager.report_intervention_ticket_template</field>
+        <field name="print_report_name">'Concrete pumping ticket - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_concrete_intervention"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_intervention_ticket_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Intervention ticket &#8212; concrete pumping</h2>
+                        <p class="mb-0"><span t-field="doc.name"/></p>
+                        <p t-if="doc.state != 'signed'" class="text-danger fw-bold">DRAFT &#8212; UNSIGNED</p>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Client &amp; site</strong>
+                                <div><span t-field="doc.partner_id"/></div>
+                                <div><span t-field="doc.site_name"/></div>
+                                <div><span t-field="doc.site_address"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Pump &amp; operator</strong>
+                                <div><span t-field="doc.pump_id"/> &#8212; <span t-field="doc.pump_id.type"/></div>
+                                <div>Max. reach: <span t-field="doc.pump_id.max_reach_m"/> m &#8226; Nominal flow: <span t-field="doc.pump_id.nominal_flow_m3h"/> m&#179;/h</div>
+                                <div>Registration: <span t-field="doc.pump_id.vehicle_registration"/></div>
+                                <div>Operator: <span t-field="doc.operator_id"/></div>
+                                <div>Engine counter: <span t-field="doc.engine_hours_start"/> &#8594; <span t-field="doc.engine_hours_end"/> h</div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">Timeline</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr><td>Arrival</td><td><span t-field="doc.arrival_time"/></td></tr>
+                                <tr><td>Pumping start</td><td><span t-field="doc.pumping_start"/></td></tr>
+                                <tr><td>Pumping end</td><td><span t-field="doc.pumping_end"/></td></tr>
+                                <tr><td>Return to depot</td><td><span t-field="doc.return_depot_time"/></td></tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Production &amp; waiting</h4>
+                        <p>Pumped volume: <span t-field="doc.pumped_volume_m3"/> m&#179; &#8226; Transport (round trip): <span t-field="doc.transport_distance_km"/> km</p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Start</th><th>End</th><th>Duration (h)</th><th>Cause</th><th>Note</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.waiting_line_ids" t-as="line">
+                                    <td><span t-field="line.start_datetime"/></td>
+                                    <td><span t-field="line.end_datetime"/></td>
+                                    <td><span t-field="line.duration_hours"/></td>
+                                    <td><span t-field="line.cause"/></td>
+                                    <td><span t-field="line.note"/></td>
+                                </tr>
+                                <tr t-if="doc.waiting_line_ids.ids == []">
+                                    <td colspan="5" class="text-muted">No waiting segment recorded.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Cleaning</h4>
+                        <p>Location: <span t-field="doc.cleaning_location"/> &#8226; Outside-depot fee: <span t-field="doc.final_cleaning_amount"/></p>
+
+                        <h4 class="mt-4">Billable calculation</h4>
+                        <div style="white-space:pre-line;"><span t-field="doc.final_pricing_summary"/></div>
+                        <table class="table table-sm mt-3">
+                            <thead>
+                                <tr><th>Component</th><th class="text-end">Amount (<span t-out="doc.company_id.currency_id.symbol"/>)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Pumping hours: <span t-field="doc.final_billable_hours"/> h</td>
+                                    <td class="text-end"><span t-field="doc.final_billable_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Waiting (billable): <span t-field="doc.final_waiting_billable_hours"/> h</td>
+                                    <td class="text-end"><span t-field="doc.final_waiting_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Transport: <span t-field="doc.transport_distance_km"/> km</td>
+                                    <td class="text-end"><span t-field="doc.final_transport_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Cleaning (outside depot)</td>
+                                    <td class="text-end"><span t-field="doc.final_cleaning_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span t-if="doc.final_surcharge_kind == 'night'">Night surcharge (<span t-field="doc.final_surcharge_pct"/> %)</span>
+                                        <span t-if="doc.final_surcharge_kind == 'weekend'">Weekend surcharge (<span t-field="doc.final_surcharge_pct"/> %)</span>
+                                        <span t-if="doc.final_surcharge_kind == ''">Surcharge</span>
+                                    </td>
+                                    <td class="text-end"><span t-field="doc.final_surcharge_amount"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end"><span t-field="doc.final_total_amount"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <strong>Operator</strong>
+                                <div t-if="doc.operator_signature_name"><span t-field="doc.operator_signature_name"/> &#8212; <span t-field="doc.operator_signature_at"/></div>
+                                <div t-else="" class="text-muted">Unsigned</div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Site / customer</strong>
+                                <div t-if="doc.site_signature_name"><span t-field="doc.site_signature_name"/> &#8212; <span t-field="doc.site_signature_at"/></div>
+                                <div t-else="" class="text-muted">Unsigned</div>
+                            </div>
+                        </div>
+
+                        <p class="mt-4 text-muted">Document generated by Concrete Pump Manager. Signatures are typed names, with a receipt time when signing happened.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_concrete_pump_manager,concrete.pump manager,concrete.pump,concrete_pump_manager.group_manager,crud,"[('company_id', 'in', company_ids)]"
+access_concrete_pump_dispatcher,concrete.pump dispatcher,concrete.pump,concrete_pump_manager.group_dispatcher,ru,"[('company_id', 'in', company_ids)]"
+access_concrete_pump_operator,concrete.pump operator,concrete.pump,concrete_pump_manager.group_operator,r,"[('company_id', 'in', company_ids)]"
+access_concrete_booking_manager,concrete.booking manager,concrete.booking,concrete_pump_manager.group_manager,crud,"[('company_id', 'in', company_ids)]"
+access_concrete_booking_dispatcher,concrete.booking dispatcher,concrete.booking,concrete_pump_manager.group_dispatcher,cru,"[('company_id', 'in', company_ids)]"
+access_concrete_booking_operator,concrete.booking operator,concrete.booking,concrete_pump_manager.group_operator,r,"[('operator_id', '=', user.id)]"
+access_concrete_intervention_manager,concrete.intervention manager,concrete.intervention,concrete_pump_manager.group_manager,crud,"[('company_id', 'in', company_ids)]"
+access_concrete_intervention_dispatcher,concrete.intervention dispatcher,concrete.intervention,concrete_pump_manager.group_dispatcher,cru,"[('company_id', 'in', company_ids)]"
+access_concrete_intervention_operator,concrete.intervention operator,concrete.intervention,concrete_pump_manager.group_operator,cru,"[('operator_id', '=', user.id)]"
+access_concrete_intervention_waiting_manager,concrete.intervention.waiting manager,concrete.intervention.waiting,concrete_pump_manager.group_manager,crud,"[('intervention_id.company_id', 'in', company_ids)]"
+access_concrete_intervention_waiting_dispatcher,concrete.intervention.waiting dispatcher,concrete.intervention.waiting,concrete_pump_manager.group_dispatcher,cru,"[('intervention_id.company_id', 'in', company_ids)]"
+access_concrete_intervention_waiting_operator,concrete.intervention.waiting operator,concrete.intervention.waiting,concrete_pump_manager.group_operator,cru,"[('intervention_id.operator_id', '=', user.id)]"
