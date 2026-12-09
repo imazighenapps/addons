@@ -79,6 +79,9 @@ class FtthImportWizard(models.TransientModel):
     # ------------------------------------------------------------------
     def _decode_csv_text(self):
         raw = self.data or b''
+        # Odoo 20: Binary values are BinaryValue proxies; unwrap to bytes
+        if hasattr(raw, 'content'):
+            raw = raw.content
         if isinstance(raw, str):
             raw = raw.encode('utf-8')
         # Le champ Binary peut rendre le contenu brut ou son base64

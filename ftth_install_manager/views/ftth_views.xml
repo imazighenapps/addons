@@ -244,7 +244,6 @@
                     domain="[('user_id', '=', uid)]"/>
                 <filter name="reprises" string="Reprises"
                     domain="[('is_reprise', '=', True)]"/>
-                <group string="Regrouper par">
                     <filter name="group_partner" string="Donneur d'ordre"
                         context="{'group_by': 'partner_id'}"/>
                     <filter name="group_technician" string="Technicien"
@@ -253,7 +252,7 @@
                         context="{'group_by': 'state'}"/>
                     <filter name="group_planned" string="Date planifiée"
                         context="{'group_by': 'scheduled_date'}"/>
-                </group>
+                
             </search>
         </field>
     </record>
@@ -373,14 +372,13 @@
                     domain="[('result', '=', 'success')]"/>
                 <filter name="failure" string="Échecs"
                     domain="[('result', '=', 'failure')]"/>
-                <group string="Regrouper par">
                     <filter name="group_result" string="Résultat"
                         context="{'group_by': 'result'}"/>
                     <filter name="group_reason" string="Motif d'échec"
                         context="{'group_by': 'failure_reason_id'}"/>
                     <filter name="group_partner" string="Donneur d'ordre"
                         context="{'group_by': 'partner_id'}"/>
-                </group>
+                
             </search>
         </field>
     </record>
@@ -457,10 +455,9 @@
                 <field name="product_id"/>
                 <filter name="active_only" string="Actives"
                     domain="[('active', '=', True)]"/>
-                <group string="Regrouper par">
                     <filter name="group_partner" string="Donneur d'ordre"
                         context="{'group_by': 'partner_id'}"/>
-                </group>
+                
             </search>
         </field>
     </record>
@@ -518,10 +515,9 @@
                 <field name="imputability"/>
                 <filter name="active_only" string="Actifs"
                     domain="[('active', '=', True)]"/>
-                <group string="Regrouper par">
                     <filter name="group_imputability" string="Imputabilité"
                         context="{'group_by': 'imputability'}"/>
-                </group>
+                
             </search>
         </field>
     </record>
