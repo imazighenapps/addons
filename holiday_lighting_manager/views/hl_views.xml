@@ -1,0 +1,1018 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Holiday Lighting Manager - views (specification sections 14,
+         20, 21). IMPORTANT load order: the ir.actions.act_window
+         records below are declared BEFORE every view that references
+         them with %(xmlid)d, and report/hl_report.xml must be loaded
+         before this file (the Print buttons reference the two report
+         actions). Dashboard client action lives in
+         hl_dashboard_views.xml, loaded before the menus.
+         Kanban cards use field tags only. The Finances page and every
+         price field carry groups=manager (double layer AT-06/AT-07:
+         technician ACL is read-only on hl.contract, groups= blocks
+         the amounts themselves).
+         ============================================================ -->
+
+    <!-- ================= Window actions (declared first) ================= -->
+    <record id="action_hl_property" model="ir.actions.act_window">
+        <field name="name">Propriétés</field>
+        <field name="res_model">hl.property</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez une propriété (maison, hôtel, centre commercial, agence), ses zones, ses accès et ses photos de référence.</p>
+        </field>
+    </record>
+
+    <record id="action_hl_contract" model="ir.actions.act_window">
+        <field name="name">Contrats de saison</field>
+        <field name="res_model">hl.contract</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez le contrat de saison d'une propriété : formule bundle, dates cibles, jalons acompte et solde. La confirmation génère les visites de pose et de démontage.</p>
+        </field>
+    </record>
+
+    <record id="action_hl_client_box" model="ir.actions.act_window">
+        <field name="name">Cartons clients</field>
+        <field name="res_model">hl.client_box</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez les cartons appartenant au client, entrepôt par entrepôt : contenu structuré par zone, état et emplacement pilotés par les mouvements.</p>
+        </field>
+    </record>
+
+    <record id="action_hl_install_plan" model="ir.actions.act_window">
+        <field name="name">Plans d'installation</field>
+        <field name="res_model">hl.install_plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez le plan d'installation d'une propriété, zone par zone, puis faites-le valider par le client : il devient réutilisable chaque saison.</p>
+        </field>
+    </record>
+
+    <record id="action_hl_visit" model="ir.actions.act_window">
+        <field name="name">Visites</field>
+        <field name="res_model">hl.visit</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Suivez les visites de pose, de dépannage et de démontage : équipe, checklist, cartons sortis ou rentrés, photos et signature client.</p>
+        </field>
+    </record>
+
+    <record id="action_hl_storage_move" model="ir.actions.act_window">
+        <field name="name">Mouvements de stock</field>
+        <field name="res_model">hl.storage_move</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Chaque entrée et sortie d'un carton du client, datée et localisée. Les mouvements créés depuis une visite sont générés par les boutons cartons.</p>
+        </field>
+    </record>
+
+    <!-- ================= hl.property : list ================= -->
+    <record id="view_hl_property_list" model="ir.ui.view">
+        <field name="name">hl.property.list</field>
+        <field name="model">hl.property</field>
+        <field name="arch" type="xml">
+            <list string="Propriétés">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_type"/>
+                <field name="city"/>
+                <field name="zone_count" readonly="1"/>
+                <field name="box_count" readonly="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= hl.property : kanban ================= -->
+    <record id="view_hl_property_kanban" model="ir.ui.view">
+        <field name="name">hl.property.kanban</field>
+        <field name="model">hl.property</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_type"/>
+                <field name="city"/>
+                <field name="zone_count"/>
+                <field name="box_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="code"/></strong>
+                                <span class="badge text-bg-primary" t-if="record.property_type.raw_value == 'residential'">Maison</span>
+                                <span class="badge text-bg-info" t-if="record.property_type.raw_value == 'hotel'">Hôtel</span>
+                                <span class="badge text-bg-secondary" t-if="record.property_type.raw_value == 'retail'">Centre commercial</span>
+                                <span class="badge text-bg-warning" t-if="record.property_type.raw_value == 'office'">Bureau</span>
+                                <span class="badge text-bg-light" t-if="record.property_type.raw_value == 'other'">Autre</span>
+                            </div>
+                            <div class="fw-bold"><field name="name"/></div>
+                            <div class="text-muted"><field name="partner_id"/></div>
+                            <div class="small text-muted"><field name="city"/></div>
+                            <div class="small">
+                                <field name="zone_count"/> zone(s) -
+                                <field name="box_count"/> carton(s)
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= hl.property : search ================= -->
+    <record id="view_hl_property_search" model="ir.ui.view">
+        <field name="name">hl.property.search</field>
+        <field name="model">hl.property</field>
+        <field name="arch" type="xml">
+            <search string="Propriétés">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="city"/>
+                <field name="country_id"/>
+                <filter string="Maisons" name="residential" domain="[('property_type', '=', 'residential')]"/>
+                <filter string="Hôtels" name="hotel" domain="[('property_type', '=', 'hotel')]"/>
+                <filter string="Centres commerciaux" name="retail" domain="[('property_type', '=', 'retail')]"/>
+                <group>
+                    <filter string="Partenaire" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Pays" name="group_country" context="{'group_by': 'country_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= hl.property : form ================= -->
+    <record id="view_hl_property_form" model="ir.ui.view">
+        <field name="name">hl.property.form</field>
+        <field name="model">hl.property</field>
+        <field name="arch" type="xml">
+            <form string="Propriété">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_hl_contract)d" type="action"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                context="{'default_property_id': id, 'create': False}">
+                            <span class="o_stat_text">Contrats</span>
+                        </button>
+                        <button name="%(action_hl_client_box)d" type="action"
+                                class="oe_stat_button" icon="fa-archive"
+                                context="{'default_property_id': id}">
+                            <field name="box_count" widget="statinfo"/>
+                            <span class="o_stat_text">Cartons</span>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Propriété">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="partner_id"/>
+                            <field name="property_type"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Adresse du site">
+                            <field name="street"/>
+                            <field name="street2"/>
+                            <field name="city"/>
+                            <field name="zip"/>
+                            <field name="country_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Contact sur place">
+                            <field name="contact_name"/>
+                            <field name="contact_phone"/>
+                            <field name="contact_email"/>
+                        </group>
+                        <group string="Accès">
+                            <field name="access_type"/>
+                            <field name="access_notes"/>
+                            <field name="default_install_plan_id"
+                                   domain="[('property_id', '=', id)]"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Zones">
+                            <field name="zone_ids">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name="zone_type"/>
+                                    <field name="notes" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cartons du client">
+                            <field name="box_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="label"/>
+                                    <field name="box_state" readonly="1"/>
+                                    <field name="storage_location" readonly="1"/>
+                                    <field name="total_quantity" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Plans d'installation">
+                            <field name="install_plan_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="total_lines" readonly="1"/>
+                                    <field name="is_default" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Photos de référence">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= hl.contract : list ================= -->
+    <record id="view_hl_contract_list" model="ir.ui.view">
+        <field name="name">hl.contract.list</field>
+        <field name="model">hl.contract</field>
+        <field name="arch" type="xml">
+            <list string="Contrats de saison">
+                <field name="name"/>
+                <field name="season_year"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="state"/>
+                <field name="install_target_date"/>
+                <field name="removal_target_date"/>
+                <field name="effective_season_end" readonly="1"/>
+                <field name="total_amount" groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                <field name="currency_id" optional="hide" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= hl.contract : kanban ================= -->
+    <record id="view_hl_contract_kanban" model="ir.ui.view">
+        <field name="name">hl.contract.kanban</field>
+        <field name="model">hl.contract</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="1">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="season_year"/>
+                <field name="state"/>
+                <field name="effective_season_end"/>
+                <field name="install_target_date"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-secondary" t-if="record.state.raw_value == 'draft'">Brouillon</span>
+                                <span class="badge text-bg-primary" t-if="record.state.raw_value == 'confirmed'">Confirmé</span>
+                                <span class="badge text-bg-info" t-if="record.state.raw_value == 'in_progress'">En cours</span>
+                                <span class="badge text-bg-success" t-if="record.state.raw_value == 'completed'">Terminé</span>
+                                <span class="badge text-bg-danger" t-if="record.state.raw_value == 'cancelled'">Annulé</span>
+                            </div>
+                            <div class="fw-bold"><field name="property_id"/></div>
+                            <div class="text-muted"><field name="partner_id"/></div>
+                            <div class="small">
+                                Saison <field name="season_year"/> -
+                                Fin <field name="effective_season_end"/>
+                            </div>
+                            <div class="small text-muted">
+                                Pose cible : <field name="install_target_date"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= hl.contract : calendar ================= -->
+    <record id="view_hl_contract_calendar" model="ir.ui.view">
+        <field name="name">hl.contract.calendar</field>
+        <field name="model">hl.contract</field>
+        <field name="arch" type="xml">
+            <calendar string="Contrats de saison" date_start="install_target_date"
+                      date_stop="removal_target_date" color="state" mode="month">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="season_year"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ================= hl.contract : search ================= -->
+    <record id="view_hl_contract_search" model="ir.ui.view">
+        <field name="name">hl.contract.search</field>
+        <field name="model">hl.contract</field>
+        <field name="arch" type="xml">
+            <search string="Contrats de saison">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="season_year"/>
+                <field name="user_id"/>
+                <filter string="Brouillons" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmés" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="En cours" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Terminés" name="completed" domain="[('state', '=', 'completed')]"/>
+                <filter string="Annulés" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <filter string="Stockage incomplet" name="storage_incomplete" domain="[('storage_complete', '=', False)]"/>
+                <filter string="Renouvellement auto" name="auto_renew" domain="[('auto_renew', '=', True)]"/>
+                <group>
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Année" name="group_season" context="{'group_by': 'season_year'}"/>
+                    <filter string="Partenaire" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= hl.contract : form ================= -->
+    <record id="view_hl_contract_form" model="ir.ui.view">
+        <field name="name">hl.contract.form</field>
+        <field name="model">hl.contract</field>
+        <field name="arch" type="xml">
+            <form string="Contrat de saison">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirmer le contrat"
+                            class="btn-primary" groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_storage_complete" type="object" string="Marquer le stockage complet"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="storage_complete or state in ('draft', 'cancelled')"/>
+                    <button name="action_complete" type="object" string="Clôturer le contrat"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state not in ('confirmed', 'in_progress')"/>
+                    <button name="action_create_renewal" type="object" string="Renouveler la saison suivante"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="%(action_report_holiday_lighting_contract)d" type="action"
+                            string="Contrat + inventaire" icon="fa-print"/>
+                    <field name="state" widget="statusbar"
+                           options="{'clickable': false}" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_hl_visit)d" type="action"
+                                class="oe_stat_button" icon="fa-calendar-check-o"
+                                context="{'default_contract_id': id}">
+                            <field name="visit_count" widget="statinfo"/>
+                            <span class="o_stat_text">Visites</span>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Contrat">
+                            <field name="name"/>
+                            <field name="property_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="season_year" readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Stockage des biens client">
+                            <field name="storage_complete" readonly="1"/>
+                            <field name="missing_box_count" readonly="1"/>
+                            <field name="storage_complete_by_id" readonly="1"/>
+                            <field name="storage_complete_at" readonly="1"/>
+                            <field name="discrepancy_reason" readonly="state == 'completed'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Formule &amp; dates">
+                            <group>
+                                <group string="Formule bundle">
+                                    <field name="include_installation" readonly="state != 'draft'"/>
+                                    <field name="include_maintenance" readonly="state != 'draft'"/>
+                                    <field name="include_removal" readonly="state != 'draft'"/>
+                                    <field name="include_storage" readonly="state != 'draft'"/>
+                                    <field name="auto_renew"/>
+                                </group>
+                                <group string="Dates cibles">
+                                    <field name="install_target_date" readonly="state != 'draft'"/>
+                                    <field name="removal_target_date" readonly="state != 'draft'"/>
+                                    <field name="season_end_date" readonly="state != 'draft'"/>
+                                    <field name="effective_season_end" readonly="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Plan d'installation">
+                                    <field name="install_plan_id"
+                                           domain="[('property_id', '=', property_id), ('state', '!=', 'archived')]"/>
+                                </group>
+                                <group string="Notes">
+                                    <field name="notes"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Finances" groups="holiday_lighting_manager.group_holiday_lighting_manager">
+                            <group>
+                                <group string="Montants">
+                                    <field name="product_id" readonly="state != 'draft'"/>
+                                    <field name="total_amount" readonly="state != 'draft'"
+                                           groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                                    <field name="deposit_percent" readonly="state != 'draft'"
+                                           groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                                    <field name="deposit_amount" readonly="1"
+                                           groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                                    <field name="balance_amount" readonly="1"
+                                           groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                                </group>
+                                <group string="Factures jalons">
+                                    <field name="deposit_invoice_id" readonly="1"
+                                           groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                                    <field name="balance_invoice_id" readonly="1"
+                                           groups="holiday_lighting_manager.group_holiday_lighting_manager"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">Deux brouillons sont créés à la confirmation : l'acompte, dû à la confirmation, et le solde, dû à la date cible de pose.</p>
+                        </page>
+                        <page string="Visites">
+                            <field name="visit_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="visit_type"/>
+                                    <field name="state"/>
+                                    <field name="date_planned"/>
+                                    <field name="team_ids"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mouvements">
+                            <field name="storage_move_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="move_date"/>
+                                    <field name="box_id"/>
+                                    <field name="move_type"/>
+                                    <field name="storage_location"/>
+                                    <field name="reason" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= hl.client_box : list ================= -->
+    <record id="view_hl_client_box_list" model="ir.ui.view">
+        <field name="name">hl.client_box.list</field>
+        <field name="model">hl.client_box</field>
+        <field name="arch" type="xml">
+            <list string="Cartons clients">
+                <field name="code"/>
+                <field name="label"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="box_state" readonly="1"/>
+                <field name="storage_location" readonly="1"/>
+                <field name="total_quantity" readonly="1"/>
+                <field name="contents_summary" optional="hide" readonly="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= hl.client_box : kanban ================= -->
+    <record id="view_hl_client_box_kanban" model="ir.ui.view">
+        <field name="name">hl.client_box.kanban</field>
+        <field name="model">hl.client_box</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="box_state" class="o_kanban_mobile" create="1">
+                <field name="code"/>
+                <field name="label"/>
+                <field name="box_state"/>
+                <field name="storage_location"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="total_quantity"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="code"/></strong>
+                                <span class="badge text-bg-success" t-if="record.box_state.raw_value == 'in_storage'">En stock</span>
+                                <span class="badge text-bg-warning" t-if="record.box_state.raw_value == 'at_customer'">Chez le client</span>
+                            </div>
+                            <div class="fw-bold"><field name="label"/></div>
+                            <div class="text-muted"><field name="partner_id"/> - <field name="property_id"/></div>
+                            <div class="small"><field name="storage_location"/></div>
+                            <div class="small text-muted"><field name="total_quantity"/> pièce(s)</div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= hl.client_box : search ================= -->
+    <record id="view_hl_client_box_search" model="ir.ui.view">
+        <field name="name">hl.client_box.search</field>
+        <field name="model">hl.client_box</field>
+        <field name="arch" type="xml">
+            <search string="Cartons clients">
+                <field name="code"/>
+                <field name="label"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="storage_location"/>
+                <filter string="En stock" name="in_storage" domain="[('box_state', '=', 'in_storage')]"/>
+                <filter string="Chez client" name="at_customer" domain="[('box_state', '=', 'at_customer')]"/>
+                <group>
+                    <filter string="Partenaire" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="État" name="group_state" context="{'group_by': 'box_state'}"/>
+                    <filter string="Propriété" name="group_property" context="{'group_by': 'property_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= hl.client_box : form ================= -->
+    <record id="view_hl_client_box_form" model="ir.ui.view">
+        <field name="name">hl.client_box.form</field>
+        <field name="model">hl.client_box</field>
+        <field name="arch" type="xml">
+            <form string="Carton client">
+                <sheet>
+                    <group>
+                        <group string="Carton">
+                            <field name="code"/>
+                            <field name="label"/>
+                            <field name="property_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="État courant">
+                            <field name="box_state" readonly="1"/>
+                            <field name="storage_location" readonly="1"/>
+                            <field name="last_move_date" readonly="1"/>
+                            <field name="total_quantity" readonly="1"/>
+                            <field name="contents_summary" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes"/>
+                    </group>
+                    <notebook>
+                        <page string="Contenu">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="zone_id" domain="[('property_id', '=', property_id)]"/>
+                                    <field name="property_id" invisible="1"/>
+                                    <field name="color"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="notes" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mouvements">
+                            <field name="storage_move_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="move_date"/>
+                                    <field name="move_type"/>
+                                    <field name="storage_location"/>
+                                    <field name="contract_id" optional="hide"/>
+                                    <field name="visit_id" optional="hide"/>
+                                    <field name="reason" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= hl.install_plan : list ================= -->
+    <record id="view_hl_install_plan_list" model="ir.ui.view">
+        <field name="name">hl.install_plan.list</field>
+        <field name="model">hl.install_plan</field>
+        <field name="arch" type="xml">
+            <list string="Plans d'installation">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="state"/>
+                <field name="total_lines" readonly="1"/>
+                <field name="is_default" readonly="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= hl.install_plan : search ================= -->
+    <record id="view_hl_install_plan_search" model="ir.ui.view">
+        <field name="name">hl.install_plan.search</field>
+        <field name="model">hl.install_plan</field>
+        <field name="arch" type="xml">
+            <search string="Plans d'installation">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <filter string="Validés" name="validated" domain="[('state', '=', 'validated')]"/>
+                <filter string="Par défaut" name="is_default" domain="[('is_default', '=', True)]"/>
+                <filter string="Brouillons" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Archivés" name="archived" domain="[('state', '=', 'archived')]"/>
+                <group>
+                    <filter string="Propriété" name="group_property" context="{'group_by': 'property_id'}"/>
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Partenaire" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= hl.install_plan : form ================= -->
+    <record id="view_hl_install_plan_form" model="ir.ui.view">
+        <field name="name">hl.install_plan.form</field>
+        <field name="model">hl.install_plan</field>
+        <field name="arch" type="xml">
+            <form string="Plan d'installation">
+                <header>
+                    <button name="action_validate" type="object" string="Valider le plan"
+                            class="btn-primary" groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state != 'draft'"/>
+                    <button name="action_set_as_property_default" type="object" string="Définir par défaut sur la propriété"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state == 'archived'"/>
+                    <button name="action_reopen" type="object" string="Réouvrir"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state != 'validated'"/>
+                    <button name="action_archive" type="object" string="Archiver"
+                            groups="holiday_lighting_manager.group_holiday_lighting_manager"
+                            invisible="state == 'archived'"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Plan">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="property_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Validation client">
+                            <field name="is_default" readonly="1"/>
+                            <field name="validated_by_name"/>
+                            <field name="validated_at" readonly="1"/>
+                            <field name="validated_by_user_id" readonly="1"/>
+                            <field name="total_lines" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes"/>
+                    </group>
+                    <notebook>
+                        <page string="Lignes du plan">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="zone_id" domain="[('property_id', '=', property_id)]"/>
+                                    <field name="property_id" invisible="1"/>
+                                    <field name="zone_label"/>
+                                    <field name="description"/>
+                                    <field name="quantity_estimated"/>
+                                    <field name="unit"/>
+                                    <field name="color" optional="hide"/>
+                                    <field name="notes" optional="hide"/>
+                                    <field name="attachment_ids" widget="many2many_binary" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Photos modèle">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Contrats utilisant ce plan">
+                            <field name="contract_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="season_year"/>
+                                    <field name="state"/>
+                                    <field name="install_target_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= hl.visit : list ================= -->
+    <record id="view_hl_visit_list" model="ir.ui.view">
+        <field name="name">hl.visit.list</field>
+        <field name="model">hl.visit</field>
+        <field name="arch" type="xml">
+            <list string="Visites">
+                <field name="name"/>
+                <field name="visit_type"/>
+                <field name="state"/>
+                <field name="date_planned"/>
+                <field name="date_done" optional="hide" readonly="1"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="team_ids" widget="many2many_tags"/>
+                <field name="checklist_required_done_count" readonly="1"/>
+                <field name="checklist_required_count" readonly="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= hl.visit : kanban ================= -->
+    <record id="view_hl_visit_kanban" model="ir.ui.view">
+        <field name="name">hl.visit.kanban</field>
+        <field name="model">hl.visit</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile" create="1">
+                <field name="name"/>
+                <field name="visit_type"/>
+                <field name="state"/>
+                <field name="date_planned"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="team_ids"/>
+                <field name="checklist_required_done_count"/>
+                <field name="checklist_required_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-primary" t-if="record.visit_type.raw_value == 'installation'">Pose</span>
+                                <span class="badge text-bg-danger" t-if="record.visit_type.raw_value == 'removal'">Démontage</span>
+                                <span class="badge text-bg-warning" t-if="record.visit_type.raw_value == 'corrective'">Dépannage</span>
+                            </div>
+                            <div class="fw-bold"><field name="property_id"/></div>
+                            <div class="text-muted"><field name="partner_id"/></div>
+                            <div class="small"><field name="date_planned"/></div>
+                            <div class="small"><field name="team_ids"/></div>
+                            <div class="small text-muted">
+                                Checklist : <field name="checklist_required_done_count"/>/<field name="checklist_required_count"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= hl.visit : calendar ================= -->
+    <record id="view_hl_visit_calendar" model="ir.ui.view">
+        <field name="name">hl.visit.calendar</field>
+        <field name="model">hl.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="Visites" date_start="date_planned" date_stop="date_stop"
+                      color="visit_type" mode="month">
+                <field name="name"/>
+                <field name="visit_type"/>
+                <field name="state"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="team_ids"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ================= hl.visit : search ================= -->
+    <record id="view_hl_visit_search" model="ir.ui.view">
+        <field name="name">hl.visit.search</field>
+        <field name="model">hl.visit</field>
+        <field name="arch" type="xml">
+            <search string="Visites">
+                <field name="name"/>
+                <field name="contract_id"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="team_ids"/>
+                <filter string="Installations planifiées" name="installation_planned"
+                        domain="[('visit_type', '=', 'installation'), ('state', '=', 'planned')]"/>
+                <filter string="Dépannages ouverts" name="corrective_open"
+                        domain="[('visit_type', '=', 'corrective'), ('state', '=', 'planned')]"/>
+                <filter string="Démontages planifiés" name="removal_planned"
+                        domain="[('visit_type', '=', 'removal'), ('state', '=', 'planned')]"/>
+                <filter string="Terminées" name="done" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter string="Type" name="group_type" context="{'group_by': 'visit_type'}"/>
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Propriété" name="group_property" context="{'group_by': 'property_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= hl.visit : form ================= -->
+    <record id="view_hl_visit_form" model="ir.ui.view">
+        <field name="name">hl.visit.form</field>
+        <field name="model">hl.visit</field>
+        <field name="arch" type="xml">
+            <form string="Visite">
+                <header>
+                    <button name="action_issue_boxes" type="object" string="Sortir les cartons"
+                            class="btn-primary"
+                            invisible="visit_type != 'installation' or state != 'planned'"/>
+                    <button name="action_receive_boxes" type="object" string="Rentrer les cartons"
+                            class="btn-primary"
+                            invisible="visit_type != 'removal' or state != 'planned'"/>
+                    <button name="action_done" type="object" string="Clôturer la visite"
+                            class="btn-primary" invisible="state != 'planned'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state != 'planned'"/>
+                    <button name="%(action_report_holiday_lighting_installation_sheet)d" type="action"
+                            string="Fiche d'installation" icon="fa-print"
+                            invisible="visit_type != 'installation'"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Visite">
+                            <field name="name"/>
+                            <field name="contract_id" readonly="1"/>
+                            <field name="property_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="visit_type" readonly="state == 'done'"/>
+                            <field name="date_planned" readonly="state == 'done'"/>
+                            <field name="date_done" readonly="1"/>
+                            <field name="sequence_order" readonly="state == 'done'"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Équipe et avancement">
+                            <field name="team_ids" widget="many2many_tags" readonly="state == 'done'"/>
+                            <field name="checklist_required_count" readonly="1"/>
+                            <field name="checklist_required_done_count" readonly="1"/>
+                            <field name="instructions"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Signature client (déclaration saisie)">
+                            <field name="client_signed_by_name" readonly="state == 'done'"/>
+                            <field name="client_signed_at" readonly="1"/>
+                            <field name="signed_by_user_id" readonly="1"/>
+                            <field name="completion_notes"/>
+                        </group>
+                        <group string="Cartons et écarts">
+                            <field name="receipt_location" invisible="visit_type != 'removal'" readonly="state == 'done'"/>
+                            <field name="discrepancy_reason" invisible="visit_type == 'installation'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checklist">
+                            <field name="checklist_line_ids" readonly="state == 'done'">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="description"/>
+                                    <field name="is_required"/>
+                                    <field name="is_done"/>
+                                    <field name="completed_by_id" readonly="1"/>
+                                    <field name="completed_at" readonly="1"/>
+                                    <field name="notes" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cartons attendus">
+                            <field name="box_ids" domain="[('property_id', '=', property_id)]"
+                                   readonly="state == 'done'">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="label"/>
+                                    <field name="box_state" readonly="1"/>
+                                    <field name="storage_location" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Photos avant / après">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                            <p class="text-muted">Conseil de nommage : préfixe AVANT- pour les photos avant intervention, APRES- pour les photos après.</p>
+                        </page>
+                        <page string="Mouvements">
+                            <field name="storage_move_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="move_date"/>
+                                    <field name="box_id"/>
+                                    <field name="move_type"/>
+                                    <field name="storage_location"/>
+                                    <field name="reason" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= hl.storage_move : list ================= -->
+    <record id="view_hl_storage_move_list" model="ir.ui.view">
+        <field name="name">hl.storage_move.list</field>
+        <field name="model">hl.storage_move</field>
+        <field name="arch" type="xml">
+            <list string="Mouvements de stock">
+                <field name="name"/>
+                <field name="move_date"/>
+                <field name="box_id"/>
+                <field name="move_type"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="visit_id" optional="hide"/>
+                <field name="storage_location"/>
+                <field name="reason" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= hl.storage_move : search ================= -->
+    <record id="view_hl_storage_move_search" model="ir.ui.view">
+        <field name="name">hl.storage_move.search</field>
+        <field name="model">hl.storage_move</field>
+        <field name="arch" type="xml">
+            <search string="Mouvements de stock">
+                <field name="name"/>
+                <field name="box_id"/>
+                <field name="property_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="visit_id"/>
+                <filter string="Entrées" name="move_in" domain="[('move_type', '=', 'in')]"/>
+                <filter string="Sorties" name="move_out" domain="[('move_type', '=', 'out')]"/>
+                <group>
+                    <filter string="Carton" name="group_box" context="{'group_by': 'box_id'}"/>
+                    <filter string="Partenaire" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'move_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= hl.storage_move : form ================= -->
+    <record id="view_hl_storage_move_form" model="ir.ui.view">
+        <field name="name">hl.storage_move.form</field>
+        <field name="model">hl.storage_move</field>
+        <field name="arch" type="xml">
+            <form string="Mouvement de stock">
+                <sheet>
+                    <group>
+                        <group string="Mouvement">
+                            <field name="name"/>
+                            <field name="box_id"/>
+                            <field name="property_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="contract_id"/>
+                            <field name="visit_id"/>
+                        </group>
+                        <group string="Détail">
+                            <field name="move_type"/>
+                            <field name="move_date"/>
+                            <field name="storage_location"/>
+                            <field name="reason"/>
+                            <field name="company_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>
