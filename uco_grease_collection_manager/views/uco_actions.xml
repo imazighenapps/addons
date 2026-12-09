@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         UCO Grease Collection Manager - window actions (spec §12).
+         IMPORTANT SAFE ORDER: every ir.actions.act_window below is
+         declared BEFORE any view that references it with %(xmlid)d
+         (views/uco_views.xml is loaded after this file, and the two
+         report actions are loaded before it, per the manifest order
+         of spec §12: reports -> actions -> views -> dashboard ->
+         menus). No act_window here uses view_id / views references,
+         so nothing points to a view that does not exist yet: the
+         pickup calendar view (view_uco_pickup_calendar, in
+         uco_views.xml) is resolved at runtime by view_mode, exactly
+         like the other kanban/calendar views defined there.
+         ============================================================ -->
+
+    <record id="action_uco_contract" model="ir.actions.act_window">
+        <field name="name">Contrats</field>
+        <field name="res_model">uco.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Créez le contrat d'un point de collecte : mode achat au litre, service facturé ou mixte, prix contractuels, fréquence et jour de tournée, seuil de remplissage et contenants posés.</p>
+        </field>
+    </record>
+
+    <record id="action_uco_container" model="ir.actions.act_window">
+        <field name="name">Contenants</field>
+        <field name="res_model">uco.container</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Les contenants posés chez les clients, par code étiquette : suivez leur statut vide/plein et marquez-les pleins dès qu'ils débordent.</p>
+        </field>
+    </record>
+
+    <record id="action_uco_pickup" model="ir.actions.act_window">
+        <field name="name">Enlèvements</field>
+        <field name="res_model">uco.pickup</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Enlèvements planifiés, effectués sur le terrain puis validés au dépôt : litres présentés/acceptés, qualité, bac à graisse et signature du site.</p>
+        </field>
+    </record>
+
+    <record id="action_uco_depot_tank" model="ir.actions.act_window">
+        <field name="name">Cuves</field>
+        <field name="res_model">uco.depot.tank</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Les cuves de vos dépôts et leur stock courant en litres, alimenté par les enlèvements validés et vidé par les ventes raffineur.</p>
+        </field>
+    </record>
+
+    <record id="action_uco_depot_movement" model="ir.actions.act_window">
+        <field name="name">Mouvements</field>
+        <field name="res_model">uco.depot.movement</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Le grand livre des cuves : entrées depuis les enlèvements validés, sorties vers les ventes raffineur, chacune rattachée à son document d'origine.</p>
+        </field>
+    </record>
+
+    <record id="action_uco_refiner_sale" model="ir.actions.act_window">
+        <field name="name">Ventes raffineur</field>
+        <field name="res_model">uco.refiner.sale</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Ventes d'huile usagée au raffineur, au litre : la confirmation est bloquée si la quantité dépasse le stock de la cuve source.</p>
+        </field>
+    </record>
+
+    <record id="action_uco_monthly_statement" model="ir.actions.act_window">
+        <field name="name">Relevé mensuel</field>
+        <field name="res_model">uco.monthly.statement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_sm">Imprimez le relevé mensuel d'un client ou d'un contrat : litres validés, montants d'achat et de service séparés, détail des enlèvements validés de la période.</p>
+        </field>
+    </record>
+</odoo>

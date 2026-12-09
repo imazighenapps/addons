@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_uco_contract_company" model="ir.rule">
+        <field name="name">uco.contract: own companies only</field>
+        <field name="model_id" ref="model_uco_contract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_container_company" model="ir.rule">
+        <field name="name">uco.container: own companies only</field>
+        <field name="model_id" ref="model_uco_container"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_pickup_company" model="ir.rule">
+        <field name="name">uco.pickup: own companies only</field>
+        <field name="model_id" ref="model_uco_pickup"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_pickup_line_company" model="ir.rule">
+        <field name="name">uco.pickup.line: own companies only</field>
+        <field name="model_id" ref="model_uco_pickup_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_pickup_grease_line_company" model="ir.rule">
+        <field name="name">uco.pickup.grease.line: own companies only</field>
+        <field name="model_id" ref="model_uco_pickup_grease_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_depot_tank_company" model="ir.rule">
+        <field name="name">uco.depot.tank: own companies only</field>
+        <field name="model_id" ref="model_uco_depot_tank"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_depot_movement_company" model="ir.rule">
+        <field name="name">uco.depot.movement: own companies only</field>
+        <field name="model_id" ref="model_uco_depot_movement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_uco_refiner_sale_company" model="ir.rule">
+        <field name="name">uco.refiner.sale: own companies only</field>
+        <field name="model_id" ref="model_uco_refiner_sale"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menus (spec §12). Root "Huile usagée" (menu_uco_root).
+         The menuitem action attributes use PLAIN xmlids, never
+         %(...)d. This file is loaded last (after the dashboard
+         client action), and the dashboard entry comes first. -->
+    <menuitem id="menu_uco_root" name="Huile usagée" sequence="45" web_icon="uco_grease_collection_manager,static/description/icon.png"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+
+    <menuitem id="menu_uco_dashboard" name="Tableau de bord" parent="menu_uco_root" sequence="1"
+              action="uco_grease_collection_manager.action_uco_dashboard"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_contract" name="Contrats" parent="menu_uco_root" sequence="10"
+              action="uco_grease_collection_manager.action_uco_contract"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_container" name="Contenants" parent="menu_uco_root" sequence="20"
+              action="uco_grease_collection_manager.action_uco_container"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_pickup" name="Enlèvements" parent="menu_uco_root" sequence="30"
+              action="uco_grease_collection_manager.action_uco_pickup"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_depot_tank" name="Cuves" parent="menu_uco_root" sequence="40"
+              action="uco_grease_collection_manager.action_uco_depot_tank"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_depot_movement" name="Mouvements" parent="menu_uco_root" sequence="50"
+              action="uco_grease_collection_manager.action_uco_depot_movement"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_refiner_sale" name="Ventes raffineur" parent="menu_uco_root" sequence="60"
+              action="uco_grease_collection_manager.action_uco_refiner_sale"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+    <menuitem id="menu_uco_monthly_statement" name="Relevé mensuel" parent="menu_uco_root" sequence="70"
+              action="uco_grease_collection_manager.action_uco_monthly_statement"
+              groups="uco_grease_collection_manager.group_uco_user"/>
+</odoo>

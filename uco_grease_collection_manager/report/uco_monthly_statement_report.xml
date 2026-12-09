@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Relevé mensuel client (spec §11.2) - action
+         action_uco_monthly_statement_report, template
+         report_monthly_statement_document, anchored on the
+         TransientModel uco.monthly.statement.wizard (docs[0] is the
+         wizard record). Loaded before the views.
+         All figures come from the wizard helper
+         get_statement_data() (backend): validated pickups of the
+         period per contract, purchase and service amounts kept in
+         separate columns and never added together (§7.5), detail
+         exactly matching the synthesis. Hard rules honoured: span
+         elements carrying the formatted field directive for
+         formatted fields (never that directive on a bare t element),
+         out-directive expressions only (never the deprecated esc
+         directive), plain loops only (no inline functions, no
+         recordset domain filtering), and no non-breaking-space
+         entity anywhere.
+         ============================================================ -->
+    <record id="action_uco_monthly_statement_report" model="ir.actions.report">
+        <field name="name">Relevé mensuel d'enlèvements</field>
+        <field name="model">uco.monthly.statement.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">uco_grease_collection_manager.report_monthly_statement_document</field>
+        <field name="report_file">uco_grease_collection_manager/report/uco_monthly_statement_report</field>
+        <field name="binding_model_id" ref="model_uco_monthly_statement_wizard"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Relevé mensuel' or 'monthly statement'</field>
+    </record>
+
+    <template id="report_monthly_statement_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="stmt" t-value="doc.get_statement_data()"/>
+                <t t-set="client" t-value="stmt['partner_id']"/>
+                <t t-set="has_any" t-value="any(crow['pickups'] for crow in stmt['contracts'])"/>
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Relevé mensuel d'enlèvements d'huile alimentaire usagée</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            Période du <span t-field="doc.date_from"/> au <span t-field="doc.date_to"/>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Client</h4>
+                                <div><strong><t t-out="client.name"/></strong></div>
+                                <div><t t-out="client.street"/> <t t-out="client.street2"/></div>
+                                <div><t t-out="client.zip"/> <t t-out="client.city"/> <t t-out="client.country_id.name"/></div>
+                                <div t-if="client.phone">Tél. : <t t-out="client.phone"/></div>
+                                <div t-if="client.email">E-mail : <t t-out="client.email"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Émetteur</h4>
+                                <div><strong><span t-field="doc.company_id.name"/></strong></div>
+                                <div><t t-out="doc.company_id.street"/> <t t-out="doc.company_id.street2"/></div>
+                                <div><t t-out="doc.company_id.zip"/> <t t-out="doc.company_id.city"/> <t t-out="doc.company_id.country_id.name"/></div>
+                            </div>
+                        </div>
+
+                        <h4>Synthèse par contrat</h4>
+                        <table class="table table-sm table-bordered mb-2">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Contrat</th>
+                                    <th>Mode</th>
+                                    <th class="text-end">Litres validés</th>
+                                    <th class="text-end">Prix d'achat moyen (€/L)</th>
+                                    <th class="text-end">Montant achat</th>
+                                    <th class="text-end">Prix service moyen (€/L)</th>
+                                    <th class="text-end">Montant service</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="stmt['contracts']" t-as="crow">
+                                    <t t-set="contract" t-value="crow['contract']"/>
+                                    <tr>
+                                        <td><span t-field="contract.name"/></td>
+                                        <td><span t-field="contract.mode"/></td>
+                                        <td class="text-end"><t t-out="crow['litres']"/></td>
+                                        <td class="text-end"><t t-out="crow['avg_buy_price_per_litre']"/></td>
+                                        <td class="text-end"><t t-out="crow['purchase_amount']"/></td>
+                                        <td class="text-end"><t t-out="crow['avg_service_price_per_litre']"/></td>
+                                        <td class="text-end"><t t-out="crow['service_amount']"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2" class="text-end">Total général</th>
+                                    <th class="text-end"><t t-out="stmt['total_litres']"/></th>
+                                    <th/>
+                                    <th class="text-end"><t t-out="stmt['total_purchase_amount']"/></th>
+                                    <th/>
+                                    <th class="text-end"><t t-out="stmt['total_service_amount']"/></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="text-muted mb-4">Les colonnes achat et service sont présentées séparément : le montant d'achat rémunère les litres achetés au producteur, le montant de service rémunère la collecte facturée. Ils ne sont jamais additionnés.</p>
+
+                        <h4>Détail des enlèvements validés</h4>
+                        <table class="table table-sm table-bordered mb-2">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Date de validation</th>
+                                    <th>N° d'enlèvement</th>
+                                    <th>Contenants acceptés</th>
+                                    <th class="text-end">Litres validés</th>
+                                    <th class="text-end">Prix d'achat effectif (€/L)</th>
+                                    <th class="text-end">Montant achat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="stmt['contracts']" t-as="crow">
+                                    <t t-foreach="crow['pickups']" t-as="drow">
+                                        <t t-set="pickup" t-value="drow['pickup']"/>
+                                        <tr>
+                                            <td><span t-field="pickup.validated_at"/></td>
+                                            <td><span t-field="pickup.name"/></td>
+                                            <td><t t-out="drow['container_codes']"/></td>
+                                            <td class="text-end"><t t-out="drow['litres']"/></td>
+                                            <td class="text-end"><t t-out="drow['effective_buy_price_per_litre']"/></td>
+                                            <td class="text-end"><t t-out="drow['purchase_amount']"/></td>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p t-if="not has_any" class="text-muted">Aucun enlèvement validé sur la période</p>
+
+                        <div class="mt-4">
+                            <p class="text-muted" style="font-size:11px;">
+                                Relevé édité le <t t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/> —
+                                montants hors taxes, calculés sur les litres validés de la période.
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
