@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequences: company_id False makes each sequence a global
+             fallback for every company (§16). -->
+        <record id="seq_exhibition_stand" model="ir.sequence">
+            <field name="name">Exhibition — stand</field>
+            <field name="code">exhibition.stand</field>
+            <field name="prefix">ES</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_exhibition_packing_case" model="ir.sequence">
+            <field name="name">Exhibition — caisse</field>
+            <field name="code">exhibition.packing.case</field>
+            <field name="prefix">EC</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Daily crons, Odoo 18 schema: no legacy call-count fields,
+             relative nextcall, internal root user.  Thresholds live in
+             Python constants on exhibition.deployment (§17). -->
+        <record id="ir_cron_exhibition_mounting_alerts" model="ir.cron">
+            <field name="name">Exhibition — alertes fenêtres de montage (J-7/J-2/dépassée)</field>
+            <field name="model_id" ref="model_exhibition_deployment"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_alert_mounting_windows()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(days=1)).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_exhibition_unreturned_cases" model="ir.cron">
+            <field name="name">Exhibition — caisses non restituées (48 h)</field>
+            <field name="model_id" ref="model_exhibition_deployment"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_alert_unreturned_cases()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_exhibition_sync_states" model="ir.cron">
+            <field name="name">Exhibition — synchronisation états stands/caisses</field>
+            <field name="model_id" ref="model_exhibition_deployment"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_stand_and_case_states()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
