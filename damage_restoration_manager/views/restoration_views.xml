@@ -1,0 +1,844 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Window actions first: forms reference them via %(...)d. -->
+    <record id="action_restoration_job" model="ir.actions.act_window">
+        <field name="name">Dossiers sinistre</field>
+        <field name="res_model">restoration.job</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="context">{'search_default_my_jobs': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez un dossier de restauration après sinistre.
+            </p>
+        </field>
+    </record>
+    <record id="action_restoration_visit" model="ir.actions.act_window">
+        <field name="name">Visites</field>
+        <field name="res_model">restoration.visit</field>
+        <field name="view_mode">list,calendar,form</field>
+    </record>
+    <record id="action_restoration_equipment" model="ir.actions.act_window">
+        <field name="name">Matériel</field>
+        <field name="res_model">restoration.equipment</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="action_restoration_placement" model="ir.actions.act_window">
+        <field name="name">Placements</field>
+        <field name="res_model">restoration.placement</field>
+        <field name="view_mode">list,calendar,form</field>
+    </record>
+    <record id="action_restoration_reading" model="ir.actions.act_window">
+        <field name="name">Relevés</field>
+        <field name="res_model">restoration.reading</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_restoration_job_line" model="ir.actions.act_window">
+        <field name="name">Lignes facturables</field>
+        <field name="res_model">restoration.job.line</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- ================================================================ -->
+    <!-- restoration.job                                                  -->
+    <!-- ================================================================ -->
+
+    <record id="view_restoration_job_list" model="ir.ui.view">
+        <field name="name">restoration.job.list</field>
+        <field name="model">restoration.job</field>
+        <field name="arch" type="xml">
+            <list string="Dossiers sinistre" decoration-danger="is_unassigned_urgent">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="payer_partner_id" optional="hide"/>
+                <field name="incident_type"/>
+                <field name="incident_date"/>
+                <field name="urgency"/>
+                <field name="stage"/>
+                <field name="user_id"/>
+                <field name="active_placement_count" string="Placements actifs"/>
+                <field name="amount_to_invoice"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_restoration_job_kanban" model="ir.ui.view">
+        <field name="name">restoration.job.kanban</field>
+        <field name="model">restoration.job</field>
+        <field name="arch" type="xml">
+            <kanban string="Dossiers sinistre" default_group_by="stage">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="incident_type"/>
+                <field name="urgency"/>
+                <field name="stage"/>
+                <field name="active_placement_count"/>
+                <field name="amount_to_invoice"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong><t t-esc="record.name.value"/></strong>
+                                </div>
+                                <div class="float-end">
+                                    <span class="badge text-bg-secondary" t-esc="record.stage.value"/>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <div><t t-esc="record.partner_id.value"/></div>
+                                <div class="text-muted">
+                                    <t t-esc="record.incident_type.value"/> &#183; <t t-esc="record.urgency.value"/>
+                                </div>
+                                <div class="mt-1">
+                                    <span class="me-2"><t t-esc="record.active_placement_count.value"/> placement(s) actif(s)</span>
+                                    <field name="amount_to_invoice" widget="monetary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_restoration_job_calendar" model="ir.ui.view">
+        <field name="name">restoration.job.calendar</field>
+        <field name="model">restoration.job</field>
+        <field name="arch" type="xml">
+            <calendar string="Dossiers sinistre" date_start="incident_date" color="user_id" quick_create="False">
+                <field name="partner_id"/>
+                <field name="incident_type"/>
+                <field name="urgency"/>
+                <field name="stage"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_restoration_job_form" model="ir.ui.view">
+        <field name="name">restoration.job.form</field>
+        <field name="model">restoration.job</field>
+        <field name="arch" type="xml">
+            <form string="Dossier sinistre">
+                <header>
+                    <button name="action_assign_to_me" type="object" string="S'assigner le dossier"
+                        class="btn-secondary" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage == 'closed'"/>
+                    <button name="action_start_assessment" type="object" string="Démarrer l'évaluation"
+                        class="btn-primary" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage != 'intake'"/>
+                    <button name="action_start_work" type="object" string="Démarrer le travail"
+                        class="btn-primary" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage != 'assessment'"/>
+                    <button name="action_start_drying" type="object" string="Démarrer le séchage"
+                        class="btn-primary" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage != 'in_progress'"/>
+                    <button name="action_go_to_report" type="object" string="Passer au rapport"
+                        class="btn-primary" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage not in ('in_progress', 'drying')"/>
+                    <button name="action_mark_report_generated" type="object" string="Marquer le rapport comme généré"
+                        class="btn-secondary" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage != 'report' or report_generated"/>
+                    <button name="action_close_job" type="object" string="Clôturer le dossier"
+                        class="btn-primary oe_highlight" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="stage != 'report'"/>
+                    <button name="action_reopen_job" type="object" string="Rouvrir le dossier"
+                        class="btn-warning" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="stage != 'closed'"/>
+                    <button name="action_create_invoice" type="object" string="Créer la facture brouillon"
+                        class="btn-secondary" groups="damage_restoration_manager.group_restoration_user"/>
+                    <button name="%(action_restoration_job_report)d" type="action" string="Rapport de fin de chantier"
+                        class="btn-secondary" groups="damage_restoration_manager.group_restoration_user"/>
+                    <field name="stage" widget="statusbar" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_restoration_visit)d" type="action" class="oe_stat_button" icon="fa-calendar-check-o"
+                            context="{'search_default_job_id': id, 'default_job_id': id}">
+                            <field name="visit_count" string="Visites" widget="statinfo"/>
+                        </button>
+                        <button name="%(action_restoration_placement)d" type="action" class="oe_stat_button" icon="fa-wrench"
+                            context="{'search_default_job_id': id, 'default_job_id': id}">
+                            <field name="placement_count" string="Placements" widget="statinfo"/>
+                        </button>
+                        <button name="%(action_restoration_reading)d" type="action" class="oe_stat_button" icon="fa-tint"
+                            context="{'search_default_job_id': id}">
+                            <field name="reading_count" string="Relevés" widget="statinfo"/>
+                        </button>
+                        <button name="%(action_restoration_job_line)d" type="action" class="oe_stat_button" icon="fa-list-ul"
+                            context="{'search_default_job_id': id, 'default_job_id': id}">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Lignes facturables</span>
+                            </div>
+                        </button>
+                        <button name="action_open_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                            invisible="invoice_count == 0">
+                            <field name="invoice_count" string="Factures" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Référence"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Client et dossier">
+                            <field name="partner_id" string="Client" readonly="stage == 'closed'"/>
+                            <field name="payer_partner_id" string="Payeur" readonly="stage == 'closed'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="stage == 'closed'"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="user_id" string="Responsable" readonly="stage == 'closed'"/>
+                            <field name="invoice_id" string="Première facture" readonly="1"/>
+                        </group>
+                        <group string="Sinistre">
+                            <field name="incident_type" readonly="stage == 'closed'"/>
+                            <field name="incident_date" readonly="stage == 'closed'"/>
+                            <field name="urgency" readonly="stage == 'closed'"/>
+                            <field name="assignment_alert_hours" readonly="stage == 'closed'"/>
+                            <field name="report_generated" readonly="1"/>
+                            <field name="closed_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Site du sinistre">
+                        <field name="site_name" readonly="stage == 'closed'"/>
+                        <field name="site_street" readonly="stage == 'closed'"/>
+                        <group>
+                            <field name="site_city" readonly="stage == 'closed'"/>
+                            <field name="site_zip" readonly="stage == 'closed'"/>
+                        </group>
+                        <field name="site_country_id" readonly="stage == 'closed'"/>
+                    </group>
+                    <group string="Montants (HT)">
+                        <field name="amount_pending" readonly="1"/>
+                        <field name="amount_approved" readonly="1"/>
+                        <field name="amount_invoiced" readonly="1"/>
+                        <field name="amount_total" readonly="1"/>
+                        <field name="amount_to_invoice" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Visites" name="visits">
+                            <field name="visit_ids" readonly="stage == 'closed'">
+                                <list string="Visites" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="motif"/>
+                                    <field name="technician_ids" widget="many2many_tags"/>
+                                    <field name="duration_hours"/>
+                                    <field name="contact_on_site"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Placements" name="placements">
+                            <button name="action_new_placement" type="object" string="Poser du matériel"
+                                class="btn-primary mb-2" invisible="stage == 'closed'"
+                                groups="damage_restoration_manager.group_restoration_user"/>
+                            <field name="placement_ids">
+                                <list string="Placements" create="false">
+                                    <field name="name" readonly="1"/>
+                                    <field name="equipment_id" readonly="state == 'retrieved'"
+                                        domain="[('company_id', '=', company_id), ('state', '=', 'in_stock')]"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="installed_date" readonly="state == 'retrieved'"/>
+                                    <field name="pickup_date" readonly="1"/>
+                                    <field name="last_reading_date" readonly="1"/>
+                                    <field name="last_reading_value" readonly="1"/>
+                                    <field name="next_reading_due" readonly="1"/>
+                                    <field name="reading_count" readonly="1"/>
+                                    <field name="reading_overdue" readonly="1"/>
+                                    <field name="duration_hours_current" readonly="1"/>
+                                    <field name="reading_interval_hours"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Lignes" name="lines">
+                            <field name="line_ids" readonly="stage == 'closed'">
+                                <list string="Lignes facturables" editable="bottom">
+                                    <field name="product_id" readonly="bool(invoice_id)"/>
+                                    <field name="name" readonly="bool(invoice_id)"/>
+                                    <field name="quantity" readonly="bool(invoice_id)"/>
+                                    <field name="unit_price" readonly="bool(invoice_id)"/>
+                                    <field name="subtotal" readonly="1"/>
+                                    <field name="approval_state" readonly="bool(invoice_id)"/>
+                                    <field name="invoice_id" readonly="1"/>
+                                    <field name="rejection_reason" invisible="approval_state != 'rejected'"/>
+                                    <button name="action_approve" type="object" string="Approuver"
+                                        class="btn-success" icon="fa-check"
+                                        groups="damage_restoration_manager.group_restoration_manager"
+                                        invisible="approval_state != 'pending' or bool(invoice_id)"/>
+                                    <button name="action_reject" type="object" string="Refuser"
+                                        class="btn-danger" icon="fa-times"
+                                        groups="damage_restoration_manager.group_restoration_manager"
+                                        invisible="approval_state != 'pending' or bool(invoice_id)"/>
+                                    <button name="action_reset_to_pending" type="object" string="Remettre en attente"
+                                        class="btn-secondary" icon="fa-undo"
+                                        groups="damage_restoration_manager.group_restoration_manager"
+                                        invisible="approval_state == 'pending' or bool(invoice_id)"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" readonly="stage == 'closed'" nolabel="1"
+                                placeholder="Notes internes et description libre du sinistre…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_restoration_job_search" model="ir.ui.view">
+        <field name="name">restoration.job.search</field>
+        <field name="model">restoration.job</field>
+        <field name="arch" type="xml">
+            <search string="Dossiers sinistre">
+                <field name="name" string="Référence"/>
+                <field name="partner_id" string="Client"/>
+                <field name="payer_partner_id" string="Payeur"/>
+                <field name="user_id" string="Responsable"/>
+                <field name="incident_type"/>
+                <field name="urgency"/>
+                <field name="stage"/>
+                <field name="is_unassigned_urgent" string="Urgence non assignée"/>
+                <filter name="my_jobs" string="Mes dossiers" domain="[('user_id', '=', uid)]"/>
+                <filter name="unassigned_urgent" string="Urgences non assignées" domain="[('is_unassigned_urgent', '=', True)]"/>
+                <filter name="urgency_high" string="Urgences hautes" domain="[('urgency', 'in', ('high', 'emergency'))]"/>
+                <filter name="awaiting_report" string="En attente de rapport" domain="[('stage', '=', 'report')]"/>
+                <filter name="to_invoice" string="Reste à facturer" domain="[('amount_to_invoice', '&gt;', 0)]"/>
+                <filter name="closed_jobs" string="Clôturés" domain="[('stage', '=', 'closed')]"/>
+                <group>
+                    <filter name="group_stage" string="Étape" domain="[]" context="{'group_by': 'stage'}"/>
+                    <filter name="group_urgency" string="Urgence" domain="[]" context="{'group_by': 'urgency'}"/>
+                    <filter name="group_incident_type" string="Type d'incident" domain="[]" context="{'group_by': 'incident_type'}"/>
+                    <filter name="group_user" string="Responsable" domain="[]" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_partner" string="Client" domain="[]" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ================================================================ -->
+    <!-- restoration.visit                                                -->
+    <!-- ================================================================ -->
+
+    <record id="view_restoration_visit_list" model="ir.ui.view">
+        <field name="name">restoration.visit.list</field>
+        <field name="model">restoration.visit</field>
+        <field name="arch" type="xml">
+            <list string="Visites">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="date"/>
+                <field name="motif"/>
+                <field name="technician_ids" widget="many2many_tags"/>
+                <field name="duration_hours"/>
+                <field name="contact_on_site"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_restoration_visit_calendar" model="ir.ui.view">
+        <field name="name">restoration.visit.calendar</field>
+        <field name="model">restoration.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="Visites" date_start="date" color="job_id" quick_create="False">
+                <field name="job_id"/>
+                <field name="motif"/>
+                <field name="contact_on_site"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_restoration_visit_form" model="ir.ui.view">
+        <field name="name">restoration.visit.form</field>
+        <field name="model">restoration.visit</field>
+        <field name="arch" type="xml">
+            <form string="Visite de restauration">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Référence"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Visite">
+                            <field name="job_id"/>
+                            <field name="date"/>
+                            <field name="motif"/>
+                            <field name="duration_hours"/>
+                        </group>
+                        <group string="Équipe et contact">
+                            <field name="technician_ids" widget="many2many_tags"/>
+                            <field name="contact_on_site"/>
+                            <field name="created_by_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Compte rendu">
+                        <field name="notes" nolabel="1" placeholder="Compte rendu de la visite, photos et pièces jointes via le chatter…"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_restoration_visit_search" model="ir.ui.view">
+        <field name="name">restoration.visit.search</field>
+        <field name="model">restoration.visit</field>
+        <field name="arch" type="xml">
+            <search string="Visites">
+                <field name="name" string="Référence"/>
+                <field name="job_id" string="Dossier"/>
+                <field name="technician_ids" string="Techniciens"/>
+                <field name="motif"/>
+                <filter name="my_visits" string="Mes visites" domain="[('technician_ids', '=', uid)]"/>
+                <filter name="motif_assessment" string="Évaluations" domain="[('motif', '=', 'assessment')]"/>
+                <filter name="motif_drying_check" string="Contrôles de séchage" domain="[('motif', '=', 'drying_check')]"/>
+                <filter name="motif_pickup" string="Reprises de matériel" domain="[('motif', '=', 'equipment_pickup')]"/>
+                <filter name="motif_report" string="Rapports" domain="[('motif', '=', 'report')]"/>
+                <group>
+                    <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_motif" string="Motif" domain="[]" context="{'group_by': 'motif'}"/>
+                    <filter name="group_technician" string="Technicien" domain="[]" context="{'group_by': 'technician_ids'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ================================================================ -->
+    <!-- restoration.equipment                                            -->
+    <!-- ================================================================ -->
+
+    <record id="view_restoration_equipment_list" model="ir.ui.view">
+        <field name="name">restoration.equipment.list</field>
+        <field name="model">restoration.equipment</field>
+        <field name="arch" type="xml">
+            <list string="Matériel">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="category"/>
+                <field name="state"/>
+                <field name="depot"/>
+                <field name="current_job_id"/>
+                <field name="is_available"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_restoration_equipment_kanban" model="ir.ui.view">
+        <field name="name">restoration.equipment.kanban</field>
+        <field name="model">restoration.equipment</field>
+        <field name="arch" type="xml">
+            <kanban string="Matériel" default_group_by="state">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="category"/>
+                <field name="state"/>
+                <field name="depot"/>
+                <field name="is_available"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong><t t-esc="record.name.value"/></strong>
+                                    <div class="text-muted"><t t-esc="record.serial_number.value"/></div>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <div><t t-esc="record.category.value"/></div>
+                                <div class="text-muted">
+                                    <t t-esc="record.depot.value"/> &#183;
+                                    <span t-if="record.is_available.value">Disponible</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_restoration_equipment_form" model="ir.ui.view">
+        <field name="name">restoration.equipment.form</field>
+        <field name="model">restoration.equipment</field>
+        <field name="arch" type="xml">
+            <form string="Matériel de restauration">
+                <header>
+                    <button name="action_set_maintenance" type="object" string="Mettre en maintenance"
+                        class="btn-warning" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="state != 'in_stock'"/>
+                    <button name="action_set_in_stock" type="object" string="Remettre en stock"
+                        class="btn-primary" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="state != 'in_maintenance'"/>
+                    <button name="action_retire" type="object" string="Retirer du service"
+                        class="btn-danger" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="state not in ('in_stock', 'in_maintenance')"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="serial_number" string="Numéro de série"/>
+                        <h1><field name="serial_number"/></h1>
+                    </div>
+                    <group>
+                        <group string="Équipement">
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="État et dépôt">
+                            <field name="state" readonly="1"/>
+                            <field name="depot"/>
+                            <field name="purchase_date"/>
+                            <field name="is_available" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Position actuelle">
+                        <field name="current_job_id" readonly="1"/>
+                        <field name="current_placement_id" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Historique des placements" name="placements">
+                            <field name="placement_ids">
+                                <list string="Placements" create="false" delete="false">
+                                    <field name="name" readonly="1"/>
+                                    <field name="job_id" readonly="1"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="installed_date" readonly="1"/>
+                                    <field name="pickup_date" readonly="1"/>
+                                    <field name="last_reading_value" readonly="1"/>
+                                    <field name="duration_hours" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1" placeholder="Notes de flotte…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_restoration_equipment_search" model="ir.ui.view">
+        <field name="name">restoration.equipment.search</field>
+        <field name="model">restoration.equipment</field>
+        <field name="arch" type="xml">
+            <search string="Matériel">
+                <field name="name" string="Nom"/>
+                <field name="serial_number" string="Numéro de série"/>
+                <field name="category"/>
+                <field name="state"/>
+                <field name="depot"/>
+                <filter name="in_stock" string="En stock" domain="[('state', '=', 'in_stock')]"/>
+                <filter name="deployed" string="Déployés" domain="[('state', '=', 'deployed')]"/>
+                <filter name="in_maintenance" string="En maintenance" domain="[('state', '=', 'in_maintenance')]"/>
+                <filter name="retired" string="Retirés du service" domain="[('state', '=', 'retired')]"/>
+                <filter name="available" string="Disponibles" domain="[('is_available', '=', True)]"/>
+                <group>
+                    <filter name="group_state" string="État" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter name="group_category" string="Catégorie" domain="[]" context="{'group_by': 'category'}"/>
+                    <filter name="group_depot" string="Dépôt" domain="[]" context="{'group_by': 'depot'}"/>
+                    <filter name="group_company" string="Société" domain="[]" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ================================================================ -->
+    <!-- restoration.placement                                            -->
+    <!-- ================================================================ -->
+
+    <record id="view_restoration_placement_list" model="ir.ui.view">
+        <field name="name">restoration.placement.list</field>
+        <field name="model">restoration.placement</field>
+        <field name="arch" type="xml">
+            <list string="Placements" decoration-warning="reading_overdue">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="equipment_id"/>
+                <field name="state"/>
+                <field name="installed_date"/>
+                <field name="pickup_date"/>
+                <field name="last_reading_date"/>
+                <field name="last_reading_value"/>
+                <field name="next_reading_due"/>
+                <field name="reading_overdue"/>
+                <field name="duration_hours_current"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_restoration_placement_calendar" model="ir.ui.view">
+        <field name="name">restoration.placement.calendar</field>
+        <field name="model">restoration.placement</field>
+        <field name="arch" type="xml">
+            <calendar string="Placements" date_start="installed_date" date_stop="pickup_date" color="equipment_id" quick_create="False">
+                <field name="job_id"/>
+                <field name="equipment_id"/>
+                <field name="state"/>
+                <field name="last_reading_value"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_restoration_placement_form" model="ir.ui.view">
+        <field name="name">restoration.placement.form</field>
+        <field name="model">restoration.placement</field>
+        <field name="arch" type="xml">
+            <form string="Placement de matériel sur un chantier">
+                <header>
+                    <button name="action_retrieve" type="object" string="Reprendre le matériel"
+                        class="btn-primary oe_highlight" groups="damage_restoration_manager.group_restoration_user"
+                        invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar" readonly="1">
+                        <attribute name="statusbar_visible">active,retrieved</attribute>
+                    </field>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Placement"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pose">
+                            <field name="job_id"/>
+                            <field name="equipment_id"
+                                domain="[('company_id', '=', company_id), ('state', '=', 'in_stock')]"/>
+                            <field name="installed_date"/>
+                            <field name="installed_by_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group string="Reprise et relevés">
+                            <field name="pickup_date" readonly="state == 'active'"/>
+                            <field name="retrieved_by_id" readonly="1"/>
+                            <field name="reading_interval_hours"/>
+                            <field name="next_reading_due" readonly="1"/>
+                            <field name="reading_overdue" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Dernier relevé">
+                        <field name="last_reading_date" readonly="1"/>
+                        <field name="last_reading_value" readonly="1"/>
+                        <field name="reading_count" readonly="1"/>
+                        <field name="duration_hours" readonly="1"/>
+                        <field name="duration_hours_current" readonly="1"/>
+                    </group>
+                    <field name="notes" nolabel="1" placeholder="Notes de pose / reprise…"/>
+                    <notebook>
+                        <page string="Relevés" name="readings">
+                            <field name="reading_ids" readonly="state == 'retrieved'">
+                                <list string="Relevés d'humidité" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="humidity" widget="progressbar" options="{'max_value': 100}"/>
+                                    <field name="action_taken"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_restoration_placement_search" model="ir.ui.view">
+        <field name="name">restoration.placement.search</field>
+        <field name="model">restoration.placement</field>
+        <field name="arch" type="xml">
+            <search string="Placements">
+                <field name="name" string="Placement"/>
+                <field name="job_id" string="Dossier"/>
+                <field name="equipment_id" string="Équipement"/>
+                <filter name="active_filter" string="Actifs" domain="[('state', '=', 'active')]"/>
+                <filter name="retrieved_filter" string="Récupérés" domain="[('state', '=', 'retrieved')]"/>
+                <filter name="overdue_filter" string="Relevés en retard" domain="[('reading_overdue', '=', True)]"/>
+                <group>
+                    <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_equipment" string="Équipement" domain="[]" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_state" string="État" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ================================================================ -->
+    <!-- restoration.reading                                              -->
+    <!-- ================================================================ -->
+
+    <record id="view_restoration_reading_list" model="ir.ui.view">
+        <field name="name">restoration.reading.list</field>
+        <field name="model">restoration.reading</field>
+        <field name="arch" type="xml">
+            <list string="Relevés">
+                <field name="date"/>
+                <field name="job_id"/>
+                <field name="placement_id"/>
+                <field name="humidity" widget="progressbar" options="{'max_value': 100}"/>
+                <field name="action_taken"/>
+                <field name="user_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_restoration_reading_form" model="ir.ui.view">
+        <field name="name">restoration.reading.form</field>
+        <field name="model">restoration.reading</field>
+        <field name="arch" type="xml">
+            <form string="Relevé d'humidité">
+                <sheet>
+                    <group>
+                        <group string="Relevé">
+                            <field name="placement_id"/>
+                            <field name="job_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                            <field name="date"/>
+                        </group>
+                        <group string="Mesure">
+                            <field name="humidity" widget="progressbar" options="{'max_value': 100}"/>
+                            <field name="action_taken"/>
+                            <field name="user_id" string="Saisi par"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1" placeholder="Position, pièce, remarque client…"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_restoration_reading_search" model="ir.ui.view">
+        <field name="name">restoration.reading.search</field>
+        <field name="model">restoration.reading</field>
+        <field name="arch" type="xml">
+            <search string="Relevés">
+                <field name="job_id" string="Dossier"/>
+                <field name="placement_id" string="Placement"/>
+                <field name="user_id" string="Saisi par"/>
+                <filter name="today_filter" string="Relevés du jour" domain="[('date', '&gt;=', context_today() + ' 00:00:00')]"/>
+                <filter name="high_humidity" string="Humidité élevée" domain="[('humidity', '&gt;=', 80)]"/>
+                <group>
+                    <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_placement" string="Placement" domain="[]" context="{'group_by': 'placement_id'}"/>
+                    <filter name="group_user" string="Saisi par" domain="[]" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ================================================================ -->
+    <!-- restoration.job.line                                             -->
+    <!-- ================================================================ -->
+
+    <record id="view_restoration_job_line_list" model="ir.ui.view">
+        <field name="name">restoration.job.line.list</field>
+        <field name="model">restoration.job.line</field>
+        <field name="arch" type="xml">
+            <list string="Lignes facturables">
+                <field name="job_id"/>
+                <field name="product_id"/>
+                <field name="name"/>
+                <field name="quantity"/>
+                <field name="unit_price"/>
+                <field name="subtotal" readonly="1"/>
+                <field name="approval_state"/>
+                <field name="invoice_id"/>
+                <field name="approved_by_id" optional="hide"/>
+                <button name="action_approve" type="object" string="Approuver"
+                    class="btn-success" icon="fa-check"
+                    groups="damage_restoration_manager.group_restoration_manager"
+                    invisible="approval_state != 'pending' or bool(invoice_id)"/>
+                <button name="action_reject" type="object" string="Refuser"
+                    class="btn-danger" icon="fa-times"
+                    groups="damage_restoration_manager.group_restoration_manager"
+                    invisible="approval_state != 'pending' or bool(invoice_id)"/>
+                <button name="action_reset_to_pending" type="object" string="Remettre en attente"
+                    class="btn-secondary" icon="fa-undo"
+                    groups="damage_restoration_manager.group_restoration_manager"
+                    invisible="approval_state == 'pending' or bool(invoice_id)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_restoration_job_line_form" model="ir.ui.view">
+        <field name="name">restoration.job.line.form</field>
+        <field name="model">restoration.job.line</field>
+        <field name="arch" type="xml">
+            <form string="Ligne de service d'un dossier de restauration">
+                <header>
+                    <button name="action_approve" type="object" string="Approuver"
+                        class="btn-success" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="approval_state != 'pending' or bool(invoice_id)"/>
+                    <button name="action_reject" type="object" string="Refuser"
+                        class="btn-danger" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="approval_state != 'pending' or bool(invoice_id)"/>
+                    <button name="action_reset_to_pending" type="object" string="Remettre en attente"
+                        class="btn-secondary" groups="damage_restoration_manager.group_restoration_manager"
+                        invisible="approval_state == 'pending' or bool(invoice_id)"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Prestation">
+                            <field name="job_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="product_id" readonly="bool(invoice_id)"/>
+                            <field name="name" readonly="bool(invoice_id)"/>
+                        </group>
+                        <group string="Montants (HT)">
+                            <field name="quantity" readonly="bool(invoice_id)"/>
+                            <field name="unit_price" readonly="bool(invoice_id)"/>
+                            <field name="subtotal" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Approbation">
+                        <field name="approval_state" readonly="bool(invoice_id)"/>
+                        <field name="approved_by_id" readonly="1"/>
+                        <field name="approved_date" readonly="1"/>
+                        <field name="rejection_reason" invisible="approval_state != 'rejected'"/>
+                        <field name="invoice_id" readonly="1"/>
+                        <field name="is_invoiced" readonly="1"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1" placeholder="Note interne de la ligne…"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_restoration_job_line_search" model="ir.ui.view">
+        <field name="name">restoration.job.line.search</field>
+        <field name="model">restoration.job.line</field>
+        <field name="arch" type="xml">
+            <search string="Lignes facturables">
+                <field name="name" string="Description"/>
+                <field name="job_id" string="Dossier"/>
+                <field name="product_id" string="Produit"/>
+                <field name="invoice_id" string="Facture"/>
+                <filter name="pending_filter" string="En attente" domain="[('approval_state', '=', 'pending')]"/>
+                <filter name="approved_unbilled_filter" string="Approuvées non facturées"
+                    domain="[('approval_state', '=', 'approved'), ('invoice_id', '=', False)]"/>
+                <filter name="invoiced_filter" string="Facturées" domain="[('invoice_id', '!=', False)]"/>
+                <filter name="rejected_filter" string="Refusées" domain="[('approval_state', '=', 'rejected')]"/>
+                <group>
+                    <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_state" string="État d'approbation" domain="[]" context="{'group_by': 'approval_state'}"/>
+                    <filter name="group_invoice" string="Facture" domain="[]" context="{'group_by': 'invoice_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+</odoo>

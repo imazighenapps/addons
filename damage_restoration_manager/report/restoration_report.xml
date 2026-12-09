@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_restoration_job">
+        <t t-call="web.external_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif; font-size: 13px; color: #1a1a2e;">
+
+                    <h2 style="text-align: center; margin-bottom: 4px;">Rapport de fin de chantier</h2>
+                    <p style="text-align: center; color: #6b7280; margin-top: 0;">
+                        Dossier <strong><span t-field="o.name"/></strong>
+                        &#183; Étape : <span t-field="o.stage"/>
+                        &#183; Urgence : <span t-field="o.urgency"/>
+                        &#183; Imprimé le <t t-esc="datetime.datetime.now().strftime('%d/%m/%Y')"/>
+                    </p>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Client, payeur et site</h3>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd; width: 33%; vertical-align: top;">
+                                <strong>Client</strong><br/>
+                                <span t-field="o.partner_id.name"/>
+                                <t t-if="o.partner_id.street"><br/><span t-field="o.partner_id.street"/></t>
+                                <t t-if="o.partner_id.city or o.partner_id.zip">
+                                    <br/><span t-field="o.partner_id.zip"/> <span t-field="o.partner_id.city"/>
+                                </t>
+                                <t t-if="o.partner_id.country_id"><br/><span t-field="o.partner_id.country_id.name"/></t>
+                            </td>
+                            <td style="padding: 8px; border: 1px solid #ddd; width: 33%; vertical-align: top;">
+                                <strong>Payeur</strong><br/>
+                                <t t-if="o.payer_partner_id and o.payer_partner_id != o.partner_id">
+                                    <span t-field="o.payer_partner_id.name"/>
+                                    <t t-if="o.payer_partner_id.street"><br/><span t-field="o.payer_partner_id.street"/></t>
+                                    <t t-if="o.payer_partner_id.city or o.payer_partner_id.zip">
+                                        <br/><span t-field="o.payer_partner_id.zip"/> <span t-field="o.payer_partner_id.city"/>
+                                    </t>
+                                    <t t-if="o.payer_partner_id.country_id"><br/><span t-field="o.payer_partner_id.country_id.name"/></t>
+                                </t>
+                                <t t-else="">Idem client</t>
+                            </td>
+                            <td style="padding: 8px; border: 1px solid #ddd; vertical-align: top;">
+                                <strong>Site du sinistre</strong><br/>
+                                <t t-if="o.site_name"><span t-field="o.site_name"/><br/></t>
+                                <t t-if="o.site_street"><span t-field="o.site_street"/><br/></t>
+                                <t t-if="o.site_zip or o.site_city"><span t-field="o.site_zip"/> <span t-field="o.site_city"/><br/></t>
+                                <t t-if="o.site_country_id"><span t-field="o.site_country_id.name"/></t>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Sinistre</h3>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd; width: 33%;">
+                                <strong>Type d'incident</strong><br/><span t-field="o.incident_type"/>
+                            </td>
+                            <td style="padding: 8px; border: 1px solid #ddd; width: 33%;">
+                                <strong>Date de constat</strong><br/><span t-field="o.incident_date"/>
+                            </td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">
+                                <strong>Responsable du dossier</strong><br/>
+                                <t t-if="o.user_id"><span t-field="o.user_id.name"/></t>
+                                <t t-else="">Non assigné</t>
+                            </td>
+                        </tr>
+                    </table>
+                    <p t-if="o.notes" style="margin-top: 10px;"><strong>Notes :</strong> <span t-field="o.notes"/></p>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Interventions / visites</h3>
+                    <table style="width:100%; border-collapse: collapse; font-size: 12px;">
+                        <thead>
+                            <tr>
+                                <th style="padding:6px; border:1px solid #ddd; text-align:left;">Date</th>
+                                <th style="padding:6px; border:1px solid #ddd; text-align:left;">Motif</th>
+                                <th style="padding:6px; border:1px solid #ddd; text-align:left;">Techniciens</th>
+                                <th style="padding:6px; border:1px solid #ddd; text-align:left;">Contact sur site</th>
+                                <th style="padding:6px; border:1px solid #ddd; text-align:left;">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.visit_ids.sorted('date')" t-as="visit">
+                                <tr>
+                                    <td style="padding:6px; border:1px solid #ddd;"><span t-field="visit.date"/></td>
+                                    <td style="padding:6px; border:1px solid #ddd;"><span t-field="visit.motif"/></td>
+                                    <td style="padding:6px; border:1px solid #ddd;">
+                                        <t t-foreach="visit.technician_ids" t-as="tech">
+                                            <t t-if="tech_index > 0">, </t><t t-esc="tech.name"/>
+                                        </t>
+                                    </td>
+                                    <td style="padding:6px; border:1px solid #ddd;"><t t-esc="visit.contact_on_site or '-'"/></td>
+                                    <td style="padding:6px; border:1px solid #ddd;"><t t-esc="visit.notes or '-'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p style="color:#6b7280; font-size:12px;">Les photographies et pièces jointes sont conservées dans le dossier Odoo.</p>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Matériel installé et relevés</h3>
+                    <t t-foreach="o.placement_ids.sorted('installed_date')" t-as="placement">
+                        <div style="border:1px solid #ddd; border-radius:6px; padding:10px 12px; margin-bottom:14px;">
+                            <p style="margin:0 0 8px 0;">
+                                <strong><span t-field="placement.equipment_id.name"/></strong>
+                                &#183; N° de série : <span t-field="placement.equipment_id.serial_number"/>
+                                &#183; <span t-field="placement.equipment_id.category"/>
+                                &#183; Dépôt : <span t-field="placement.equipment_id.depot"/>
+                            </p>
+                            <table style="width:100%; border-collapse: collapse; font-size: 12px;">
+                                <tr>
+                                    <td style="padding:6px; border:1px solid #ddd; width:20%;">
+                                        <strong>Pose</strong><br/><span t-field="placement.installed_date"/>
+                                    </td>
+                                    <td style="padding:6px; border:1px solid #ddd; width:20%;">
+                                        <strong>Reprise</strong><br/>
+                                        <t t-if="placement.pickup_date"><span t-field="placement.pickup_date"/></t>
+                                        <t t-else="">En place</t>
+                                    </td>
+                                    <td style="padding:6px; border:1px solid #ddd; width:15%;">
+                                        <strong>Durée (h)</strong><br/><span t-field="placement.duration_hours"/>
+                                    </td>
+                                    <td style="padding:6px; border:1px solid #ddd; width:15%;">
+                                        <strong>Relevés</strong><br/><span t-field="placement.reading_count"/>
+                                    </td>
+                                    <td style="padding:6px; border:1px solid #ddd;">
+                                        <strong>Dernier relevé</strong><br/>
+                                        <t t-if="placement.last_reading_date">
+                                            <span t-field="placement.last_reading_date"/> &#183; <span t-field="placement.last_reading_value"/> %
+                                        </t>
+                                        <t t-else="">Aucun</t>
+                                    </td>
+                                </tr>
+                            </table>
+                            <t t-if="placement.reading_ids">
+                                <table style="width:100%; border-collapse: collapse; font-size: 12px; margin-top: 8px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="padding:5px; border:1px solid #ddd; text-align:left;">Date</th>
+                                            <th style="padding:5px; border:1px solid #ddd; text-align:left;">Humidité %</th>
+                                            <th style="padding:5px; border:1px solid #ddd; text-align:left;">Action</th>
+                                            <th style="padding:5px; border:1px solid #ddd; text-align:left;">Saisi par</th>
+                                            <th style="padding:5px; border:1px solid #ddd; text-align:left;">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="placement.reading_ids.sorted('date')" t-as="reading">
+                                            <tr>
+                                                <td style="padding:5px; border:1px solid #ddd;"><span t-field="reading.date"/></td>
+                                                <td style="padding:5px; border:1px solid #ddd;"><span t-field="reading.humidity"/> %</td>
+                                                <td style="padding:5px; border:1px solid #ddd;"><span t-field="reading.action_taken"/></td>
+                                                <td style="padding:5px; border:1px solid #ddd;"><t t-esc="reading.user_id.name"/></td>
+                                                <td style="padding:5px; border:1px solid #ddd;"><t t-esc="reading.notes or '-'"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </t>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Prestations approuvées</h3>
+                    <t t-set="approved_lines" t-value="[line for line in o.line_ids if line.approval_state == 'approved']"/>
+                    <t t-if="approved_lines">
+                        <table style="width:100%; border-collapse: collapse; font-size: 12px;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:6px; border:1px solid #ddd; text-align:left;">Description</th>
+                                    <th style="padding:6px; border:1px solid #ddd; text-align:left;">Produit</th>
+                                    <th style="padding:6px; border:1px solid #ddd; text-align:right;">Quantité</th>
+                                    <th style="padding:6px; border:1px solid #ddd; text-align:right;">Prix unitaire HT</th>
+                                    <th style="padding:6px; border:1px solid #ddd; text-align:right;">Sous-total HT</th>
+                                    <th style="padding:6px; border:1px solid #ddd; text-align:left;">Facture</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="approved_lines" t-as="line">
+                                    <tr>
+                                        <td style="padding:6px; border:1px solid #ddd;"><span t-field="line.name"/></td>
+                                        <td style="padding:6px; border:1px solid #ddd;">
+                                            <t t-if="line.product_id"><span t-field="line.product_id.name"/></t>
+                                            <t t-else="">-</t>
+                                        </td>
+                                        <td style="padding:6px; border:1px solid #ddd; text-align:right;"><span t-field="line.quantity"/></td>
+                                        <td style="padding:6px; border:1px solid #ddd; text-align:right;"><span t-field="line.unit_price"/></td>
+                                        <td style="padding:6px; border:1px solid #ddd; text-align:right;"><span t-field="line.subtotal"/></td>
+                                        <td style="padding:6px; border:1px solid #ddd;">
+                                            <t t-if="line.invoice_id"><span t-field="line.invoice_id.name"/></t>
+                                            <t t-else="">-</t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+                    <t t-else="">
+                        <p>Aucune ligne approuvée sur ce dossier.</p>
+                    </t>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Totaux (HT)</h3>
+                    <table style="width:60%; border-collapse: collapse; font-size: 13px;">
+                        <tr>
+                            <td style="padding:6px; border:1px solid #ddd;">Total approuvé HT</td>
+                            <td style="padding:6px; border:1px solid #ddd; text-align:right;"><span t-field="o.amount_approved"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px; border:1px solid #ddd;">Total facturé HT</td>
+                            <td style="padding:6px; border:1px solid #ddd; text-align:right;"><span t-field="o.amount_invoiced"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px; border:1px solid #ddd;"><strong>Reste à facturer HT</strong></td>
+                            <td style="padding:6px; border:1px solid #ddd; text-align:right;"><span t-field="o.amount_to_invoice"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px; border:1px solid #ddd; color:#6b7280;">Total en attente HT (hors total approuvé)</td>
+                            <td style="padding:6px; border:1px solid #ddd; text-align:right; color:#6b7280;"><span t-field="o.amount_pending"/></td>
+                        </tr>
+                    </table>
+
+                    <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 36px;">Signatures</h3>
+                    <table style="width:100%; border-collapse: separate; border-spacing: 16px 0;">
+                        <tr>
+                            <td style="border:1px solid #ddd; border-radius:6px; padding:14px; width:50%; vertical-align:top;">
+                                <strong>Client</strong>
+                                <div style="margin-top:36px; border-bottom:1px solid #999; padding-bottom:4px;">Nom :</div>
+                                <div style="margin-top:28px; border-bottom:1px solid #999; padding-bottom:4px;">Signature :</div>
+                                <div style="margin-top:28px; border-bottom:1px solid #999; padding-bottom:4px;">Date :</div>
+                            </td>
+                            <td style="border:1px solid #ddd; border-radius:6px; padding:14px; width:50%; vertical-align:top;">
+                                <strong>Technicien</strong>
+                                <div style="margin-top:36px; border-bottom:1px solid #999; padding-bottom:4px;">
+                                    Nom : <t t-if="o.user_id"><span t-field="o.user_id.name"/></t>
+                                </div>
+                                <div style="margin-top:28px; border-bottom:1px solid #999; padding-bottom:4px;">Signature :</div>
+                                <div style="margin-top:28px; border-bottom:1px solid #999; padding-bottom:4px;">Date :</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_restoration_job_report" model="ir.actions.report">
+        <field name="name">Rapport de fin de chantier</field>
+        <field name="model">restoration.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">damage_restoration_manager.report_restoration_job</field>
+        <field name="report_file">damage_restoration_manager.report_restoration_job</field>
+        <field name="binding_model_id" ref="model_restoration_job"/>
+        <field name="print_report_name">'Rapport - ' + (object.name or '')</field>
+    </record>
+
+</odoo>

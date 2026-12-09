@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="damage_restoration_manager.RestorationDashboard">
+        <div class="o_restoration_dashboard p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0"><t t-esc="state.labels.title"/></h2>
+                <button class="btn btn-secondary" t-on-click="() => this.refresh()">
+                    <i class="fa fa-refresh me-1"/> <t t-esc="state.labels.refresh"/>
+                </button>
+            </div>
+
+            <t t-if="state.loading">
+                <p class="text-muted"><t t-esc="state.labels.loading"/></p>
+            </t>
+
+            <div class="alert alert-danger" role="alert" t-if="state.error">
+                <t t-esc="state.error"/>
+            </div>
+
+            <div class="row" t-if="state.loaded">
+                <div class="col-md-4 col-sm-6 mb-3">
+                    <button type="button" class="card h-100 w-100 text-center border-danger"
+                        t-on-click="() => this.openUnassignedUrgent()">
+                        <span class="card-body d-block">
+                            <span class="d-block fs-2 fw-bold text-danger" t-esc="state.data.unassigned_urgent_count"/>
+                            <span class="d-block text-muted"><t t-esc="state.labels.unassigned"/></span>
+                        </span>
+                    </button>
+                </div>
+                <div class="col-md-4 col-sm-6 mb-3">
+                    <button type="button" class="card h-100 w-100 text-center border-warning"
+                        t-on-click="() => this.openOverdueReadings()">
+                        <span class="card-body d-block">
+                            <span class="d-block fs-2 fw-bold text-warning" t-esc="state.data.reading_overdue_count"/>
+                            <span class="d-block text-muted"><t t-esc="state.labels.overdue"/></span>
+                        </span>
+                    </button>
+                </div>
+                <div class="col-md-4 col-sm-6 mb-3">
+                    <button type="button" class="card h-100 w-100 text-center"
+                        t-on-click="() => this.openDeployedEquipment()">
+                        <span class="card-body d-block">
+                            <span class="d-block fs-2 fw-bold" t-esc="state.data.deployed_equipment_count"/>
+                            <span class="d-block text-muted"><t t-esc="state.labels.deployed"/></span>
+                        </span>
+                    </button>
+                </div>
+                <div class="col-md-4 col-sm-6 mb-3">
+                    <button type="button" class="card h-100 w-100 text-center"
+                        t-on-click="() => this.openApprovedUnbilled()">
+                        <span class="card-body d-block">
+                            <span class="d-block fs-3 fw-bold" t-esc="state.amount_label"/>
+                            <span class="d-block text-muted"><t t-esc="state.labels.unbilled"/></span>
+                            <span class="d-block small text-muted" t-esc="state.approved_jobs_label"/>
+                        </span>
+                    </button>
+                </div>
+                <div class="col-md-4 col-sm-6 mb-3">
+                    <button type="button" class="card h-100 w-100 text-center"
+                        t-on-click="() => this.openAwaitingReport()">
+                        <span class="card-body d-block">
+                            <span class="d-block fs-2 fw-bold" t-esc="state.data.awaiting_report_count"/>
+                            <span class="d-block text-muted"><t t-esc="state.labels.awaiting_report"/></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
