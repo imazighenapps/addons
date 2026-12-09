@@ -813,8 +813,11 @@ class TestExhibitionStandManager(TransactionCase):
         env_b = self.env(user=user_b)
         self.assertFalse(env_b['exhibition.stand'].search([
             ('id', '=', stand_a.id)]))
-        partner_b = env_b['res.partner'].create({
-            "name": "Client AT B", "customer_rank": 1})
+        # On Odoo 19+ a plain internal user cannot create partners;
+        # create it as admin bound to company B instead.
+        partner_b = self.env['res.partner'].create({
+            "name": "Client AT B", "customer_rank": 1,
+            "company_id": company_b.id})
         stand_b = env_b['exhibition.stand'].create({
             "partner_id": partner_b.id,
             "name": "Stand AT B",
