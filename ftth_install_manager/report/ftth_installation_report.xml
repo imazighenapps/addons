@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ftth_installation_report_pdf" model="ir.actions.report">
+        <field name="name">Rapport de raccordement FTTH</field>
+        <field name="model">ftth.installation.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ftth_install_manager.ftth_installation_report_template</field>
+        <field name="print_report_name">'Rapport de raccordement FTTH - %s' % object.work_order_id.name</field>
+        <field name="binding_model_id" ref="model_ftth_installation_report"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="ftth_installation_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Rapport de raccordement FTTH</h2>
+                        <p class="mb-0">
+                            <span t-field="doc.work_order_id.name"/>
+                            &#8212;
+                            <span t-field="doc.work_order_id.operator_ref"/>
+                        </p>
+
+                        <h4 class="mt-4">Parties</h4>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Donneur d'ordre</strong>
+                                <div><span t-field="doc.partner_id"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Client final</strong>
+                                <div><span t-field="doc.work_order_id.client_partner_id"/></div>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Adresse d'installation</strong>
+                            <div><span t-field="doc.work_order_id.installation_address"/></div>
+                        </div>
+
+                        <h4 class="mt-4">Intervention</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td>Technicien</td>
+                                    <td>
+                                        <span t-if="doc.work_order_id.user_id" t-field="doc.work_order_id.user_id"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Co-technicien</td>
+                                    <td>
+                                        <span t-if="doc.work_order_id.assistant_user_id" t-field="doc.work_order_id.assistant_user_id"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Date planifiée</td>
+                                    <td>
+                                        <span t-if="doc.work_order_id.planned_datetime" t-field="doc.work_order_id.planned_datetime"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Tentative</td>
+                                    <td><span t-field="doc.work_order_id.attempt_number"/></td>
+                                </tr>
+                                <tr>
+                                    <td>État de l'ordre</td>
+                                    <td><span t-field="doc.work_order_id.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Matériel</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td>Produit ONT</td>
+                                    <td>
+                                        <span t-if="doc.ont_product_id" t-field="doc.ont_product_id"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>N° de série ONT</td>
+                                    <td>
+                                        <span t-if="doc.ont_serial" t-field="doc.ont_serial"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Mesures</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td>Fibres soudées</td>
+                                    <td><span t-field="doc.fibers_spliced"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Puissance (dBm)</td>
+                                    <td>
+                                        <span t-if="doc.power_dbm" t-field="doc.power_dbm"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Atténuation (dB)</td>
+                                    <td>
+                                        <span t-if="doc.attenuation_db" t-field="doc.attenuation_db"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Fichiers de test joints</td>
+                                    <td>
+                                        <span t-if="doc.test_attachment_ids">
+                                            <t t-foreach="doc.test_attachment_ids" t-as="att">
+                                                <span t-field="att.name"/>
+                                            </t>
+                                        </span>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Résultat</h4>
+                        <div t-if="doc.result == 'success'">
+                            <strong>Installation réussie</strong>
+                        </div>
+                        <div t-else="">
+                            <strong>Échec</strong>
+                            <div>
+                                <span t-if="doc.failure_reason_id" t-field="doc.failure_reason_id"/>
+                                <span t-else="">&#8212;</span>
+                                &#8212;
+                                <span t-if="doc.failure_reason_id" t-out="doc.failure_reason_id.code"/>
+                                <span t-else="">&#8212;</span>
+                            </div>
+                            <div>
+                                Imputabilité :
+                                <span t-if="doc.imputability" t-field="doc.imputability"/>
+                                <span t-else="">&#8212;</span>
+                            </div>
+                        </div>
+                        <p class="mt-2">
+                            Photos jointes : <span t-out="len(doc.photo_attachment_ids)"/>
+                        </p>
+
+                        <h4 class="mt-4">Signature client</h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td>Signataire client</td>
+                                    <td>
+                                        <span t-if="doc.client_signatory_name" t-field="doc.client_signatory_name"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Date de signature</td>
+                                    <td>
+                                        <span t-if="doc.signed_date" t-out="doc.signed_date.strftime('%d/%m/%Y')"/>
+                                        <span t-else="">&#8212;</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="text-muted">
+                            Nom du signataire relevé sur place &#8212; aucune signature électronique qualifiée.
+                        </p>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Complété par</strong>
+                                <div>
+                                    <span t-if="doc.completed_by_id" t-field="doc.completed_by_id"/>
+                                    <span t-elif="doc.work_order_id.user_id" t-field="doc.work_order_id.user_id"/>
+                                    <span t-else="">&#8212;</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Document généré le</strong>
+                                <div><span t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
