@@ -606,7 +606,9 @@ class TestConcretePumpManager(TransactionCase):
         self.assertEqual(
             set(manifest['depends']),
             {'base', 'mail', 'product', 'account', 'web'})
-        self.assertEqual(manifest['version'], '18.0.1.0.0')
+        # The stage builder rewrites the version per series
+        # (18.0.x / 19.0.x / 20.0.x); only the suffix is stable.
+        self.assertTrue(manifest['version'].endswith('.1.0.0'))
         # No forbidden references in the backend sources.
         forbidden = ('fleet.vehicle', 'sale.order',
                      'get_param', 'set_param', 'filtered([')
