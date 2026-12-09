@@ -80,19 +80,19 @@
                         <div class="oe_kanban_card oe_kanban_global_click">
                             <div class="o_kanban_record_top">
                                 <div class="o_kanban_record_headings">
-                                    <strong><t t-esc="record.name.value"/></strong>
+                                    <strong><field name="name"/></strong>
                                 </div>
                                 <div class="float-end">
-                                    <span class="badge text-bg-secondary" t-esc="record.stage.value"/>
+                                    <span class="badge text-bg-secondary" ><field name="stage"/></span>
                                 </div>
                             </div>
                             <div class="oe_kanban_details">
-                                <div><t t-esc="record.partner_id.value"/></div>
+                                <div><field name="partner_id"/></div>
                                 <div class="text-muted">
-                                    <t t-esc="record.incident_type.value"/> &#183; <t t-esc="record.urgency.value"/>
+                                    <field name="incident_type"/> &#183; <field name="urgency"/>
                                 </div>
                                 <div class="mt-1">
-                                    <span class="me-2"><t t-esc="record.active_placement_count.value"/> placement(s) actif(s)</span>
+                                    <span class="me-2"><field name="active_placement_count"/> placement(s) actif(s)</span>
                                     <field name="amount_to_invoice" widget="monetary"/>
                                 </div>
                             </div>
@@ -306,7 +306,7 @@
                 <filter name="awaiting_report" string="En attente de rapport" domain="[('stage', '=', 'report')]"/>
                 <filter name="to_invoice" string="Reste à facturer" domain="[('amount_to_invoice', '&gt;', 0)]"/>
                 <filter name="closed_jobs" string="Clôturés" domain="[('stage', '=', 'closed')]"/>
-                <group expand="0" string="Regrouper par">
+                <group>
                     <filter name="group_stage" string="Étape" domain="[]" context="{'group_by': 'stage'}"/>
                     <filter name="group_urgency" string="Urgence" domain="[]" context="{'group_by': 'urgency'}"/>
                     <filter name="group_incident_type" string="Type d'incident" domain="[]" context="{'group_by': 'incident_type'}"/>
@@ -397,7 +397,7 @@
                 <filter name="motif_drying_check" string="Contrôles de séchage" domain="[('motif', '=', 'drying_check')]"/>
                 <filter name="motif_pickup" string="Reprises de matériel" domain="[('motif', '=', 'equipment_pickup')]"/>
                 <filter name="motif_report" string="Rapports" domain="[('motif', '=', 'report')]"/>
-                <group expand="0" string="Regrouper par">
+                <group>
                     <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
                     <filter name="group_motif" string="Motif" domain="[]" context="{'group_by': 'motif'}"/>
                     <filter name="group_technician" string="Technicien" domain="[]" context="{'group_by': 'technician_ids'}"/>
@@ -444,14 +444,14 @@
                         <div class="oe_kanban_card oe_kanban_global_click">
                             <div class="o_kanban_record_top">
                                 <div class="o_kanban_record_headings">
-                                    <strong><t t-esc="record.name.value"/></strong>
-                                    <div class="text-muted"><t t-esc="record.serial_number.value"/></div>
+                                    <strong><field name="name"/></strong>
+                                    <div class="text-muted"><field name="serial_number"/></div>
                                 </div>
                             </div>
                             <div class="oe_kanban_details">
-                                <div><t t-esc="record.category.value"/></div>
+                                <div><field name="category"/></div>
                                 <div class="text-muted">
-                                    <t t-esc="record.depot.value"/> &#183;
+                                    <field name="depot"/> &#183;
                                     <span t-if="record.is_available.value">Disponible</span>
                                 </div>
                             </div>
@@ -539,7 +539,7 @@
                 <filter name="in_maintenance" string="En maintenance" domain="[('state', '=', 'in_maintenance')]"/>
                 <filter name="retired" string="Retirés du service" domain="[('state', '=', 'retired')]"/>
                 <filter name="available" string="Disponibles" domain="[('is_available', '=', True)]"/>
-                <group expand="0" string="Regrouper par">
+                <group>
                     <filter name="group_state" string="État" domain="[]" context="{'group_by': 'state'}"/>
                     <filter name="group_category" string="Catégorie" domain="[]" context="{'group_by': 'category'}"/>
                     <filter name="group_depot" string="Dépôt" domain="[]" context="{'group_by': 'depot'}"/>
@@ -660,7 +660,7 @@
                 <filter name="active_filter" string="Actifs" domain="[('state', '=', 'active')]"/>
                 <filter name="retrieved_filter" string="Récupérés" domain="[('state', '=', 'retrieved')]"/>
                 <filter name="overdue_filter" string="Relevés en retard" domain="[('reading_overdue', '=', True)]"/>
-                <group expand="0" string="Regrouper par">
+                <group>
                     <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
                     <filter name="group_equipment" string="Équipement" domain="[]" context="{'group_by': 'equipment_id'}"/>
                     <filter name="group_state" string="État" domain="[]" context="{'group_by': 'state'}"/>
@@ -726,7 +726,7 @@
                 <field name="user_id" string="Saisi par"/>
                 <filter name="today_filter" string="Relevés du jour" domain="[('date', '&gt;=', context_today() + ' 00:00:00')]"/>
                 <filter name="high_humidity" string="Humidité élevée" domain="[('humidity', '&gt;=', 80)]"/>
-                <group expand="0" string="Regrouper par">
+                <group>
                     <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
                     <filter name="group_placement" string="Placement" domain="[]" context="{'group_by': 'placement_id'}"/>
                     <filter name="group_user" string="Saisi par" domain="[]" context="{'group_by': 'user_id'}"/>
@@ -831,7 +831,7 @@
                     domain="[('approval_state', '=', 'approved'), ('invoice_id', '=', False)]"/>
                 <filter name="invoiced_filter" string="Facturées" domain="[('invoice_id', '!=', False)]"/>
                 <filter name="rejected_filter" string="Refusées" domain="[('approval_state', '=', 'rejected')]"/>
-                <group expand="0" string="Regrouper par">
+                <group>
                     <filter name="group_job" string="Dossier" domain="[]" context="{'group_by': 'job_id'}"/>
                     <filter name="group_state" string="État d'approbation" domain="[]" context="{'group_by': 'approval_state'}"/>
                     <filter name="group_invoice" string="Facture" domain="[]" context="{'group_by': 'invoice_id'}"/>

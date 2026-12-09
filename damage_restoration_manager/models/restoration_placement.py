@@ -15,6 +15,41 @@ def _is_restoration_manager(env):
         return False
 
 
+def _flag_search_wanted(operator, value):
+    """Resolve a boolean-flag search leaf to True/False/'all'/'none'.
+
+    Odoo 18 calls search methods with ('=', True); Odoo 19+
+    normalizes boolean equality to ('in', [True]) beforehand.
+    """
+    if operator == '=':
+        return bool(value)
+    if operator == '!=':
+        return not bool(value)
+    if operator in ('in', 'not in'):
+        try:
+            values = list(value)
+        except TypeError:
+            return None
+        has_true = any(bool(v) for v in values)
+        has_false = any(not bool(v) for v in values)
+        if operator == 'in':
+            if has_true and has_false:
+                return 'all'
+            if has_true:
+                return True
+            if has_false:
+                return False
+            return 'none'
+        if has_true and has_false:
+            return 'none'
+        if has_true:
+            return False
+        if has_false:
+            return True
+        return 'all'
+    return None
+
+
 class RestorationPlacement(models.Model):
     _name = 'restoration.placement'
     _description = 'Placement de matériel sur un chantier'
@@ -165,17 +200,34 @@ class RestorationPlacement(models.Model):
             placement.reading_overdue = placement._is_reading_overdue(at=now)
 
     def _search_reading_overdue(self, operator, value):
-        if operator not in ('=', '!='):
+        # Odoo 19+ normalizes ('flag', '=', True) to
+        # ('flag', 'in', [True]) before calling this method.
+        wanted_check = _flag_search_wanted(operator, value)
+        if wanted_check is None or wanted_check == 'none':
             # Safe neutral domain instead of failing view installation.
             return [('id', 'in', [])]
+        if wanted_check == 'all':
+            return []
+        # Raw SQL on purpose: a nested self.search() here returns
+        # nothing on Odoo 19+ (searches during search compilation
+        # are short-circuited by the new ORM). last_reading_date is
+        # a stored compute, so its column is reliable here.
+        # flush_all() first: the 19 ORM defers INSERTs, and raw SQL
+        # would not see not-yet-flushed records (e.g. in tests).
+        self.env.flush_all()
         now = fields.Datetime.now()
-        active = self.search([('state', '=', 'active')])
+        company_ids = tuple(self.env.companies.ids) or (0,)
+        self.env.cr.execute(
+            "SELECT id, COALESCE(last_reading_date, installed_date), "
+            "reading_interval_hours FROM restoration_placement "
+            "WHERE state = 'active' AND company_id IN %s",
+            (company_ids,))
         overdue_ids = [
-            placement.id for placement in active
-            if placement._is_reading_overdue(at=now)
+            row_id for row_id, reference, interval in self.env.cr.fetchall()
+            if reference and now > reference + timedelta(
+                hours=interval or 48)
         ]
-        wanted = bool(value) if operator == '=' else not bool(value)
-        if wanted:
+        if wanted_check:
             return [('id', 'in', overdue_ids)]
         return [('id', 'not in', overdue_ids)]
 

@@ -11,7 +11,7 @@
                         Dossier <strong><span t-field="o.name"/></strong>
                         &#183; Étape : <span t-field="o.stage"/>
                         &#183; Urgence : <span t-field="o.urgency"/>
-                        &#183; Imprimé le <t t-esc="datetime.datetime.now().strftime('%d/%m/%Y')"/>
+                        &#183; Imprimé le <t t-out="datetime.datetime.now().strftime('%d/%m/%Y')"/>
                     </p>
 
                     <h3 style="border-bottom: 2px solid #0e7490; padding-bottom: 4px; margin-top: 28px;">Client, payeur et site</h3>
@@ -84,11 +84,11 @@
                                     <td style="padding:6px; border:1px solid #ddd;"><span t-field="visit.motif"/></td>
                                     <td style="padding:6px; border:1px solid #ddd;">
                                         <t t-foreach="visit.technician_ids" t-as="tech">
-                                            <t t-if="tech_index > 0">, </t><t t-esc="tech.name"/>
+                                            <t t-if="tech_index > 0">, </t><t t-out="tech.name"/>
                                         </t>
                                     </td>
-                                    <td style="padding:6px; border:1px solid #ddd;"><t t-esc="visit.contact_on_site or '-'"/></td>
-                                    <td style="padding:6px; border:1px solid #ddd;"><t t-esc="visit.notes or '-'"/></td>
+                                    <td style="padding:6px; border:1px solid #ddd;"><t t-out="visit.contact_on_site or '-'"/></td>
+                                    <td style="padding:6px; border:1px solid #ddd;"><t t-out="visit.notes or '-'"/></td>
                                 </tr>
                             </t>
                         </tbody>
@@ -146,8 +146,8 @@
                                                 <td style="padding:5px; border:1px solid #ddd;"><span t-field="reading.date"/></td>
                                                 <td style="padding:5px; border:1px solid #ddd;"><span t-field="reading.humidity"/> %</td>
                                                 <td style="padding:5px; border:1px solid #ddd;"><span t-field="reading.action_taken"/></td>
-                                                <td style="padding:5px; border:1px solid #ddd;"><t t-esc="reading.user_id.name"/></td>
-                                                <td style="padding:5px; border:1px solid #ddd;"><t t-esc="reading.notes or '-'"/></td>
+                                                <td style="padding:5px; border:1px solid #ddd;"><t t-out="reading.user_id.name"/></td>
+                                                <td style="padding:5px; border:1px solid #ddd;"><t t-out="reading.notes or '-'"/></td>
                                             </tr>
                                         </t>
                                     </tbody>

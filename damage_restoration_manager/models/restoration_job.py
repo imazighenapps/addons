@@ -27,6 +27,41 @@ def _is_restoration_user(env):
         return False
 
 
+def _flag_search_wanted(operator, value):
+    """Resolve a boolean-flag search leaf to True/False/'all'/'none'.
+
+    Odoo 18 calls search methods with ('=', True); Odoo 19+
+    normalizes boolean equality to ('in', [True]) beforehand.
+    """
+    if operator == '=':
+        return bool(value)
+    if operator == '!=':
+        return not bool(value)
+    if operator in ('in', 'not in'):
+        try:
+            values = list(value)
+        except TypeError:
+            return None
+        has_true = any(bool(v) for v in values)
+        has_false = any(not bool(v) for v in values)
+        if operator == 'in':
+            if has_true and has_false:
+                return 'all'
+            if has_true:
+                return True
+            if has_false:
+                return False
+            return 'none'
+        if has_true and has_false:
+            return 'none'
+        if has_true:
+            return False
+        if has_false:
+            return True
+        return 'all'
+    return None
+
+
 class RestorationJob(models.Model):
     _name = 'restoration.job'
     _description = 'Dossier de restauration après sinistre'
@@ -290,17 +325,26 @@ class RestorationJob(models.Model):
                 and job.stage != 'closed')
 
     def _search_is_unassigned_urgent(self, operator, value):
-        if operator not in ('=', '!='):
+        # Direct domain translation: a nested self.search() here
+        # returns nothing on Odoo 19+ (searches during search
+        # compilation are short-circuited by the new ORM).
+        # Odoo 19 also normalizes ('flag', '=', True) to
+        # ('flag', 'in', [True]) before calling this method, so
+        # 'in'/'not in' must be handled too (harmless on 18).
+        wanted = _flag_search_wanted(operator, value)
+        if wanted is None or wanted == 'none':
             return [('id', 'in', [])]
-        matching = self.search([
-            ('urgency', 'in', ('high', 'emergency')),
-            ('user_id', '=', False),
-            ('stage', '!=', 'closed'),
-        ])
-        wanted = bool(value) if operator == '=' else not bool(value)
+        if wanted == 'all':
+            return []
         if wanted:
-            return [('id', 'in', matching.ids)]
-        return [('id', 'not in', matching.ids)]
+            return [
+                ('urgency', 'in', ('high', 'emergency')),
+                ('user_id', '=', False),
+                ('stage', '!=', 'closed'),
+            ]
+        # Negation of the AND above: OR of the negated leaves.
+        return ['|', ('urgency', 'not in', ('high', 'emergency')),
+                '|', ('user_id', '!=', False), ('stage', '=', 'closed')]
 
     @api.depends('line_ids.invoice_id')
     def _compute_invoices(self):
