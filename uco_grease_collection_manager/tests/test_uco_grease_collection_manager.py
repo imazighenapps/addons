@@ -603,11 +603,25 @@ class TestUcoGreaseCollectionManager(TransactionCase):
             [dep for dep in depends if dep.startswith('l10n_')])
         self.assertFalse(
             {'purchase', 'sale', 'fleet'} & set(depends))
+        # The 20.0 stage builder converts ir.model.access.csv into
+        # ir.access.csv and folds ir_rule_company.xml into it (the
+        # dedicated rule file disappears from the 20.0 manifest).
+        # Normalize both differences before comparing the head.
+        def _norm(entries):
+            out = []
+            for entry in entries:
+                if entry == 'security/ir_rule_company.xml':
+                    continue
+                out.append('security/ir.model.access.csv'
+                           if entry == 'security/ir.access.csv' else entry)
+            return out
         self.assertEqual(
-            manifest.get('data')[:5],
-            ['security/security.xml', 'security/ir.model.access.csv',
-             'security/ir_rule_company.xml',
-             'data/ir_sequence_data.xml', 'data/ir_cron_data.xml'])
+            _norm(manifest.get('data'))[:4],
+            _norm(['security/security.xml',
+                   'security/ir.model.access.csv',
+                   'security/ir_rule_company.xml',
+                   'data/ir_sequence_data.xml',
+                   'data/ir_cron_data.xml']))
         for name in ('models/uco_pickup.py', 'models/uco_contract.py',
                      'models/uco_depot_movement.py'):
             with open(os.path.join(module_root, name),
