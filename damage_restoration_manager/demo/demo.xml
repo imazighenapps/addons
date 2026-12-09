@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Partners -->
+        <record id="partner_restoration_client_water_demo" model="res.partner">
+            <field name="name">Ateliers du Port SARL (démo)</field>
+            <field name="customer_rank">1</field>
+            <field name="street">12 rue des Chantiers</field>
+            <field name="city">Bordeaux</field>
+            <field name="phone">+33 5 00 00 00 01</field>
+            <field name="email">client-eau@example.com</field>
+        </record>
+        <record id="partner_restoration_payer_water_demo" model="res.partner">
+            <field name="name">Payeur tiers démo</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+33 5 00 00 00 02</field>
+            <field name="email">payeur-demo@example.com</field>
+        </record>
+        <record id="partner_restoration_client_fire_demo" model="res.partner">
+            <field name="name">Entrepôt du Sud SAS (démo)</field>
+            <field name="customer_rank">1</field>
+            <field name="street">4 avenue des Dépôts</field>
+            <field name="city">Marseille</field>
+            <field name="phone">+33 4 00 00 00 03</field>
+            <field name="email">client-incendie@example.com</field>
+        </record>
+
+        <!-- Demo service product -->
+        <record id="product_restoration_service_template_demo" model="product.template">
+            <field name="name">Prestation restauration (démo)</field>
+            <field name="type">service</field>
+            <field name="list_price">150.0</field>
+        </record>
+        <record id="product_restoration_service_demo" model="product.product">
+            <field name="product_tmpl_id" ref="product_restoration_service_template_demo"/>
+            <field name="default_code">RESTO-DEMO-SVC</field>
+        </record>
+
+        <!-- Fleet: 3 equipments -->
+        <record id="equipment_restoration_dehumidifier_demo" model="restoration.equipment">
+            <field name="name">Déshumidificateur démo KD-500</field>
+            <field name="serial_number">DEMO-DEH-001</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="category">dehumidifier</field>
+            <field name="depot">Dépôt principal</field>
+            <field name="purchase_date" eval="(datetime.now() - timedelta(days=400)).date().isoformat()"/>
+            <field name="notes">Séchage par condensation, débit démo.</field>
+        </record>
+        <record id="equipment_restoration_fan_demo" model="restoration.equipment">
+            <field name="name">Ventilateur sécheur démo VF-300</field>
+            <field name="serial_number">DEMO-FAN-002</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="category">fan</field>
+            <field name="depot">Dépôt principal</field>
+            <field name="purchase_date" eval="(datetime.now() - timedelta(days=300)).date().isoformat()"/>
+        </record>
+        <record id="equipment_restoration_scrubber_demo" model="restoration.equipment">
+            <field name="name">Purificateur d'air démo PA-120</field>
+            <field name="serial_number">DEMO-AIR-003</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="category">air_scrubber</field>
+            <field name="state">in_maintenance</field>
+            <field name="depot">Atelier</field>
+            <field name="notes">En maintenance démo, aucun placement actif.</field>
+        </record>
+
+        <!-- Demo draft invoice for the closed fire job. Journal and
+             income account are resolved by search so the demo loads on
+             the studio reference base (with a chart of accounts) and
+             fails visibly without one. -->
+        <record id="invoice_restoration_fire_demo" model="account.move">
+            <field name="move_type">out_invoice</field>
+            <field name="partner_id" ref="partner_restoration_client_fire_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="journal_id" model="account.journal" search="[('type', '=', 'sale'), ('company_id', '=', ref('base.main_company'))]"/>
+            <field name="invoice_date" eval="(datetime.now() - timedelta(days=1)).date().isoformat()"/>
+            <field name="invoice_origin">Dossier sinistre incendie (démo)</field>
+        </record>
+        <record id="invoice_restoration_fire_demo_line" model="account.move.line">
+            <field name="move_id" ref="invoice_restoration_fire_demo"/>
+            <field name="name">Séchage et décontamination après incendie (démo)</field>
+            <field name="product_id" ref="product_restoration_service_demo"/>
+            <field name="quantity">2.0</field>
+            <field name="price_unit">150.0</field>
+            <field name="account_id" model="account.account" search="[('company_ids', 'in', [ref('base.main_company')]), ('account_type', 'in', ('income', 'income_other')), ('active', '=', True)]"/>
+        </record>
+
+        <!-- Jobs -->
+        <record id="restoration_job_water_demo" model="restoration.job">
+            <field name="partner_id" ref="partner_restoration_client_water_demo"/>
+            <field name="payer_partner_id" ref="partner_restoration_payer_water_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Ateliers du Port — bâtiment B</field>
+            <field name="site_street">12 rue des Chantiers</field>
+            <field name="site_city">Bordeaux</field>
+            <field name="site_zip">33000</field>
+            <field name="incident_type">water</field>
+            <field name="incident_date" eval="(datetime.now() - timedelta(days=5))"/>
+            <field name="urgency">high</field>
+            <field name="stage">drying</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="assignment_alert_hours">24</field>
+            <field name="notes">Dégât des eaux, séchage en cours. Le relevé démo est volontairement en retard (AT démo).</field>
+        </record>
+
+        <record id="restoration_job_fire_demo" model="restoration.job">
+            <field name="partner_id" ref="partner_restoration_client_fire_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Entrepôt du Sud</field>
+            <field name="site_street">4 avenue des Dépôts</field>
+            <field name="site_city">Marseille</field>
+            <field name="site_zip">13000</field>
+            <field name="incident_type">fire</field>
+            <field name="incident_date" eval="(datetime.now() - timedelta(days=10))"/>
+            <field name="urgency">normal</field>
+            <field name="stage">closed</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="assignment_alert_hours">24</field>
+            <field name="notes">Incendie terminé : matériel repris, rapport généré, ligne approuvée facturée.</field>
+            <field name="report_generated" eval="True"/>
+            <field name="closed_date" eval="(datetime.now() - timedelta(days=1))"/>
+            <field name="invoice_id" ref="invoice_restoration_fire_demo"/>
+        </record>
+
+        <!-- Visits -->
+        <record id="restoration_visit_water_assessment_demo" model="restoration.visit">
+            <field name="job_id" ref="restoration_job_water_demo"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=4))"/>
+            <field name="motif">assessment</field>
+            <field name="technician_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="created_by_id" ref="base.user_admin"/>
+            <field name="duration_hours">2.0</field>
+            <field name="contact_on_site">Responsable des ateliers</field>
+            <field name="notes">Évaluation démo du dégât des eaux.</field>
+        </record>
+        <record id="restoration_visit_water_check_demo" model="restoration.visit">
+            <field name="job_id" ref="restoration_job_water_demo"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=1))"/>
+            <field name="motif">drying_check</field>
+            <field name="technician_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="created_by_id" ref="base.user_admin"/>
+            <field name="duration_hours">1.0</field>
+            <field name="notes">Contrôle de séchage démo.</field>
+        </record>
+        <record id="restoration_visit_fire_assessment_demo" model="restoration.visit">
+            <field name="job_id" ref="restoration_job_fire_demo"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=9))"/>
+            <field name="motif">assessment</field>
+            <field name="technician_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="created_by_id" ref="base.user_admin"/>
+            <field name="duration_hours">3.0</field>
+            <field name="contact_on_site">Gardien de l'entrepôt</field>
+            <field name="notes">Évaluation démo après incendie.</field>
+        </record>
+
+        <!-- Placements -->
+        <record id="restoration_placement_water_demo" model="restoration.placement">
+            <field name="job_id" ref="restoration_job_water_demo"/>
+            <field name="equipment_id" ref="equipment_restoration_dehumidifier_demo"/>
+            <field name="state">active</field>
+            <field name="installed_date" eval="(datetime.now() - timedelta(days=4))"/>
+            <field name="installed_by_id" ref="base.user_admin"/>
+            <field name="reading_interval_hours">48</field>
+            <field name="notes">Pose démo : relevé daté il y a 3 jours, intervalle de 48 h dépassé.</field>
+        </record>
+        <record id="restoration_placement_fire_demo" model="restoration.placement">
+            <field name="job_id" ref="restoration_job_fire_demo"/>
+            <field name="equipment_id" ref="equipment_restoration_fan_demo"/>
+            <field name="state">retrieved</field>
+            <field name="installed_date" eval="(datetime.now() - timedelta(days=9))"/>
+            <field name="pickup_date" eval="(datetime.now() - timedelta(days=2))"/>
+            <field name="installed_by_id" ref="base.user_admin"/>
+            <field name="retrieved_by_id" ref="base.user_admin"/>
+            <field name="reading_interval_hours">48</field>
+            <field name="notes">Matériel repris après séchage démo.</field>
+        </record>
+
+        <!-- Readings -->
+        <record id="restoration_reading_water_demo" model="restoration.reading">
+            <field name="placement_id" ref="restoration_placement_water_demo"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=3))"/>
+            <field name="humidity">64.0</field>
+            <field name="action_taken">adjusted</field>
+            <field name="notes">Relevé démo devenu en retard.</field>
+            <field name="user_id" ref="base.user_admin"/>
+        </record>
+        <record id="restoration_reading_fire_1_demo" model="restoration.reading">
+            <field name="placement_id" ref="restoration_placement_fire_demo"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=8))"/>
+            <field name="humidity">85.0</field>
+            <field name="action_taken">adjusted</field>
+            <field name="user_id" ref="base.user_admin"/>
+        </record>
+        <record id="restoration_reading_fire_2_demo" model="restoration.reading">
+            <field name="placement_id" ref="restoration_placement_fire_demo"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=3))"/>
+            <field name="humidity">42.0</field>
+            <field name="action_taken">client_notified</field>
+            <field name="notes">Dernier relevé avant reprise.</field>
+            <field name="user_id" ref="base.user_admin"/>
+        </record>
+
+        <!-- Billable lines -->
+        <record id="restoration_line_water_approved_demo" model="restoration.job.line">
+            <field name="job_id" ref="restoration_job_water_demo"/>
+            <field name="product_id" ref="product_restoration_service_demo"/>
+            <field name="name">Séchage déshumidificateur (démo)</field>
+            <field name="quantity">2.0</field>
+            <field name="unit_price">120.0</field>
+            <field name="approval_state">approved</field>
+            <field name="approved_by_id" ref="base.user_admin"/>
+            <field name="approved_date" eval="(datetime.now() - timedelta(days=2))"/>
+        </record>
+        <record id="restoration_line_water_pending_demo" model="restoration.job.line">
+            <field name="job_id" ref="restoration_job_water_demo"/>
+            <field name="name">Contrôle complémentaire (démo)</field>
+            <field name="quantity">1.0</field>
+            <field name="unit_price">80.0</field>
+            <field name="approval_state">pending</field>
+        </record>
+        <record id="restoration_line_fire_invoiced_demo" model="restoration.job.line">
+            <field name="job_id" ref="restoration_job_fire_demo"/>
+            <field name="product_id" ref="product_restoration_service_demo"/>
+            <field name="name">Séchage et décontamination après incendie (démo)</field>
+            <field name="quantity">2.0</field>
+            <field name="unit_price">150.0</field>
+            <field name="approval_state">approved</field>
+            <field name="approved_by_id" ref="base.user_admin"/>
+            <field name="approved_date" eval="(datetime.now() - timedelta(days=2))"/>
+            <field name="invoice_id" ref="invoice_restoration_fire_demo"/>
+        </record>
+    </data>
+</odoo>
