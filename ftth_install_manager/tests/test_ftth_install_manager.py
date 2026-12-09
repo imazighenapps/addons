@@ -280,10 +280,16 @@ class TestFtthInstallManager(TransactionCase):
         return '\n'.join(lines) + '\n'
 
     def _make_wizard(self, csv_text, filename='import.csv'):
+        raw = base64.b64encode(csv_text.encode('utf-8'))
+        try:  # Odoo 20 Binary fields require BinaryValue, not bytes
+            from odoo.tools.binary import BinaryBytes
+            raw = BinaryBytes(raw)
+        except Exception:
+            pass
         return self.env['ftth.import.wizard'].create({
             'company_id': self.company.id,
             'partner_id': self.operator.id,
-            'data': base64.b64encode(csv_text.encode('utf-8')),
+            'data': raw,
             'filename': filename,
             'separator': 'comma',
             'map_operator_ref': 'operator_ref',
@@ -767,9 +773,19 @@ class TestFtthInstallManager(TransactionCase):
             set(manifest.get('depends') or []),
             {'base', 'mail', 'product', 'account', 'web'})
         data_files = manifest.get('data') or []
+        # 20.0 stage builder: ir.model.access.csv becomes ir.access.csv
+        # and ir_rule_company.xml is folded into it (file removed).
+        def _norm(entries):
+            out = []
+            for entry in entries:
+                if entry == 'security/ir_rule_company.xml':
+                    continue
+                out.append('security/ir.model.access.csv'
+                           if entry == 'security/ir.access.csv' else entry)
+            return out
+        data_files = _norm(data_files)
         for expected in (
                 'security/security.xml', 'security/ir.model.access.csv',
-                'security/ir_rule_company.xml',
                 'data/ir_sequence_data.xml', 'data/ir_cron_data.xml',
                 'report/ftth_installation_report.xml',
                 'report/ftth_route_sheet_report.xml',
