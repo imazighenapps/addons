@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Concrete booking ================= -->
+
+    <record id="view_concrete_booking_list" model="ir.ui.view">
+        <field name="name">concrete.booking.list</field>
+        <field name="model">concrete.booking</field>
+        <field name="arch" type="xml">
+            <list string="Concrete Bookings"
+                decoration-info="state == 'confirmed'"
+                decoration-success="state == 'completed'"
+                decoration-danger="state == 'cancelled'"
+                decoration-warning="state == 'draft'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="site_name"/>
+                <field name="pump_id" optional="show"/>
+                <field name="operator_id" optional="show"/>
+                <field name="scheduled_start"/>
+                <field name="scheduled_end" optional="show"/>
+                <field name="estimated_volume_m3" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_concrete_booking_kanban" model="ir.ui.view">
+        <field name="name">concrete.booking.kanban</field>
+        <field name="model">concrete.booking</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="pump_id" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="site_name"/>
+                <field name="pump_id"/>
+                <field name="operator_id"/>
+                <field name="scheduled_start"/>
+                <field name="scheduled_end"/>
+                <field name="estimated_volume_m3"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="name"/></strong>
+                            <field name="state" widget="badge"/>
+                        </div>
+                        <div><field name="site_name"/></div>
+                        <div class="text-muted"><field name="partner_id"/> &#8226; <field name="operator_id"/></div>
+                        <div class="text-muted"><field name="scheduled_start"/> &#8594; <field name="scheduled_end"/></div>
+                        <div class="text-muted"><field name="estimated_volume_m3"/> m&#179;</div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_concrete_booking_calendar" model="ir.ui.view">
+        <field name="name">concrete.booking.calendar</field>
+        <field name="model">concrete.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Bookings" date_start="scheduled_start" date_stop="scheduled_end" color="state" mode="month">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="site_name"/>
+                <field name="pump_id"/>
+                <field name="operator_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_concrete_booking_form" model="ir.ui.view">
+        <field name="name">concrete.booking.form</field>
+        <field name="model">concrete.booking</field>
+        <field name="arch" type="xml">
+            <form string="Concrete Booking">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                        invisible="state != 'draft'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="action_complete" type="object" string="Mark completed" class="btn-primary"
+                        invisible="state != 'confirmed'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="action_create_intervention" type="object" string="Create intervention" class="btn-primary"
+                        invisible="state != 'confirmed' or intervention_ids"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="action_cancel" type="object" string="Cancel booking"
+                        invisible="state == 'cancelled' or state == 'completed'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="action_back_to_draft" type="object" string="Back to draft"
+                        invisible="state != 'cancelled'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <field name="state" widget="statusbar" readonly="1" statusbar_visible="draft,confirmed,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_concrete_intervention)d" type="action" class="oe_stat_button" icon="fa-file-text-o"
+                            context="{'search_default_booking_id': id}">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Intervention</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Site">
+                            <field name="partner_id" readonly="state == 'completed'"/>
+                            <field name="site_name" readonly="state == 'completed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="pump_id" domain="[('company_id','=',company_id)]" readonly="state == 'completed'"/>
+                            <field name="operator_id" domain="[('share','=',False)]" readonly="state == 'completed'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Schedule">
+                            <field name="scheduled_start" readonly="state == 'completed'"/>
+                            <field name="scheduled_end" readonly="state == 'completed'"/>
+                        </group>
+                        <group string="Volumes">
+                            <field name="estimated_volume_m3"/>
+                            <field name="estimated_flow_m3h"/>
+                        </group>
+                    </group>
+                    <field name="site_address" nolabel="1" placeholder="Site address" readonly="state == 'completed'"/>
+                    <field name="access_notes" nolabel="1" placeholder="Access notes, contact on site, restrictions..."/>
+                    <field name="intervention_ids" readonly="1" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_concrete_booking_search" model="ir.ui.view">
+        <field name="name">concrete.booking.search</field>
+        <field name="model">concrete.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="site_name"/>
+                <field name="pump_id"/>
+                <field name="operator_id"/>
+                <separator/>
+                <filter name="f_today" string="Today"
+                    domain="[('scheduled_start','&lt;',context_today().strftime('%Y-%m-%d 23:59:59')),('scheduled_end','&gt;',context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="f_confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="f_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="f_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <filter name="f_cancelled" string="Cancelled" domain="[('state','=','cancelled')]"/>
+                <filter name="f_without_pump" string="Without pump" domain="[('pump_id','=',False)]"/>
+                <filter name="f_without_operator" string="Without operator" domain="[('operator_id','=',False)]"/>
+                <group>
+                    <filter name="g_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="g_pump" string="Pump" context="{'group_by':'pump_id'}"/>
+                    <filter name="g_operator" string="Operator" context="{'group_by':'operator_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

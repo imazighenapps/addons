@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Concrete intervention ================= -->
+
+    <record id="view_concrete_intervention_list" model="ir.ui.view">
+        <field name="name">concrete.intervention.list</field>
+        <field name="model">concrete.intervention</field>
+        <field name="arch" type="xml">
+            <list string="Concrete Interventions"
+                decoration-success="state == 'signed'"
+                decoration-warning="state == 'draft'">
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="site_name" optional="show"/>
+                <field name="pump_id" optional="show"/>
+                <field name="operator_id" optional="show"/>
+                <field name="pumping_start" optional="show"/>
+                <field name="pumped_volume_m3" optional="show"/>
+                <field name="final_total_amount" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_concrete_intervention_form" model="ir.ui.view">
+        <field name="name">concrete.intervention.form</field>
+        <field name="model">concrete.intervention</field>
+        <field name="arch" type="xml">
+            <form string="Concrete Intervention">
+                <header>
+                    <button name="action_sign" type="object" string="Sign ticket" class="btn-primary"
+                        invisible="state != 'draft'"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher,concrete_pump_manager.group_operator"/>
+                    <button name="action_create_invoice" type="object" string="Generate draft invoice" class="btn-primary"
+                        invisible="state != 'signed' or invoice_id"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="action_create_invoice" type="object" string="View draft invoice"
+                        invisible="state != 'signed' or invoice_id == False"
+                        groups="concrete_pump_manager.group_manager,concrete_pump_manager.group_dispatcher"/>
+                    <button name="%(report_intervention_ticket)d" type="action" string="Print ticket" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" readonly="1" statusbar_visible="draft,signed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_create_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                            invisible="state != 'signed' or invoice_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Invoice</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Booking">
+                            <field name="booking_id" readonly="state == 'signed'"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="pump_id" readonly="1"/>
+                            <field name="operator_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Site">
+                            <field name="site_name" readonly="1"/>
+                        </group>
+                        <group string="Invoice">
+                            <field name="invoice_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="site_address" readonly="1"/>
+                    <notebook>
+                        <page string="Timeline" name="timeline">
+                            <group>
+                                <group string="Arrival and pumping">
+                                    <field name="arrival_time" readonly="state == 'signed'"/>
+                                    <field name="pumping_start" readonly="state == 'signed'"/>
+                                </group>
+                                <group string="End of pumping and return">
+                                    <field name="pumping_end" readonly="state == 'signed'"/>
+                                    <field name="return_depot_time" readonly="state == 'signed'"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Production">
+                                    <field name="pumped_volume_m3" readonly="state == 'signed'"/>
+                                    <field name="transport_distance_km" readonly="state == 'signed'"/>
+                                </group>
+                                <group string="Cleaning and engine counter">
+                                    <field name="cleaning_location" readonly="state == 'signed'"/>
+                                    <field name="engine_hours_start" readonly="state == 'signed'"/>
+                                    <field name="engine_hours_end" readonly="state == 'signed'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Waiting segments" name="waiting">
+                            <field name="waiting_line_ids" readonly="state == 'signed'">
+                                <list editable="bottom">
+                                    <field name="start_datetime"/>
+                                    <field name="end_datetime"/>
+                                    <field name="duration_hours" readonly="1"/>
+                                    <field name="cause"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">Each segment sits inside the pumping window. The free waiting allowance is deducted once, on the total.</div>
+                        </page>
+                        <page string="Pricing" name="pricing">
+                            <group>
+                                <group string="Live calculation">
+                                    <field name="calc_real_hours" readonly="1"/>
+                                    <field name="calc_minimum_applied" readonly="1"/>
+                                    <field name="calc_billable_hours" readonly="1"/>
+                                    <field name="calc_billable_amount" readonly="1"/>
+                                    <field name="calc_waiting_total_hours" readonly="1"/>
+                                    <field name="calc_waiting_billable_hours" readonly="1"/>
+                                    <field name="calc_waiting_amount" readonly="1"/>
+                                </group>
+                                <group string="More components">
+                                    <field name="calc_transport_amount" readonly="1"/>
+                                    <field name="calc_cleaning_amount" readonly="1"/>
+                                    <field name="calc_surcharge_kind" readonly="1"/>
+                                    <field name="calc_surcharge_pct" readonly="1"/>
+                                    <field name="calc_surcharge_amount" readonly="1"/>
+                                    <field name="calc_total_amount" readonly="1"/>
+                                </group>
+                            </group>
+                            <group string="Final amounts">
+                                <group>
+                                    <field name="final_billable_hours" readonly="1"/>
+                                    <field name="final_waiting_billable_hours" readonly="1"/>
+                                    <field name="final_billable_amount" readonly="1"/>
+                                    <field name="final_waiting_amount" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="final_transport_amount" readonly="1"/>
+                                    <field name="final_cleaning_amount" readonly="1"/>
+                                    <field name="final_surcharge_kind" readonly="1"/>
+                                    <field name="final_surcharge_pct" readonly="1"/>
+                                    <field name="final_surcharge_amount" readonly="1"/>
+                                    <field name="final_total_amount" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="final_pricing_summary" readonly="1" nolabel="1"/>
+                            <field name="signed_pricing_summary" readonly="1" nolabel="1" invisible="state != 'signed'"/>
+                            <group string="Signed snapshot" invisible="state != 'signed'">
+                                <group>
+                                    <field name="signed_billable_hours" readonly="1"/>
+                                    <field name="signed_waiting_billable_hours" readonly="1"/>
+                                    <field name="signed_billable_amount" readonly="1"/>
+                                    <field name="signed_waiting_amount" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="signed_transport_amount" readonly="1"/>
+                                    <field name="signed_cleaning_amount" readonly="1"/>
+                                    <field name="signed_surcharge_amount" readonly="1"/>
+                                    <field name="signed_total_amount" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Signatures" name="signatures">
+                            <group>
+                                <group string="Operator signature">
+                                    <field name="operator_signature_name" readonly="state == 'signed'"/>
+                                    <field name="operator_signature_at" readonly="1"/>
+                                </group>
+                                <group string="Site signature">
+                                    <field name="site_signature_name" readonly="state == 'signed'"/>
+                                    <field name="site_signature_at" readonly="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="signed_at" readonly="1" invisible="state != 'signed'"/>
+                                <field name="signed_by_id" readonly="1" invisible="state != 'signed'"/>
+                            </group>
+                            <div class="text-muted small">Typed names only. Signing freezes the pricing snapshot and locks the ticket.</div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_concrete_intervention_search" model="ir.ui.view">
+        <field name="name">concrete.intervention.search</field>
+        <field name="model">concrete.intervention</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="partner_id"/>
+                <field name="pump_id"/>
+                <field name="operator_id"/>
+                <separator/>
+                <filter name="f_unsigned" string="Unsigned" domain="[('state','=','draft')]"/>
+                <filter name="f_signed" string="Signed" domain="[('state','=','signed')]"/>
+                <group>
+                    <filter name="g_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="g_pump" string="Pump" context="{'group_by':'pump_id'}"/>
+                    <filter name="g_operator" string="Operator" context="{'group_by':'operator_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

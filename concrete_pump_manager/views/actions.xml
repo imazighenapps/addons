@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Window and client actions.
+        Loaded before the view files: these records deliberately force
+        no specific view and no specific search view, so there is no
+        forward reference to views loaded afterwards. The view_mode
+        ordering selects the views by type.
+    -->
+
+    <record id="action_concrete_pump" model="ir.actions.act_window">
+        <field name="name">Concrete Pumps</field>
+        <field name="res_model">concrete.pump</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_f_available': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a concrete pump</p>
+            <p>Register each boom, line or stationary pump with its capacity and its own rates, then book it for site work.</p>
+        </field>
+    </record>
+
+    <record id="action_concrete_booking" model="ir.actions.act_window">
+        <field name="name">Concrete Bookings</field>
+        <field name="res_model">concrete.booking</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Plan a pumping job</p>
+            <p>Create a site booking, assign a pump and an operator, then confirm it. Confirmed slots never overlap on the same pump or operator.</p>
+        </field>
+    </record>
+
+    <record id="action_concrete_booking_dispatch" model="ir.actions.act_window">
+        <field name="name">Dispatch</field>
+        <field name="res_model">concrete.booking</field>
+        <field name="view_mode">calendar,kanban,list,form</field>
+        <field name="context">{'search_default_f_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Dispatch calendar</p>
+            <p>See every confirmed pumping slot by day. Switch to kanban to follow the workload pump by pump.</p>
+        </field>
+    </record>
+
+    <record id="action_concrete_intervention" model="ir.actions.act_window">
+        <field name="name">Concrete Interventions</field>
+        <field name="res_model">concrete.intervention</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_unsigned': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a pumping ticket</p>
+            <p>Tickets are created from a confirmed booking. Fill the timeline, pumped volume and waiting segments, then sign to freeze the billable calculation.</p>
+        </field>
+    </record>
+
+    <record id="action_concrete_pump_dashboard" model="ir.actions.client">
+        <field name="name">Concrete Pump Dashboard</field>
+        <field name="tag">ConcretePumpDashboard</field>
+    </record>
+</odoo>
