@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Séquences globales (company_id vide) : une par modèle séquencé.
+         Séquences et crons AVANT les rapports et les vues (manifest). -->
+    <data noupdate="1">
+        <record id="seq_hl_property" model="ir.sequence">
+            <field name="name">Décorations lumineuses — Propriété</field>
+            <field name="code">hl.property</field>
+            <field name="prefix">HL-PROP-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hl_contract" model="ir.sequence">
+            <field name="name">Décorations lumineuses — Contrat</field>
+            <field name="code">hl.contract</field>
+            <field name="prefix">HL/%(year)s/</field>
+            <field name="padding">4</field>
+            <!-- Équivalent 18 de « range_per_year » de la spec §16 : sous-séquences annuelles. -->
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hl_client_box" model="ir.sequence">
+            <field name="name">Décorations lumineuses — Carton client</field>
+            <field name="code">hl.client_box</field>
+            <field name="prefix">HL-BOX-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hl_install_plan" model="ir.sequence">
+            <field name="name">Décorations lumineuses — Plan d'installation</field>
+            <field name="code">hl.install_plan</field>
+            <field name="prefix">HL-PLAN-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hl_visit" model="ir.sequence">
+            <field name="name">Décorations lumineuses — Visite</field>
+            <field name="code">hl.visit</field>
+            <field name="prefix">HL-VIS-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hl_storage_move" model="ir.sequence">
+            <field name="name">Décorations lumineuses — Mouvement de stockage</field>
+            <field name="code">hl.storage_move</field>
+            <field name="prefix">HL-MOV-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Crons quotidiens (schéma 18 : ni numbercall ni doall ; nextcall en
+             évaluation relative ; utilisateur base.user_root). Alertes
+             uniquement : aucun cron ne crée de contrat ni de document. -->
+        <record id="ir_cron_hl_renewal_reminder" model="ir.cron">
+            <field name="name">Décorations lumineuses : alerte renouvellement J-60</field>
+            <field name="model_id" ref="model_hl_contract"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_renewal_reminder()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=3)).replace(hour=3, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="ir_cron_hl_install_window" model="ir.cron">
+            <field name="name">Décorations lumineuses : alerte fenêtre de pose J-14</field>
+            <field name="model_id" ref="model_hl_contract"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_install_window_confirmation()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=4)).replace(hour=3, minute=10, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="ir_cron_hl_overdue_removal" model="ir.cron">
+            <field name="name">Décorations lumineuses : alerte démontage dépassé</field>
+            <field name="model_id" ref="model_hl_visit"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_overdue_removal_alert()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=5)).replace(hour=3, minute=20, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
