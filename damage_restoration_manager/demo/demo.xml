@@ -25,14 +25,14 @@
             <field name="email">client-incendie@example.com</field>
         </record>
 
-        <!-- Demo service product -->
-        <record id="product_restoration_service_template_demo" model="product.template">
+        <!-- Demo service product: a single product.product record
+             (its template is created automatically). Declaring the
+             template AND an explicit variant duplicates the variant
+             and violates product_product_combination_unique. -->
+        <record id="product_restoration_service_demo" model="product.product">
             <field name="name">Prestation restauration (démo)</field>
             <field name="type">service</field>
             <field name="list_price">150.0</field>
-        </record>
-        <record id="product_restoration_service_demo" model="product.product">
-            <field name="product_tmpl_id" ref="product_restoration_service_template_demo"/>
             <field name="default_code">RESTO-DEMO-SVC</field>
         </record>
 
@@ -82,7 +82,7 @@
             <field name="product_id" ref="product_restoration_service_demo"/>
             <field name="quantity">2.0</field>
             <field name="price_unit">150.0</field>
-            <field name="account_id" model="account.account" search="[('company_ids', 'in', [ref('base.main_company')]), ('account_type', 'in', ('income', 'income_other')), ('active', '=', True)]"/>
+            <field name="account_id" model="account.account" search="[('company_ids', 'in', [ref('base.main_company')]), ('account_type', 'in', ('income', 'income_other'))]"/>
         </record>
 
         <!-- Jobs -->
