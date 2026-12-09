@@ -1,0 +1,27 @@
+id,name,model_id,group_id/id,operation,domain
+access_uco_contract_user,uco.contract User,uco.contract,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_contract_manager,uco.contract Manager,uco.contract,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_container_user,uco.container User,uco.container,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_container_manager,uco.container Manager,uco.container,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_pickup_user,uco.pickup User,uco.pickup,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_pickup_manager,uco.pickup Manager,uco.pickup,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_pickup_line_user,uco.pickup.line User,uco.pickup.line,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_pickup_line_manager,uco.pickup.line Manager,uco.pickup.line,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_pickup_grease_line_user,uco.pickup.grease.line User,uco.pickup.grease.line,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_pickup_grease_line_manager,uco.pickup.grease.line Manager,uco.pickup.grease.line,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_depot_tank_user,uco.depot.tank User,uco.depot.tank,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_depot_tank_manager,uco.depot.tank Manager,uco.depot.tank,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_depot_movement_user,uco.depot.movement User,uco.depot.movement,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_depot_movement_manager,uco.depot.movement Manager,uco.depot.movement,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_refiner_sale_user,uco.refiner.sale User,uco.refiner.sale,uco_grease_collection_manager.group_uco_user,cru,
+access_uco_refiner_sale_manager,uco.refiner.sale Manager,uco.refiner.sale,uco_grease_collection_manager.group_uco_manager,crud,
+access_uco_monthly_statement_wizard_user,uco.monthly.statement.wizard User,uco.monthly.statement.wizard,uco_grease_collection_manager.group_uco_user,crud,
+access_uco_monthly_statement_wizard_manager,uco.monthly.statement.wizard Manager,uco.monthly.statement.wizard,uco_grease_collection_manager.group_uco_manager,crud,
+rule_uco_contract_company,uco.contract: own companies only,uco.contract,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_container_company,uco.container: own companies only,uco.container,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_pickup_company,uco.pickup: own companies only,uco.pickup,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_pickup_line_company,uco.pickup.line: own companies only,uco.pickup.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_pickup_grease_line_company,uco.pickup.grease.line: own companies only,uco.pickup.grease.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_depot_tank_company,uco.depot.tank: own companies only,uco.depot.tank,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_depot_movement_company,uco.depot.movement: own companies only,uco.depot.movement,,crud,"[('company_id', 'in', company_ids)]"
+rule_uco_refiner_sale_company,uco.refiner.sale: own companies only,uco.refiner.sale,,crud,"[('company_id', 'in', company_ids)]"

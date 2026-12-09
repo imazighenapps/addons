@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Bon d'enlèvement (spec §11.1) - action
+         action_uco_pickup_report, template report_pickup_document,
+         model uco.pickup. Loaded before the views (the pickup form
+         prints it). Hard rules honoured: span elements carrying the
+         formatted field directive for formatted fields (never that
+         directive on a bare t element), out-directive expressions
+         only (never the deprecated esc directive), plain loops only
+         (no inline functions, no recordset domain filtering), and
+         no non-breaking-space entity anywhere.
+         ============================================================ -->
+    <record id="action_uco_pickup_report" model="ir.actions.report">
+        <field name="name">Bon d'enlèvement</field>
+        <field name="model">uco.pickup</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">uco_grease_collection_manager.report_pickup_document</field>
+        <field name="binding_model_id" ref="model_uco_pickup"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or 'Bon d''enlèvement'</field>
+    </record>
+
+    <template id="report_pickup_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Bon d'enlèvement</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            N° <strong><t t-out="doc.name"/></strong>
+                            <span t-if="doc.scheduled_date"> — Date planifiée : <span t-field="doc.scheduled_date"/></span>
+                            <span t-if="doc.actual_date"> — Date réelle : <span t-field="doc.actual_date"/></span>
+                            <span t-if="doc.validated_at"> — Validé le : <span t-field="doc.validated_at"/></span>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Site</h4>
+                                <div><strong><t t-out="doc.partner_id.name"/></strong></div>
+                                <div><t t-out="doc.partner_id.street"/> <t t-out="doc.partner_id.street2"/></div>
+                                <div><t t-out="doc.partner_id.zip"/> <t t-out="doc.partner_id.city"/> <t t-out="doc.partner_id.country_id.name"/></div>
+                                <div t-if="doc.partner_id.phone">Tél. : <t t-out="doc.partner_id.phone"/></div>
+                                <div t-if="doc.partner_id.email">E-mail : <t t-out="doc.partner_id.email"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Tournée</h4>
+                                <div>Contrat : <span t-field="doc.contract_id.name"/></div>
+                                <div t-if="doc.driver_id">Chauffeur : <t t-out="doc.driver_id.name"/></div>
+                                <div t-if="doc.vehicle_text">Véhicule : <t t-out="doc.vehicle_text"/></div>
+                                <div t-if="doc.contract_id.mode">Mode du contrat : <span t-field="doc.contract_id.mode"/></div>
+                            </div>
+                        </div>
+
+                        <h4>Contenants enlevés</h4>
+                        <table class="table table-sm table-bordered mb-2">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Code</th>
+                                    <th>Type</th>
+                                    <th class="text-end">Capacité (L)</th>
+                                    <th class="text-end">Litres présentés</th>
+                                    <th class="text-end">Litres acceptés</th>
+                                    <th>Qualité</th>
+                                    <th>Motif de refus ou d'ajustement</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.pickup_line_ids" t-as="line">
+                                    <tr>
+                                        <td><span t-field="line.container_id.code"/></td>
+                                        <td><span t-field="line.container_id.container_type"/></td>
+                                        <td class="text-end"><span t-field="line.container_id.capacity_litres"/></td>
+                                        <td class="text-end"><span t-field="line.presented_litres"/></td>
+                                        <td class="text-end"><span t-field="line.accepted_litres"/></td>
+                                        <td><span t-field="line.quality_code"/></td>
+                                        <td>
+                                            <span t-if="line.refusal_reason"><t t-out="line.refusal_reason"/></span>
+                                            <span t-if="line.adjustment_reason"><t t-out="line.adjustment_reason"/></span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Total</th>
+                                    <th class="text-end"><span t-field="doc.total_presented_litres"/></th>
+                                    <th class="text-end"><span t-field="doc.total_accepted_litres"/></th>
+                                    <th colspan="2"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p t-if="not doc.pickup_line_ids" class="text-muted">Aucun contenant enlevé sur ce bon.</p>
+
+                        <h4>Bac à graisse</h4>
+                        <table class="table table-sm table-bordered mb-2" t-if="doc.grease_line_ids">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Emplacement</th>
+                                    <th class="text-end">Volume pompé (m³)</th>
+                                    <th>Nettoyage effectué</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.grease_line_ids" t-as="gline">
+                                    <tr>
+                                        <td><t t-out="gline.location"/></td>
+                                        <td class="text-end"><span t-field="gline.volume_m3"/></td>
+                                        <td><t t-if="gline.cleaning_done">Oui</t><t t-else="">Non</t></td>
+                                        <td><t t-out="gline.notes"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end"><span t-field="doc.total_grease_m3"/></th>
+                                    <th colspan="2"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p t-if="not doc.grease_line_ids" class="text-muted">Aucun bac à graisse concerné</p>
+
+                        <p class="text-muted mt-4" style="font-size:11px;">
+                            Bon d'enlèvement interne édité le <t t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/> —
+                            document de suivi terrain, sans valeur de bordereau réglementaire.
+                        </p>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <h4>Signature du site</h4>
+                                <div>Signataire : <strong><t t-out="doc.signed_by_name"/></strong></div>
+                                <div>Date : <span t-field="doc.signed_at"/></div>
+                                <div style="border-top:1px solid #333;margin-top:55px;padding-top:4px;" class="text-muted">
+                                    Signature manuscrite du site
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

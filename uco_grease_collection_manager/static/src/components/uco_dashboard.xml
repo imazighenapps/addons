@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <!-- UCO Grease dashboard template (specification section 10).
+         Every value shown here is precomputed in uco_dashboard.js:
+         the template only displays prepared labels. No logic beyond
+         display (no calculations, no formatting helpers here). -->
+    <t t-name="uco_grease_collection_manager.Dashboard">
+        <div class="o_uco_dashboard p-3" style="background:#f6f8fb;min-height:100%;">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0"><t t-out="state.labels.title"/></h2>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted" t-if="state.data">
+                        <t t-out="state.labels.monthOf"/> : <t t-out="state.data.month_key_label"/>
+                    </span>
+                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.refresh()">
+                        <t t-out="state.labels.refresh"/>
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-muted" t-if="state.loading"><t t-out="state.labels.loading"/></p>
+            <div class="alert alert-danger" t-elif="state.error"><t t-out="state.labels.error"/></div>
+
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #f59e0b;cursor:pointer;" t-on-click="() => this.openLitresMonth()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.litresMonth"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;">
+                                <t t-out="state.data.litres_month_label"/> <t t-out="state.labels.litresWord"/>
+                            </div>
+                            <div class="small" t-att-class="state.data.delta_class">
+                                <t t-out="state.data.delta_label"/> <t t-out="state.data.delta_word"/>
+                            </div>
+                            <div class="small text-muted">
+                                <t t-out="state.data.litres_prev_label"/> <t t-out="state.labels.litresWord"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0ea5e9;cursor:pointer;" t-on-click="() => this.openPickupsToday()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.pickupsToday"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.pickups_today_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.pickupsTodaySub"/></div>
+                            <div class="small text-muted">
+                                <t t-out="state.data.pickups_today_validated_label"/> <t t-out="state.labels.pickupsTodayValidated"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #ef4444;cursor:pointer;" t-on-click="() => this.openContainersFull48()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.containersFull48"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.containers_full_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.containersFullSub"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #8b5cf6;cursor:pointer;" t-on-click="() => this.openRefusalsMonth()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.refusalMonth"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.refusals_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.refusalSub"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #10b981;cursor:pointer;" t-on-click="() => this.openTankStock()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.tankStock"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;">
+                                <t t-out="state.data.tank_stock_label"/> <t t-out="state.labels.litresWord"/>
+                            </div>
+                            <div class="small text-muted"><t t-out="state.labels.tankStockSub"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #16a34a;cursor:pointer;" t-on-click="() => this.openMarginMonth()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.marginMonth"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;">
+                                <t t-out="state.data.margin_label"/> <t t-out="state.labels.perLitreWord"/>
+                            </div>
+                            <div class="small text-muted"><t t-out="state.labels.marginSub"/></div>
+                            <div class="small text-muted">
+                                <t t-out="state.labels.avgBuy"/> : <t t-out="state.data.avg_buy_label"/> <t t-out="state.labels.perLitreWord"/>
+                            </div>
+                            <div class="small text-muted">
+                                <t t-out="state.labels.avgSell"/> : <t t-out="state.data.avg_sell_label"/> <t t-out="state.labels.perLitreWord"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #6366f1;cursor:pointer;" t-on-click="() => this.openExpiringContracts()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.expiring30"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.expiring_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.expiringSub"/></div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

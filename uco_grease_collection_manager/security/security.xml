@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groupes sans category_id : ils vivent sous « Utilisateurs » en 18. -->
+    <record id="group_uco_user" model="res.groups">
+        <field name="name">Collecte UCO — Utilisateur</field>
+        <field name="comment">Chauffeurs et exploitation : saisir les enlèvements terrain.</field>
+    </record>
+    <record id="group_uco_manager" model="res.groups">
+        <field name="name">Collecte UCO — Manager</field>
+        <field name="comment">Validation dépôt, cuves, ventes raffineur et suppressions.</field>
+        <field name="implied_ids" eval="[(4, ref('uco_grease_collection_manager.group_uco_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

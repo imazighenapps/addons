@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu déterministe (§14) : dates relatives uniquement.
+         Les enlèvements sont d'abord créés « enlevé » (collected),
+         leurs lignes saisies, puis un second record (même xmlid)
+         les passe « validé » : cela respecte le verrou d'écriture
+         des enlèvements validés. Les purchase_move_id restent vides
+         en démo (les montants calculés font foi ; AT-1 teste le
+         workflow de brouillon). -->
+    <data>
+        <record id="partner_demo_producer" model="res.partner">
+            <field name="name">Restaurant démo — Le Comptoir</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="is_company" eval="True"/>
+            <field name="customer_rank">1</field>
+            <field name="supplier_rank">1</field>
+            <field name="phone">+33 1 00 00 00 01</field>
+        </record>
+        <record id="partner_demo_refiner" model="res.partner">
+            <field name="name">Raffineur démo</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="is_company" eval="True"/>
+            <field name="supplier_rank">1</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+33 1 00 00 00 02</field>
+        </record>
+
+        <record id="product_demo_uco" model="product.product">
+            <field name="name">Huile alimentaire usagée — litre</field>
+            <field name="type">service</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="list_price">1.20</field>
+        </record>
+
+        <record id="tank_demo" model="uco.depot.tank">
+            <field name="code">DEM-CUVE-01</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="capacity_litres">1000</field>
+            <field name="location">Dépôt démo — travée A</field>
+        </record>
+
+        <record id="contract_demo" model="uco.contract">
+            <field name="name">CON-DEM-001</field>
+            <field name="partner_id" ref="partner_demo_producer"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="mode">buy</field>
+            <field name="buy_price_per_litre">0.85</field>
+            <field name="service_price_per_litre">0</field>
+            <field name="frequency">weekly</field>
+            <field name="weekday">mon</field>
+            <field name="day_of_month">1</field>
+            <field name="filling_threshold_pct">80</field>
+            <field name="start_date" eval="(datetime.now() - timedelta(days=30)).date().isoformat()"/>
+            <field name="end_date" eval="(datetime.now() + timedelta(days=300)).date().isoformat()"/>
+            <field name="state">active</field>
+            <field name="driver_id" ref="base.user_admin"/>
+            <field name="default_tank_id" ref="tank_demo"/>
+            <field name="purchase_product_id" ref="product_demo_uco"/>
+            <field name="service_product_id" ref="product_demo_uco"/>
+            <field name="notes">Contrat démo : achat au litre, tournée hebdomadaire le lundi.</field>
+        </record>
+
+        <record id="container_demo_ibc1" model="uco.container">
+            <field name="name">IBC 1000 L — arrière cour</field>
+            <field name="code">DEM-IBC-001</field>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">ibc</field>
+            <field name="capacity_litres">1000</field>
+            <field name="status">empty</field>
+            <field name="status_since" eval="datetime.now() - timedelta(days=6)"/>
+            <field name="placed_date" eval="(datetime.now() - timedelta(days=30)).date().isoformat()"/>
+        </record>
+        <record id="container_demo_ibc2" model="uco.container">
+            <field name="name">IBC 1000 L — réserve</field>
+            <field name="code">DEM-IBC-002</field>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">ibc</field>
+            <field name="capacity_litres">1000</field>
+            <field name="status">empty</field>
+            <field name="status_since" eval="datetime.now() - timedelta(days=3)"/>
+            <field name="placed_date" eval="(datetime.now() - timedelta(days=30)).date().isoformat()"/>
+        </record>
+        <record id="container_demo_drum120" model="uco.container">
+            <field name="name">Bidon 120 L — cuisine</field>
+            <field name="code">DEM-BIDON-120</field>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">drum</field>
+            <field name="capacity_litres">120</field>
+            <field name="status">empty</field>
+            <field name="status_since" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="placed_date" eval="(datetime.now() - timedelta(days=30)).date().isoformat()"/>
+        </record>
+        <record id="container_demo_refused" model="uco.container">
+            <field name="name">Bidon 120 L — refus contamination</field>
+            <field name="code">DEM-BIDON-REFUS</field>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">drum</field>
+            <field name="capacity_litres">120</field>
+            <field name="status">full</field>
+            <field name="status_since" eval="datetime.now() - timedelta(days=2)"/>
+            <field name="placed_date" eval="(datetime.now() - timedelta(days=30)).date().isoformat()"/>
+        </record>
+        <record id="container_demo_old" model="uco.container">
+            <field name="name">Bidon 120 L — plein depuis 4 jours</field>
+            <field name="code">DEM-BIDON-VIEUX</field>
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="container_type">drum</field>
+            <field name="capacity_litres">120</field>
+            <field name="status">full</field>
+            <field name="status_since" eval="datetime.now() - timedelta(days=4)"/>
+            <field name="estimated_level_pct">95</field>
+            <field name="placed_date" eval="(datetime.now() - timedelta(days=30)).date().isoformat()"/>
+        </record>
+
+        <!-- Enlèvements créés « enlevé » puis validés par les records
+             de mise à jour ci-dessous. Dates planifiées distinctes
+             par contrat (unicité §6.5) : le refus est planifié il y
+             a 2 jours et validé hier. -->
+        <record id="pickup_demo_1" model="uco.pickup">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="scheduled_date" eval="(datetime.now() - timedelta(days=6)).date().isoformat()"/>
+            <field name="actual_date" eval="datetime.now() - timedelta(days=6)"/>
+            <field name="driver_id" ref="base.user_admin"/>
+            <field name="depot_tank_id" ref="tank_demo"/>
+            <field name="state">collected</field>
+            <field name="signed_by_name">Claire Martin</field>
+            <field name="signed_at" eval="datetime.now() - timedelta(days=6)"/>
+        </record>
+        <record id="pickup_demo_2" model="uco.pickup">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="scheduled_date" eval="(datetime.now() - timedelta(days=3)).date().isoformat()"/>
+            <field name="actual_date" eval="datetime.now() - timedelta(days=3)"/>
+            <field name="driver_id" ref="base.user_admin"/>
+            <field name="depot_tank_id" ref="tank_demo"/>
+            <field name="state">collected</field>
+            <field name="signed_by_name">Claire Martin</field>
+            <field name="signed_at" eval="datetime.now() - timedelta(days=3)"/>
+        </record>
+        <record id="pickup_demo_3" model="uco.pickup">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="scheduled_date" eval="(datetime.now() - timedelta(days=1)).date().isoformat()"/>
+            <field name="actual_date" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="driver_id" ref="base.user_admin"/>
+            <field name="depot_tank_id" ref="tank_demo"/>
+            <field name="state">collected</field>
+            <field name="signed_by_name">Hugo Bernard</field>
+            <field name="signed_at" eval="datetime.now() - timedelta(days=1)"/>
+        </record>
+        <record id="pickup_demo_4_refusal" model="uco.pickup">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="scheduled_date" eval="(datetime.now() - timedelta(days=2)).date().isoformat()"/>
+            <field name="actual_date" eval="datetime.now() - timedelta(days=2)"/>
+            <field name="driver_id" ref="base.user_admin"/>
+            <field name="depot_tank_id" ref="tank_demo"/>
+            <field name="state">collected</field>
+            <field name="signed_by_name">Hugo Bernard</field>
+            <field name="signed_at" eval="datetime.now() - timedelta(days=1)"/>
+        </record>
+        <record id="pickup_demo_old_planned" model="uco.pickup">
+            <field name="contract_id" ref="contract_demo"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="scheduled_date" eval="(datetime.now() - timedelta(days=4)).date().isoformat()"/>
+            <field name="driver_id" ref="base.user_admin"/>
+            <field name="depot_tank_id" ref="tank_demo"/>
+            <field name="state">planned</field>
+        </record>
+
+        <record id="pickup_line_demo_1a" model="uco.pickup.line">
+            <field name="pickup_id" ref="pickup_demo_1"/>
+            <field name="container_id" ref="container_demo_ibc1"/>
+            <field name="presented_litres">120</field>
+            <field name="accepted_litres">120</field>
+            <field name="quality_code">conforming</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="grease_line_demo_1" model="uco.pickup.grease.line">
+            <field name="pickup_id" ref="pickup_demo_1"/>
+            <field name="location">Bac à graisse principal</field>
+            <field name="volume_m3">0.8</field>
+            <field name="cleaning_done" eval="True"/>
+        </record>
+        <record id="pickup_line_demo_2a" model="uco.pickup.line">
+            <field name="pickup_id" ref="pickup_demo_2"/>
+            <field name="container_id" ref="container_demo_ibc2"/>
+            <field name="presented_litres">300</field>
+            <field name="accepted_litres">300</field>
+            <field name="quality_code">conforming</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="pickup_line_demo_2b" model="uco.pickup.line">
+            <field name="pickup_id" ref="pickup_demo_2"/>
+            <field name="container_id" ref="container_demo_drum120"/>
+            <field name="presented_litres">50</field>
+            <field name="accepted_litres">50</field>
+            <field name="quality_code">conforming</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="pickup_line_demo_3" model="uco.pickup.line">
+            <field name="pickup_id" ref="pickup_demo_3"/>
+            <field name="container_id" ref="container_demo_drum120"/>
+            <field name="presented_litres">100</field>
+            <field name="accepted_litres">80</field>
+            <field name="quality_code">suspect</field>
+            <field name="adjustment_reason">20 L d'eau écartés au contrôle visuel</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="pickup_line_demo_4" model="uco.pickup.line">
+            <field name="pickup_id" ref="pickup_demo_4_refusal"/>
+            <field name="container_id" ref="container_demo_refused"/>
+            <field name="presented_litres">60</field>
+            <field name="accepted_litres">0</field>
+            <field name="quality_code">water_waste</field>
+            <field name="refusal_reason">Contamination eau et détergents — refusé sur site</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="pickup_line_demo_old" model="uco.pickup.line">
+            <field name="pickup_id" ref="pickup_demo_old_planned"/>
+            <field name="container_id" ref="container_demo_old"/>
+            <field name="presented_litres">120</field>
+            <field name="accepted_litres">0</field>
+            <field name="quality_code">conforming</field>
+            <field name="adjustment_reason">Enlèvement planifié reprogrammé — litres à relever sur site</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Validation des 4 enlèvements démo (mêmes xmlids :
+             mise à jour de l'état après saisie des lignes). -->
+        <record id="pickup_demo_1" model="uco.pickup">
+            <field name="state">validated</field>
+            <field name="validated_at" eval="datetime.now() - timedelta(days=6)"/>
+        </record>
+        <record id="pickup_demo_2" model="uco.pickup">
+            <field name="state">validated</field>
+            <field name="validated_at" eval="datetime.now() - timedelta(days=3)"/>
+        </record>
+        <record id="pickup_demo_3" model="uco.pickup">
+            <field name="state">validated</field>
+            <field name="validated_at" eval="datetime.now() - timedelta(days=1)"/>
+        </record>
+        <record id="pickup_demo_4_refusal" model="uco.pickup">
+            <field name="state">validated</field>
+            <field name="validated_at" eval="datetime.now() - timedelta(days=1)"/>
+        </record>
+
+        <record id="movement_demo_in1" model="uco.depot.movement">
+            <field name="tank_id" ref="tank_demo"/>
+            <field name="movement_type">in</field>
+            <field name="quantity_litres">120</field>
+            <field name="movement_date" eval="datetime.now() - timedelta(days=6)"/>
+            <field name="partner_id" ref="partner_demo_producer"/>
+            <field name="pickup_id" ref="pickup_demo_1"/>
+            <field name="description">Entrée démo — enlèvement n°1</field>
+        </record>
+        <record id="movement_demo_in2" model="uco.depot.movement">
+            <field name="tank_id" ref="tank_demo"/>
+            <field name="movement_type">in</field>
+            <field name="quantity_litres">350</field>
+            <field name="movement_date" eval="datetime.now() - timedelta(days=3)"/>
+            <field name="partner_id" ref="partner_demo_producer"/>
+            <field name="pickup_id" ref="pickup_demo_2"/>
+            <field name="description">Entrée démo — enlèvement n°2</field>
+        </record>
+        <record id="movement_demo_in3" model="uco.depot.movement">
+            <field name="tank_id" ref="tank_demo"/>
+            <field name="movement_type">in</field>
+            <field name="quantity_litres">80</field>
+            <field name="movement_date" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="partner_id" ref="partner_demo_producer"/>
+            <field name="pickup_id" ref="pickup_demo_3"/>
+            <field name="description">Entrée démo — enlèvement n°3</field>
+        </record>
+
+        <record id="sale_demo" model="uco.refiner.sale">
+            <field name="partner_id" ref="partner_demo_refiner"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="tank_id" ref="tank_demo"/>
+            <field name="sale_date" eval="(datetime.now() - timedelta(days=2)).date().isoformat()"/>
+            <field name="quantity_litres">150</field>
+            <field name="price_per_litre">1.20</field>
+            <field name="product_id" ref="product_demo_uco"/>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="movement_demo_out" model="uco.depot.movement">
+            <field name="tank_id" ref="tank_demo"/>
+            <field name="movement_type">out</field>
+            <field name="quantity_litres">150</field>
+            <field name="movement_date" eval="datetime.now() - timedelta(days=2)"/>
+            <field name="partner_id" ref="partner_demo_refiner"/>
+            <field name="refiner_sale_id" ref="sale_demo"/>
+            <field name="description">Sortie démo — vente raffineur confirmée</field>
+        </record>
+        <record id="sale_demo" model="uco.refiner.sale">
+            <field name="movement_id" ref="movement_demo_out"/>
+        </record>
+    </data>
+</odoo>

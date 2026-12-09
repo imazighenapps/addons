@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         UCO Grease Collection Manager - views (spec §8, §12).
+         Loaded AFTER uco_actions.xml (forms reference the window
+         actions and the two report actions with %(xmlid)d) and
+         BEFORE the dashboard action and the menus. Standards:
+         list views only (never the deprecated tree tag); no legacy
+         conditional attributes (invisible/readonly/required
+         expressions only); group elements without expand in searches;
+         kanban renders fields with <field/> only; calendar uses
+         date_start = date_stop = scheduled_date; computed and
+         related fields are readonly; workflow buttons are limited
+         by simple invisible= expressions and by groups= (§6.10:
+         group_uco_user / group_uco_manager).
+         Button method names follow the frozen workflow of §8:
+         contract action_activate / action_end / action_cancel,
+         container action_mark_full, pickup action_collect /
+         action_validate / action_cancel, refiner sale action_confirm /
+         action_create_invoice / action_cancel, wizard action_print.
+         ============================================================ -->
+
+    <!-- ================= uco.contract : list ================= -->
+    <record id="view_uco_contract_list" model="ir.ui.view">
+        <field name="name">uco.contract.list</field>
+        <field name="model">uco.contract</field>
+        <field name="arch" type="xml">
+            <list string="Contrats" decoration-success="state == 'active'" decoration-muted="state in ('ended', 'cancelled')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="mode"/>
+                <field name="buy_price_per_litre" optional="show"/>
+                <field name="service_price_per_litre" optional="show"/>
+                <field name="frequency"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/>
+                <field name="is_expiring_soon" readonly="1" optional="hide" widget="boolean_toggle"/>
+                <field name="driver_id" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= uco.contract : form ================= -->
+    <record id="view_uco_contract_form" model="ir.ui.view">
+        <field name="name">uco.contract.form</field>
+        <field name="model">uco.contract</field>
+        <field name="arch" type="xml">
+            <form string="Contrat">
+                <header>
+                    <button name="action_activate" type="object" string="Activer" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <button name="action_end" type="object" string="Terminer"
+                            invisible="state != 'active'"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state not in ('draft', 'active')"
+                            groups="uco_grease_collection_manager.group_uco_manager"/>
+                    <button name="%(action_uco_monthly_statement)d" type="action" string="Relevé mensuel"
+                            invisible="state == 'cancelled'"
+                            context="{'default_contract_id': id}"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Référence"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Site client">
+                            <field name="partner_id"/>
+                            <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                            <field name="driver_id"/>
+                            <field name="default_tank_id"/>
+                        </group>
+                        <group string="Prix et tournée">
+                            <field name="mode"/>
+                            <field name="buy_price_per_litre" invisible="mode == 'service'"/>
+                            <field name="service_price_per_litre" invisible="mode == 'buy'"/>
+                            <field name="frequency"/>
+                            <field name="weekday" invisible="frequency == 'monthly'"/>
+                            <field name="day_of_month" invisible="frequency != 'monthly'"/>
+                            <field name="filling_threshold_pct"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="is_expiring_soon" readonly="1" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Produits des brouillons" invisible="state == 'cancelled'">
+                        <field name="purchase_product_id" invisible="mode == 'service'"/>
+                        <field name="service_product_id" invisible="mode == 'buy'"/>
+                    </group>
+                    <group string="Annulation" invisible="state != 'cancelled'">
+                        <field name="cancellation_reason" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Général" name="general">
+                            <group>
+                                <field name="notes" placeholder="Notes du contrat..." nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Contenants" name="containers">
+                            <field name="container_ids">
+                                <list string="Contenants posés">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="container_type"/>
+                                    <field name="capacity_litres"/>
+                                    <field name="status"/>
+                                    <field name="estimated_level_pct"/>
+                                    <field name="placed_date" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Enlèvements" name="pickups">
+                            <field name="pickup_ids" readonly="1">
+                                <list string="Enlèvements" create="false" edit="false">
+                                    <field name="name"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="state"/>
+                                    <field name="total_accepted_litres"/>
+                                    <field name="total_validated_litres"/>
+                                    <field name="driver_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= uco.contract : search ================= -->
+    <record id="view_uco_contract_search" model="ir.ui.view">
+        <field name="name">uco.contract.search</field>
+        <field name="model">uco.contract</field>
+        <field name="arch" type="xml">
+            <search string="Contrats">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
+                <filter name="active_contracts" string="Actifs" domain="[('state', '=', 'active')]"/>
+                <filter name="ended" string="Terminés" domain="[('state', '=', 'ended')]"/>
+                <filter name="cancelled" string="Annulés" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="expiring_soon" string="Échéant &lt; 30 jours" domain="[('is_expiring_soon', '=', True)]"/>
+                <separator/>
+                <group>
+                    <filter name="group_partner" string="Site client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_mode" string="Mode" context="{'group_by': 'mode'}"/>
+                    <filter name="group_frequency" string="Fréquence" context="{'group_by': 'frequency'}"/>
+                    <filter name="group_driver" string="Chauffeur" context="{'group_by': 'driver_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= uco.container : list ================= -->
+    <record id="view_uco_container_list" model="ir.ui.view">
+        <field name="name">uco.container.list</field>
+        <field name="model">uco.container</field>
+        <field name="arch" type="xml">
+            <list string="Contenants" decoration-warning="status == 'full'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="contract_id"/>
+                <field name="container_type"/>
+                <field name="capacity_litres"/>
+                <field name="status"/>
+                <field name="estimated_level_pct" optional="hide"/>
+                <field name="placed_date" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= uco.container : kanban (par statut) ================= -->
+    <record id="view_uco_container_kanban" model="ir.ui.view">
+        <field name="name">uco.container.kanban</field>
+        <field name="model">uco.container</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_mobile" create="1">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="container_type"/>
+                <field name="capacity_litres"/>
+                <field name="status"/>
+                <field name="estimated_level_pct"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="code"/></strong>
+                                <span class="badge text-bg-success" t-if="record.status.raw_value == 'empty'">Vide</span>
+                                <span class="badge text-bg-warning" t-if="record.status.raw_value == 'full'">Plein</span>
+                            </div>
+                            <div class="fw-bold"><field name="name"/></div>
+                            <div class="text-muted"><field name="partner_id"/></div>
+                            <div class="small text-muted">
+                                <field name="container_type"/> - <field name="capacity_litres"/> L
+                            </div>
+                            <div class="small text-muted">
+                                Niveau estimé : <field name="estimated_level_pct"/> %
+                            </div>
+                            <div class="mt-2" t-if="record.status.raw_value == 'empty'">
+                                <button type="object" name="action_mark_full" class="btn btn-sm btn-primary"
+                                        groups="uco_grease_collection_manager.group_uco_user">Marquer plein</button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= uco.container : form ================= -->
+    <record id="view_uco_container_form" model="ir.ui.view">
+        <field name="name">uco.container.form</field>
+        <field name="model">uco.container</field>
+        <field name="arch" type="xml">
+            <form string="Contenant">
+                <header>
+                    <button name="action_mark_full" type="object" string="Marquer plein" class="btn-primary"
+                            invisible="status == 'full'"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <field name="status" widget="statusbar" options="{'clickable': false}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="code" string="Code étiquette"/>
+                        <h1><field name="code"/></h1>
+                    </div>
+                    <group>
+                        <group string="Contenant">
+                            <field name="name"/>
+                            <field name="container_type"/>
+                            <field name="capacity_litres"/>
+                            <field name="estimated_level_pct"/>
+                            <field name="placed_date"/>
+                        </group>
+                        <group string="Site">
+                            <field name="contract_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="status_since" readonly="1"/>
+                            <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Enlèvements" name="pickup_lines">
+                            <field name="pickup_line_ids" readonly="1">
+                                <list string="Lignes d'enlèvement" create="false" edit="false">
+                                    <field name="pickup_id"/>
+                                    <field name="presented_litres"/>
+                                    <field name="accepted_litres"/>
+                                    <field name="quality_code"/>
+                                    <field name="is_refusal" readonly="1" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= uco.container : search ================= -->
+    <record id="view_uco_container_search" model="ir.ui.view">
+        <field name="name">uco.container.search</field>
+        <field name="model">uco.container</field>
+        <field name="arch" type="xml">
+            <search string="Contenants">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="empty" string="Vides" domain="[('status', '=', 'empty')]"/>
+                <filter name="full" string="Pleins" domain="[('status', '=', 'full')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_partner" string="Site client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_status" string="Statut" context="{'group_by': 'status'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'container_type'}"/>
+                    <filter name="group_contract" string="Contrat" context="{'group_by': 'contract_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= uco.pickup : list ================= -->
+    <record id="view_uco_pickup_list" model="ir.ui.view">
+        <field name="name">uco.pickup.list</field>
+        <field name="model">uco.pickup</field>
+        <field name="arch" type="xml">
+            <list string="Enlèvements" decoration-success="state == 'validated'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="contract_id"/>
+                <field name="scheduled_date"/>
+                <field name="state"/>
+                <field name="total_presented_litres" readonly="1"/>
+                <field name="total_accepted_litres" readonly="1"/>
+                <field name="total_validated_litres" readonly="1"/>
+                <field name="total_grease_m3" readonly="1" optional="hide"/>
+                <field name="driver_id"/>
+                <field name="vehicle_text" optional="hide"/>
+                <field name="validated_at" readonly="1" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= uco.pickup : kanban (par état) ================= -->
+    <record id="view_uco_pickup_kanban" model="ir.ui.view">
+        <field name="name">uco.pickup.kanban</field>
+        <field name="model">uco.pickup</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile" create="1">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="scheduled_date"/>
+                <field name="state"/>
+                <field name="total_presented_litres"/>
+                <field name="total_accepted_litres"/>
+                <field name="total_validated_litres"/>
+                <field name="driver_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-primary" t-if="record.state.raw_value == 'planned'">Planifié</span>
+                                <span class="badge text-bg-info" t-if="record.state.raw_value == 'collected'">Enlevé</span>
+                                <span class="badge text-bg-success" t-if="record.state.raw_value == 'validated'">Validé</span>
+                                <span class="badge text-bg-secondary" t-if="record.state.raw_value == 'cancelled'">Annulé</span>
+                            </div>
+                            <div class="fw-bold"><field name="partner_id"/></div>
+                            <div class="text-muted"><field name="scheduled_date"/> - <field name="driver_id"/></div>
+                            <div class="small">
+                                Acceptés : <field name="total_accepted_litres"/> L -
+                                Validés : <field name="total_validated_litres"/> L
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= uco.pickup : calendar ================= -->
+    <record id="view_uco_pickup_calendar" model="ir.ui.view">
+        <field name="name">uco.pickup.calendar</field>
+        <field name="model">uco.pickup</field>
+        <field name="arch" type="xml">
+            <calendar string="Enlèvements" date_start="scheduled_date" date_stop="scheduled_date"
+                      color="state" mode="month">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ================= uco.pickup : form ================= -->
+    <record id="view_uco_pickup_form" model="ir.ui.view">
+        <field name="name">uco.pickup.form</field>
+        <field name="model">uco.pickup</field>
+        <field name="arch" type="xml">
+            <form string="Enlèvement">
+                <header>
+                    <button name="action_collect" type="object" string="Enlèvement effectué" class="btn-primary"
+                            invisible="state != 'planned'"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <button name="action_validate" type="object" string="Valider l'enlèvement" class="btn-primary"
+                            invisible="state != 'collected'"
+                            groups="uco_grease_collection_manager.group_uco_manager"/>
+                    <button name="action_cancel" type="object" string="Annuler l'enlèvement"
+                            invisible="state != 'planned'"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <button name="action_cancel" type="object" string="Annuler l'enlèvement"
+                            invisible="state != 'collected'"
+                            groups="uco_grease_collection_manager.group_uco_manager"/>
+                    <button name="%(action_uco_pickup_report)d" type="action" string="Imprimer le bon"
+                            invisible="state == 'cancelled'"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="N° d'enlèvement"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Site et tournée">
+                            <field name="contract_id" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="scheduled_date" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="actual_date" readonly="1"/>
+                            <field name="validated_at" readonly="1"/>
+                            <field name="driver_id" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="vehicle_text" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                        </group>
+                        <group string="Litres et prix">
+                            <field name="total_presented_litres" readonly="1"/>
+                            <field name="total_accepted_litres" readonly="1"/>
+                            <field name="total_validated_litres" readonly="1"/>
+                            <field name="total_grease_m3" readonly="1"/>
+                            <field name="effective_buy_price_per_litre" readonly="1"/>
+                            <field name="override_buy_price_per_litre" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="override_reason" readonly="state in ('validated', 'cancelled')"
+                                   invisible="not override_buy_price_per_litre"/>
+                            <field name="purchase_amount" readonly="1"/>
+                            <field name="service_amount" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Cuve et contrôle dépôt">
+                            <field name="depot_tank_id" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="control_notes" readonly="state == 'cancelled'" placeholder="Observations du contrôle dépôt..."/>
+                        </group>
+                        <group string="Signature du site">
+                            <field name="signed_by_name" readonly="state in ('validated', 'cancelled')"/>
+                            <field name="signed_at" readonly="state in ('validated', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <group string="Brouillons liés" invisible="not purchase_move_id and not service_invoice_id">
+                        <field name="purchase_move_id" readonly="1"/>
+                        <field name="service_invoice_id" readonly="1"/>
+                    </group>
+                    <group string="Motif d'annulation" invisible="state != 'cancelled'">
+                        <field name="cancellation_reason" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Contenants" name="pickup_lines">
+                            <field name="pickup_line_ids" readonly="state in ('validated', 'cancelled')">
+                                <list string="Contenants enlevés">
+                                    <field name="sequence" optional="hide"/>
+                                    <field name="container_id"/>
+                                    <field name="presented_litres"/>
+                                    <field name="accepted_litres"/>
+                                    <field name="quality_code"/>
+                                    <field name="refusal_reason" invisible="quality_code != 'water_waste'"/>
+                                    <field name="adjustment_reason"
+                                           invisible="accepted_litres &gt;= presented_litres or quality_code == 'water_waste'"/>
+                                    <field name="photo_attachment_id" widget="many2one_binary" optional="hide"/>
+                                    <field name="is_refusal" readonly="1" widget="boolean_toggle" optional="hide"/>
+                                    <field name="amount_litres_price" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Bac à graisse" name="grease_lines">
+                            <field name="grease_line_ids" readonly="state in ('validated', 'cancelled')">
+                                <list string="Bacs à graisse">
+                                    <field name="location"/>
+                                    <field name="volume_m3"/>
+                                    <field name="cleaning_done" widget="boolean_toggle"/>
+                                    <field name="notes" optional="hide"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">Le bac à graisse est tracé en m³ pompés, séparément des litres d'huile contenue dans les contenants.</p>
+                        </page>
+                        <page string="Mouvements de cuve" name="movements" invisible="not movement_ids">
+                            <field name="movement_ids" readonly="1">
+                                <list string="Mouvements de cuve" create="false" edit="false">
+                                    <field name="name"/>
+                                    <field name="movement_type"/>
+                                    <field name="quantity_litres"/>
+                                    <field name="movement_date"/>
+                                    <field name="tank_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= uco.pickup : search ================= -->
+    <record id="view_uco_pickup_search" model="ir.ui.view">
+        <field name="name">uco.pickup.search</field>
+        <field name="model">uco.pickup</field>
+        <field name="arch" type="xml">
+            <search string="Enlèvements">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <field name="driver_id"/>
+                <field name="scheduled_date"/>
+                <filter name="planned" string="Planifiés" domain="[('state', '=', 'planned')]"/>
+                <filter name="collected" string="Enlevés (en attente de validation)" domain="[('state', '=', 'collected')]"/>
+                <filter name="validated" string="Validés" domain="[('state', '=', 'validated')]"/>
+                <filter name="cancelled" string="Annulés" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Site client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_driver" string="Chauffeur" context="{'group_by': 'driver_id'}"/>
+                    <filter name="group_contract" string="Contrat" context="{'group_by': 'contract_id'}"/>
+                    <filter name="group_scheduled" string="Date planifiée" context="{'group_by': 'scheduled_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= uco.depot.tank : list ================= -->
+    <record id="view_uco_depot_tank_list" model="ir.ui.view">
+        <field name="name">uco.depot.tank.list</field>
+        <field name="model">uco.depot.tank</field>
+        <field name="arch" type="xml">
+            <list string="Cuves">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="capacity_litres"/>
+                <field name="current_stock_litres" readonly="1"/>
+                <field name="location" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= uco.depot.tank : form ================= -->
+    <record id="view_uco_depot_tank_form" model="ir.ui.view">
+        <field name="name">uco.depot.tank.form</field>
+        <field name="model">uco.depot.tank</field>
+        <field name="arch" type="xml">
+            <form string="Cuve">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Référence"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Cuve">
+                            <field name="code"/>
+                            <field name="capacity_litres"/>
+                            <field name="location"/>
+                            <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                        </group>
+                        <group string="Stock">
+                            <field name="current_stock_litres" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes de la cuve..."/>
+                    <notebook>
+                        <page string="Mouvements" name="movements">
+                            <field name="movement_ids" readonly="1">
+                                <list string="Mouvements" create="false" edit="false">
+                                    <field name="name"/>
+                                    <field name="movement_type"/>
+                                    <field name="quantity_litres"/>
+                                    <field name="movement_date"/>
+                                    <field name="partner_id"/>
+                                    <field name="pickup_id" optional="hide"/>
+                                    <field name="refiner_sale_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= uco.depot.tank : search ================= -->
+    <record id="view_uco_depot_tank_search" model="ir.ui.view">
+        <field name="name">uco.depot.tank.search</field>
+        <field name="model">uco.depot.tank</field>
+        <field name="arch" type="xml">
+            <search string="Cuves">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="location"/>
+                <separator/>
+                <group>
+                    <filter name="group_company" string="Société" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= uco.depot.movement : list ================= -->
+    <record id="view_uco_depot_movement_list" model="ir.ui.view">
+        <field name="name">uco.depot.movement.list</field>
+        <field name="model">uco.depot.movement</field>
+        <field name="arch" type="xml">
+            <list string="Mouvements" decoration-info="movement_type == 'in'" decoration-warning="movement_type == 'out'">
+                <field name="name"/>
+                <field name="movement_type"/>
+                <field name="tank_id"/>
+                <field name="quantity_litres"/>
+                <field name="movement_date"/>
+                <field name="partner_id"/>
+                <field name="pickup_id" optional="hide"/>
+                <field name="refiner_sale_id" optional="hide"/>
+                <field name="description" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= uco.depot.movement : form ================= -->
+    <record id="view_uco_depot_movement_form" model="ir.ui.view">
+        <field name="name">uco.depot.movement.form</field>
+        <field name="model">uco.depot.movement</field>
+        <field name="arch" type="xml">
+            <form string="Mouvement">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Référence"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Mouvement">
+                            <field name="tank_id"/>
+                            <field name="movement_type"/>
+                            <field name="quantity_litres"/>
+                            <field name="movement_date"/>
+                            <field name="description"/>
+                            <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                        </group>
+                        <group string="Origine">
+                            <field name="partner_id"/>
+                            <field name="pickup_id" invisible="movement_type != 'in'"/>
+                            <field name="refiner_sale_id" invisible="movement_type != 'out'"/>
+                            <field name="move_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= uco.depot.movement : search ================= -->
+    <record id="view_uco_depot_movement_search" model="ir.ui.view">
+        <field name="name">uco.depot.movement.search</field>
+        <field name="model">uco.depot.movement</field>
+        <field name="arch" type="xml">
+            <search string="Mouvements">
+                <field name="name"/>
+                <field name="tank_id"/>
+                <field name="partner_id"/>
+                <field name="pickup_id"/>
+                <field name="refiner_sale_id"/>
+                <filter name="ins" string="Entrées" domain="[('movement_type', '=', 'in')]"/>
+                <filter name="outs" string="Sorties" domain="[('movement_type', '=', 'out')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_tank" string="Cuve" context="{'group_by': 'tank_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'movement_type'}"/>
+                    <filter name="group_partner" string="Partenaire" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'movement_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= uco.refiner.sale : list ================= -->
+    <record id="view_uco_refiner_sale_list" model="ir.ui.view">
+        <field name="name">uco.refiner.sale.list</field>
+        <field name="model">uco.refiner.sale</field>
+        <field name="arch" type="xml">
+            <list string="Ventes raffineur" decoration-success="state == 'confirmed'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="tank_id"/>
+                <field name="sale_date"/>
+                <field name="quantity_litres"/>
+                <field name="price_per_litre"/>
+                <field name="amount" readonly="1"/>
+                <field name="state"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= uco.refiner.sale : form ================= -->
+    <record id="view_uco_refiner_sale_form" model="ir.ui.view">
+        <field name="name">uco.refiner.sale.form</field>
+        <field name="model">uco.refiner.sale</field>
+        <field name="arch" type="xml">
+            <form string="Vente raffineur">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirmer la vente" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="uco_grease_collection_manager.group_uco_manager"/>
+                    <button name="action_create_invoice" type="object" string="Brouillon de facture"
+                            invisible="state != 'confirmed' or invoice_id"
+                            groups="uco_grease_collection_manager.group_uco_manager"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state == 'cancelled'"
+                            groups="uco_grease_collection_manager.group_uco_manager"/>
+                    <field name="invoice_id" invisible="1"/>
+                    <field name="state" widget="statusbar" options="{'clickable': false}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Référence"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vente">
+                            <field name="partner_id" readonly="state in ('confirmed', 'cancelled')"/>
+                            <field name="tank_id" readonly="state in ('confirmed', 'cancelled')"/>
+                            <field name="sale_date" readonly="state in ('confirmed', 'cancelled')"/>
+                            <field name="product_id" readonly="state in ('confirmed', 'cancelled')"/>
+                            <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                        </group>
+                        <group string="Montants">
+                            <field name="quantity_litres" readonly="state in ('confirmed', 'cancelled')"/>
+                            <field name="price_per_litre" readonly="state in ('confirmed', 'cancelled')"/>
+                            <field name="amount" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Documents liés" invisible="not movement_id and not invoice_id">
+                        <field name="movement_id" readonly="1"/>
+                        <field name="invoice_id" readonly="1"/>
+                    </group>
+                    <field name="notes" placeholder="Notes de la vente..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= uco.refiner.sale : search ================= -->
+    <record id="view_uco_refiner_sale_search" model="ir.ui.view">
+        <field name="name">uco.refiner.sale.search</field>
+        <field name="model">uco.refiner.sale</field>
+        <field name="arch" type="xml">
+            <search string="Ventes raffineur">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="tank_id"/>
+                <filter name="draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmées" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Annulées" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Raffineur" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_tank" string="Cuve" context="{'group_by': 'tank_id'}"/>
+                    <filter name="group_sale_date" string="Date de vente" context="{'group_by': 'sale_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= uco.monthly.statement.wizard : form ================= -->
+    <record id="view_uco_monthly_statement_wizard_form" model="ir.ui.view">
+        <field name="name">uco.monthly.statement.wizard.form</field>
+        <field name="model">uco.monthly.statement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Relevé mensuel">
+                <header>
+                    <button name="action_print" type="object" string="Imprimer" class="btn-primary"
+                            groups="uco_grease_collection_manager.group_uco_user"/>
+                    <button string="Annuler" special="cancel"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="contract_id"/>
+                        <field name="partner_id"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="company_id" groups="uco_grease_collection_manager.group_uco_manager"/>
+                    </group>
+                    <p class="text-muted">Choisissez un contrat ou un client, puis la période : le relevé détaille les enlèvements validés, avec les montants d'achat et de service en colonnes séparées.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
