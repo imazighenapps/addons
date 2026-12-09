@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root menu "Holiday Lighting" (specification section 20,
+         root id menu_holiday_lighting_root). Dashboard first, then
+         Contrats, Visites, Propriétés, Cartons clients, Plans
+         d'installation and Mouvements de stock.
+         menuitem action = PLAIN xmlid, never %(xmlid)d.
+         Groups: technician for the root and operational menus (the
+         manager group implies the technician group, section 21);
+         the Dashboard menu is manager only (specification
+         section 18). -->
+    <menuitem id="menu_holiday_lighting_root" name="Holiday Lighting"
+              web_icon="holiday_lighting_manager,static/description/icon.png"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="10"/>
+
+    <menuitem id="menu_hl_dashboard" name="Dashboard"
+              parent="menu_holiday_lighting_root"
+              action="action_holiday_lighting_dashboard"
+              groups="holiday_lighting_manager.group_holiday_lighting_manager"
+              sequence="1"/>
+
+    <menuitem id="menu_hl_contract" name="Contrats"
+              parent="menu_holiday_lighting_root"
+              action="action_hl_contract"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="2"/>
+
+    <menuitem id="menu_hl_visit" name="Visites"
+              parent="menu_holiday_lighting_root"
+              action="action_hl_visit"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="3"/>
+
+    <menuitem id="menu_hl_property" name="Propriétés"
+              parent="menu_holiday_lighting_root"
+              action="action_hl_property"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="4"/>
+
+    <menuitem id="menu_hl_client_box" name="Cartons clients"
+              parent="menu_holiday_lighting_root"
+              action="action_hl_client_box"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="5"/>
+
+    <menuitem id="menu_hl_install_plan" name="Plans d'installation"
+              parent="menu_holiday_lighting_root"
+              action="action_hl_install_plan"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="6"/>
+
+    <menuitem id="menu_hl_storage_move" name="Mouvements de stock"
+              parent="menu_holiday_lighting_root"
+              action="action_hl_storage_move"
+              groups="holiday_lighting_manager.group_holiday_lighting_technician"
+              sequence="7"/>
+</odoo>
