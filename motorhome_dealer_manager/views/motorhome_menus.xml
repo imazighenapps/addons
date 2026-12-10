@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- DERNIER fichier de vues (spec §4.3.8) : action = xmlid plein,
+         jamais %(xmlid)d. Racine → Tableau de bord en premier (spec §12). -->
+    <menuitem id="menu_motorhome_root"
+              name="Motorhome"
+              sequence="10"/>
+
+    <menuitem id="menu_motorhome_dashboard"
+              name="Tableau de bord"
+              parent="menu_motorhome_root"
+              action="motorhome_dealer_manager.action_motorhome_dashboard"
+              groups="motorhome_dealer_manager.group_motorhome_user"
+              sequence="1"/>
+
+    <menuitem id="menu_motorhome_units"
+              name="Unités"
+              parent="menu_motorhome_root"
+              action="motorhome_dealer_manager.action_motorhome_unit"
+              groups="motorhome_dealer_manager.group_motorhome_user"
+              sequence="10"/>
+
+    <menuitem id="menu_motorhome_workshop"
+              name="Atelier"
+              parent="menu_motorhome_root"
+              action="motorhome_dealer_manager.action_motorhome_repair_order"
+              groups="motorhome_dealer_manager.group_motorhome_user"
+              sequence="20"/>
+
+    <menuitem id="menu_motorhome_storage"
+              name="Gardiennage"
+              parent="menu_motorhome_root"
+              action="motorhome_dealer_manager.action_motorhome_storage_contract"
+              groups="motorhome_dealer_manager.group_motorhome_user"
+              sequence="30"/>
+
+    <menuitem id="menu_motorhome_yard_locations"
+              name="Emplacements parc"
+              parent="menu_motorhome_root"
+              action="motorhome_dealer_manager.action_motorhome_yard_location"
+              groups="motorhome_dealer_manager.group_motorhome_user"
+              sequence="40"/>
+
+    <menuitem id="menu_motorhome_warranty"
+              name="Garanties"
+              parent="menu_motorhome_root"
+              action="motorhome_dealer_manager.action_motorhome_warranty_claim"
+              groups="motorhome_dealer_manager.group_motorhome_user"
+              sequence="50"/>
+
+    <menuitem id="menu_motorhome_config"
+              name="Configuration"
+              parent="menu_motorhome_root"
+              sequence="60"/>
+
+    <menuitem id="menu_motorhome_checklist_templates"
+              name="Modèles de checklist"
+              parent="menu_motorhome_config"
+              action="motorhome_dealer_manager.action_motorhome_checklist_template"
+              groups="motorhome_dealer_manager.group_motorhome_manager"
+              sequence="10"/>
+</odoo>

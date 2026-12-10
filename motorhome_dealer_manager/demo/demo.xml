@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Deterministic demo (spec section 13). All dates are relative:
+         Date fields use .date().isoformat(), Datetime fields raw objects. -->
+
+    <!-- Single demo product: monthly storage service. Order part/labor
+         lines stay product-free (parts are informational in V1). -->
+    <record id="demo_product_storage_service" model="product.product">
+        <field name="name">Gardiennage mensuel camping-car</field>
+        <field name="type">service</field>
+        <field name="list_price">85.0</field>
+    </record>
+
+    <!-- Owners -->
+    <record id="demo_partner_pierre_martin" model="res.partner">
+        <field name="name">Pierre Martin</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+    </record>
+    <record id="demo_partner_sophie_bernard" model="res.partner">
+        <field name="name">Sophie Bernard</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+    </record>
+    <record id="demo_partner_karim_lefevre" model="res.partner">
+        <field name="name">Karim Lefèvre</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+    </record>
+
+    <!-- Checklist templates -->
+    <record id="demo_checklist_engine" model="motorhome.checklist.template">
+        <field name="name">Révision moteur</field>
+        <field name="scope">engine</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Vidange moteur et filtres', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Contrôle freins', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Contrôle pneus', 'is_required': True})]"/>
+    </record>
+    <record id="demo_checklist_habitation" model="motorhome.checklist.template">
+        <field name="name">Révision cellule</field>
+        <field name="scope">habitation</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Étanchéité toit et baies', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Circuit eau potable', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Installation gaz', 'is_required': True}), (0, 0, {'sequence': 40, 'name': 'Électricité 12/230 V', 'is_required': True})]"/>
+    </record>
+    <record id="demo_checklist_winterization" model="motorhome.checklist.template">
+        <field name="name">Hivernage</field>
+        <field name="scope">winterization</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Vidange eaux usées et propres', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Chauffe-eau vidé', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Batterie débranchée et chargée', 'is_required': True})]"/>
+    </record>
+    <record id="demo_checklist_recommissioning" model="motorhome.checklist.template">
+        <field name="name">Remise en route</field>
+        <field name="scope">recommissioning</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Circuit d’eau rempli et purgé', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Gaz rouvert et contrôlé', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Batterie rebranchée', 'is_required': True})]"/>
+    </record>
+
+    <!-- U1: sold 340 days ago; next habitation due in ~25-26 days, so it
+         appears in the J+30 campaign right after installation. -->
+    <record id="demo_unit_u1" model="motorhome.unit">
+        <field name="serial_number">CELL-2024-001</field>
+        <field name="vin">VF3MCAMPR12A00001</field>
+        <field name="manufacturer">Pilote</field>
+        <field name="model_name">P650</field>
+        <field name="model_year">2024</field>
+        <field name="owner_id" ref="demo_partner_pierre_martin"/>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="sale_date" eval="(datetime.now() - timedelta(days=340)).date().isoformat()"/>
+        <field name="engine_interval_months">12</field>
+        <field name="habitation_interval_months">12</field>
+    </record>
+
+    <!-- U2: last services 5 days ago, with a completed annual order. -->
+    <record id="demo_unit_u2" model="motorhome.unit">
+        <field name="serial_number">CELL-2023-042</field>
+        <field name="vin">VF3MCAMPR12A00042</field>
+        <field name="manufacturer">Hymer</field>
+        <field name="model_name">B-Klasse</field>
+        <field name="model_year">2023</field>
+        <field name="owner_id" ref="demo_partner_sophie_bernard"/>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="sale_date" eval="(datetime.now() - timedelta(days=400)).date().isoformat()"/>
+        <field name="last_engine_service_date" eval="(datetime.now() - timedelta(days=5)).date().isoformat()"/>
+        <field name="last_habitation_service_date" eval="(datetime.now() - timedelta(days=5)).date().isoformat()"/>
+        <field name="engine_interval_months">12</field>
+        <field name="habitation_interval_months">12</field>
+    </record>
+
+    <!-- U3: stored unit on yard location A-01. -->
+    <record id="demo_unit_u3" model="motorhome.unit">
+        <field name="serial_number">CELL-2022-007</field>
+        <field name="manufacturer">Adria</field>
+        <field name="model_name">Matrix</field>
+        <field name="model_year">2022</field>
+        <field name="owner_id" ref="demo_partner_karim_lefevre"/>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="sale_date" eval="(datetime.now() - timedelta(days=600)).date().isoformat()"/>
+        <field name="engine_interval_months">12</field>
+        <field name="habitation_interval_months">12</field>
+    </record>
+
+    <!-- Yard locations -->
+    <record id="demo_yard_a01" model="motorhome.yard.location">
+        <field name="name">A-01</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+    </record>
+    <record id="demo_yard_a02" model="motorhome.yard.location">
+        <field name="name">A-02</field>
+        <field name="company_id" eval="ref('base.main_company')"/>
+    </record>
+
+    <!-- Completed annual service order on U2 (5 days ago). -->
+    <record id="demo_repair_order_u2" model="motorhome.repair.order">
+        <field name="unit_id" ref="demo_unit_u2"/>
+        <field name="partner_id" ref="demo_partner_sophie_bernard"/>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="order_type">annual_service</field>
+        <field name="service_date" eval="(datetime.now() - timedelta(days=5)).date().isoformat()"/>
+        <field name="state">done</field>
+        <field name="quote_accepted_by">Sophie Bernard</field>
+        <field name="quote_accepted_date" eval="datetime.now() - timedelta(days=5)"/>
+        <field name="date_done" eval="datetime.now() - timedelta(days=5)"/>
+        <field name="zone_ids" eval="[(0, 0, {'zone_type': 'engine', 'sequence': 10, 'is_open': True, 'checklist_template_id': ref('demo_checklist_engine'), 'result_line_ids': [(0, 0, {'sequence': 10, 'item_name': 'Vidange moteur et filtres', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': 'Contrôle freins', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': 'Contrôle pneus', 'is_required': True, 'result': 'ok'})]}), (0, 0, {'zone_type': 'habitation', 'sequence': 20, 'is_open': True, 'checklist_template_id': ref('demo_checklist_habitation'), 'result_line_ids': [(0, 0, {'sequence': 10, 'item_name': 'Étanchéité toit et baies', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': 'Circuit eau potable', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': 'Installation gaz', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 40, 'item_name': 'Électricité 12/230 V', 'is_required': True, 'result': 'ok'})]})]"/>
+        <field name="line_ids" eval="[(0, 0, {'line_type': 'part', 'sequence': 10, 'description': 'Joint d’étanchéité', 'quantity': 1, 'price_unit': 45.0}), (0, 0, {'line_type': 'labor', 'sequence': 20, 'description': 'Main-d’œuvre révision annuelle', 'quantity': 2, 'price_unit': 60.0})]"/>
+    </record>
+
+    <!-- Demo warranty claim on U2 / its annual order -->
+    <record id="demo_warranty_claim_u2" model="motorhome.warranty.claim">
+        <field name="unit_id" ref="demo_unit_u2"/>
+        <field name="repair_order_id" ref="demo_repair_order_u2"/>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="manufacturer_ref">HYM-2026-118</field>
+        <field name="state">open</field>
+        <field name="amount_claimed">250.0</field>
+    </record>
+
+    <!-- Active storage contract on U3 / A-01, winterization tasks done.
+         No demo invoice on purpose: generate it from the form, then
+         click again to check no duplicate is created. -->
+    <record id="demo_storage_contract_u3" model="motorhome.storage.contract">
+        <field name="unit_id" ref="demo_unit_u3"/>
+        <field name="partner_id" ref="demo_partner_karim_lefevre"/>
+        <field name="company_id" eval="ref('base.main_company')"/>
+        <field name="yard_location_id" ref="demo_yard_a01"/>
+        <field name="state">active</field>
+        <field name="start_date" eval="(datetime.now().replace(day=1)).date().isoformat()"/>
+        <field name="monthly_price">85.0</field>
+        <field name="service_product_id" ref="demo_product_storage_service"/>
+        <field name="task_line_ids" eval="[(0, 0, {'task_type': 'winterization', 'sequence': 10, 'name': 'Vidange eaux usées et propres', 'is_done': True, 'done_date': datetime.now().date().isoformat()}), (0, 0, {'task_type': 'winterization', 'sequence': 20, 'name': 'Chauffe-eau vidé', 'is_done': True, 'done_date': datetime.now().date().isoformat()}), (0, 0, {'task_type': 'winterization', 'sequence': 30, 'name': 'Batterie débranchée et chargée', 'is_done': True, 'done_date': datetime.now().date().isoformat()})]"/>
+    </record>
+</odoo>

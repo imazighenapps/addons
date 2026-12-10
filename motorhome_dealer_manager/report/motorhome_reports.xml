@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_motorhome_repair_order" model="ir.actions.report">
+        <field name="name">Motorhome Repair Order</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">motorhome_dealer_manager.report_motorhome_repair_order_template</field>
+        <field name="binding_model_id" eval="ref('motorhome_dealer_manager.model_motorhome_repair_order')"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Ordre de réparation %s' % (object.name or '')</field>
+    </record>
+
+    <record id="report_motorhome_annual_attestation" model="ir.actions.report">
+        <field name="name">Motorhome Annual Service Attestation</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">motorhome_dealer_manager.report_motorhome_annual_attestation_template</field>
+        <field name="binding_model_id" eval="ref('motorhome_dealer_manager.model_motorhome_repair_order')"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Attestation révision annuelle %s' % (object.name or '')</field>
+    </record>
+
+    <record id="report_motorhome_storage_voucher" model="ir.actions.report">
+        <field name="name">Motorhome Storage Voucher</field>
+        <field name="model">motorhome.storage.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">motorhome_dealer_manager.report_motorhome_storage_voucher_template</field>
+        <field name="print_report_name">'Bon hivernage / remise en route %s' % (object.name or '')</field>
+    </record>
+</odoo>

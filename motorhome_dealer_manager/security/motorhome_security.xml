@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groups without category_id (Odoo 18 user groups).
+         base.user_admin is assigned to the manager group here; the
+         archived base.user_root (id 1) is never assigned nor asserted. -->
+    <record id="group_motorhome_user" model="res.groups">
+        <field name="name">Motorhome User</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_motorhome_manager" model="res.groups">
+        <field name="name">Motorhome Manager</field>
+        <field name="implied_ids" eval="[(4, ref('group_motorhome_user')), (4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Multi-company record rules (global, all module groups).
+         Header models carry their own company_id; child lines inherit
+         the control through their parent, per spec section 5.10. -->
+    <record id="rule_motorhome_unit_company" model="ir.rule">
+        <field name="name">Motorhome Unit: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_unit')"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_yard_location_company" model="ir.rule">
+        <field name="name">Motorhome Yard Location: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_yard_location')"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_repair_order_company" model="ir.rule">
+        <field name="name">Motorhome Repair Order: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_repair_order')"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_storage_contract_company" model="ir.rule">
+        <field name="name">Motorhome Storage Contract: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_storage_contract')"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_warranty_claim_company" model="ir.rule">
+        <field name="name">Motorhome Warranty Claim: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_warranty_claim')"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_checklist_template_company" model="ir.rule">
+        <field name="name">Motorhome Checklist Template: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_checklist_template')"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_checklist_item_company" model="ir.rule">
+        <field name="name">Motorhome Checklist Item: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_checklist_item')"/>
+        <field name="domain_force">[('template_id.company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_repair_zone_company" model="ir.rule">
+        <field name="name">Motorhome Repair Zone: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_repair_zone')"/>
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_repair_checklist_line_company" model="ir.rule">
+        <field name="name">Motorhome Repair Checklist Line: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_repair_checklist_line')"/>
+        <field name="domain_force">[('zone_id.order_id.company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_repair_line_company" model="ir.rule">
+        <field name="name">Motorhome Repair Line: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_repair_line')"/>
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_motorhome_storage_line_company" model="ir.rule">
+        <field name="name">Motorhome Storage Line: multi-company</field>
+        <field name="model_id" eval="ref('model_motorhome_storage_line')"/>
+        <field name="domain_force">[('contract_id.company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

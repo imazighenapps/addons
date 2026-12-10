@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action déclarée AVANT les vues, y compris view_id du calendrier
+         référencé en %(xmlid)d (spec §4.3.7). -->
+    <record id="action_motorhome_repair_order" model="ir.actions.act_window">
+        <field name="name">Ordres de réparation</field>
+        <field name="res_model">motorhome.repair.order</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez un ordre de réparation (révision annuelle, réparation, hivernage…).
+            </p>
+            <p>
+                Le devis doit être accepté avant le passage en atelier ; la checklist des zones ouvertes doit être complète pour terminer.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_motorhome_repair_order_list" model="ir.ui.view">
+        <field name="name">motorhome.repair.order.list</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="arch" type="xml">
+            <list string="Ordres de réparation">
+                <field name="name"/>
+                <field name="unit_id"/>
+                <field name="partner_id"/>
+                <field name="order_type"/>
+                <field name="service_date"/>
+                <field name="technician_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-primary="state == 'quote_accepted'"
+                       decoration-warning="state in ('in_workshop', 'checklist')"
+                       decoration-success="state in ('done', 'invoiced')"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_motorhome_repair_order_kanban" model="ir.ui.view">
+        <field name="name">motorhome.repair.order.kanban</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="unit_id"/>
+                <field name="order_type"/>
+                <field name="technician_id"/>
+                <field name="opened_zone_count"/>
+                <field name="amount_total"/>
+                <field name="service_date"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_content">
+                            <div class="d-flex justify-content-between">
+                                <strong>
+                                    <field name="name"/>
+                                </strong>
+                                <span class="badge text-bg-secondary">
+                                    <field name="order_type"/>
+                                </span>
+                            </div>
+                            <div>
+                                Unité :
+                                <field name="unit_id"/>
+                            </div>
+                            <div class="text-muted small">
+                                <field name="technician_id"/>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>
+                                    Zones ouvertes :
+                                    <field name="opened_zone_count"/>
+                                </span>
+                                <strong>
+                                    <field name="amount_total"/>
+                                </strong>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_motorhome_repair_order_calendar" model="ir.ui.view">
+        <field name="name">motorhome.repair.order.calendar</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="arch" type="xml">
+            <calendar string="Ordres de réparation" date_start="service_date"
+                      date_stop="service_date" color="technician_id" mode="month"
+                      quick_create="False"/>
+        </field>
+    </record>
+
+    <record id="view_motorhome_repair_order_form" model="ir.ui.view">
+        <field name="name">motorhome.repair.order.form</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="arch" type="xml">
+            <form string="Ordre de réparation">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': false}"/>
+                    <button name="action_accept_quote" type="object"
+                            string="Devis accepté" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_start_workshop" type="object"
+                            string="Passer en atelier" class="btn-primary"
+                            invisible="state != 'quote_accepted'"/>
+                    <button name="action_start_checklist" type="object"
+                            string="Checklists zones" class="btn-primary"
+                            invisible="state != 'in_workshop'"/>
+                    <button name="action_mark_done" type="object"
+                            string="Terminer" class="btn-success"
+                            invisible="state != 'checklist'"/>
+                    <button name="action_create_invoice_draft" type="object"
+                            string="Facture brouillon" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object"
+                            string="Annuler" class="btn-danger"
+                            confirm="Confirmer l'annulation de cet ordre ?"
+                            invisible="state in ('done', 'invoiced', 'cancelled')"/>
+                    <button name="%(report_motorhome_repair_order)d" type="action"
+                            string="Ordre de réparation (PDF)" class="btn-secondary"
+                            icon="fa-print"/>
+                    <button name="%(report_motorhome_annual_attestation)d" type="action"
+                            string="Attestation annuelle (PDF)" class="btn-secondary"
+                            icon="fa-file-text-o"
+                            invisible="order_type != 'annual_service'"/>
+                    <!-- Bon gardiennage depuis l'ordre (spec §11.3) : non ajouté ici.
+                         Il exige une méthode backend sur motorhome.repair.order
+                         imprimant le voucher du storage_contract_id lié
+                         (le rapport est sur le contrat) ; à ajouter côté backend. -->
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Unité et client">
+                            <field name="unit_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="storage_contract_id"
+                                   domain="[('unit_id', '=', unit_id)]"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Ordre">
+                            <field name="order_type"/>
+                            <field name="service_date"/>
+                            <field name="technician_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Zones" name="zones">
+                            <group>
+                                <field name="opened_zone_count" readonly="1" string="Zones ouvertes"/>
+                                <field name="completed_zone_count" readonly="1" string="Zones complétées"/>
+                            </group>
+                            <field name="zone_ids" readonly="state in ('done', 'invoiced', 'cancelled')">
+                                <list string="Zones d'intervention" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="zone_type"/>
+                                    <field name="is_open"/>
+                                    <field name="checklist_template_id" optional="show"/>
+                                    <field name="checklist_completed" readonly="1"/>
+                                    <button name="action_generate_from_template" type="object"
+                                            icon="fa-magic" title="Générer la checklist depuis le modèle"
+                                            invisible="checklist_completed"/>
+                                    <field name="result_line_ids">
+                                        <list string="Résultats de checklist" editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="item_name"/>
+                                            <field name="is_required"/>
+                                            <field name="result"/>
+                                            <field name="note"/>
+                                        </list>
+                                    </field>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Pièces &amp; main-d'œuvre" name="lignes">
+                            <field name="line_ids" readonly="state in ('done', 'invoiced', 'cancelled')">
+                                <list string="Pièces et main-d'œuvre" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="line_type"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" readonly="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="amount_parts" readonly="1"/>
+                                <field name="amount_labor" readonly="1"/>
+                                <field name="amount_total" readonly="1"/>
+                            </group>
+                            <p class="text-muted">
+                                Montants HT — taxes à compléter par la comptabilité avant postage de la facture brouillon.
+                            </p>
+                        </page>
+                        <page string="Garanties &amp; facturation" name="garanties_facturation">
+                            <group>
+                                <group string="Devis accepté">
+                                    <field name="quote_accepted_by"/>
+                                    <field name="quote_accepted_date" readonly="1"/>
+                                    <field name="date_done" readonly="1"/>
+                                </group>
+                                <group string="Facturation">
+                                    <field name="invoice_id" readonly="1"/>
+                                    <field name="cancellation_reason"/>
+                                </group>
+                            </group>
+                            <field name="warranty_claim_ids" readonly="1">
+                                <list string="Réclamations garantie liées">
+                                    <field name="name"/>
+                                    <field name="manufacturer_ref" optional="hide"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="amount_claimed"/>
+                                    <field name="amount_reimbursed" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Diagnostic, travaux convenus avec le client…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_motorhome_repair_order_search" model="ir.ui.view">
+        <field name="name">motorhome.repair.order.search</field>
+        <field name="model">motorhome.repair.order</field>
+        <field name="arch" type="xml">
+            <search string="Ordres de réparation">
+                <field name="name"/>
+                <field name="unit_id"/>
+                <field name="partner_id"/>
+                <field name="order_type"/>
+                <separator/>
+                <filter name="f_my_open_zones" string="Mes zones ouvertes"
+                        domain="[('technician_id', '=', uid), ('zone_ids.is_open', '=', True)]"/>
+                <filter name="f_engine_zone" string="Zone moteur ouverte"
+                        domain="[('zone_ids.zone_type', '=', 'engine'), ('zone_ids.is_open', '=', True)]"/>
+                <filter name="f_habitation_zone" string="Zone cellule ouverte"
+                        domain="[('zone_ids.zone_type', '=', 'habitation'), ('zone_ids.is_open', '=', True)]"/>
+                <filter name="f_draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_in_workshop" string="En atelier" domain="[('state', '=', 'in_workshop')]"/>
+                <filter name="f_checklist" string="Checklist zones" domain="[('state', '=', 'checklist')]"/>
+                <filter name="f_done" string="Terminés" domain="[('state', '=', 'done')]"/>
+                <filter name="f_annual" string="Révisions annuelles" domain="[('order_type', '=', 'annual_service')]"/>
+                    <filter name="g_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by': 'order_type'}"/>
+                    <filter name="g_technician" string="Technicien" context="{'group_by': 'technician_id'}"/>
+                    <filter name="g_unit" string="Unité" context="{'group_by': 'unit_id'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- voucher_type / billing_month arrive as top-level rendering
+         context keys from the print methods (spec 11.3). voucher_type
+         is 'winterization', 'recommissioning' or absent (both). -->
+    <template id="report_motorhome_storage_voucher_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif; font-size: 12px;">
+                    <!-- (1) Company header + title per voucher_type -->
+                    <div style="border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 12px;">
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 60px;"/>
+                        <div><strong><span t-field="o.company_id.name"/></strong></div>
+                        <div><span t-field="o.company_id.street"/></div>
+                        <div><span t-field="o.company_id.zip"/> <span t-field="o.company_id.city"/></div>
+                    </div>
+                    <t t-if="voucher_type == 'winterization'">
+                        <h2>Bon d’hivernage</h2>
+                    </t>
+                    <t t-elif="voucher_type == 'recommissioning'">
+                        <h2>Bon de remise en route</h2>
+                    </t>
+                    <t t-else="">
+                        <h2>Bon d’hivernage / de remise en route</h2>
+                    </t>
+
+                    <!-- (2) Contract -->
+                    <h4>Contrat N° <span t-field="o.name"/></h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr><td style="width: 25%;"><strong>N° de série cellule</strong></td><td><span t-field="o.unit_id.serial_number"/></td>
+                            <td style="width: 25%;"><strong>VIN</strong></td><td><span t-field="o.unit_id.vin"/></td></tr>
+                        <tr><td><strong>Marque / modèle</strong></td><td><span t-field="o.unit_id.manufacturer"/> <span t-field="o.unit_id.model_name"/></td>
+                            <td><strong>Propriétaire</strong></td><td><span t-field="o.partner_id"/></td></tr>
+                        <tr><td><strong>Emplacement parc</strong></td><td><span t-field="o.yard_location_id"/></td>
+                            <td><strong>État du contrat</strong></td><td><span t-field="o.state"/></td></tr>
+                        <tr><td><strong>Début</strong></td><td><span t-field="o.start_date"/></td>
+                            <td><strong>Fin</strong></td><td><span t-field="o.end_date"/></td></tr>
+                        <tr><td><strong>Prix mensuel de gardiennage</strong></td><td><span t-field="o.monthly_price"/></td>
+                            <td><strong>Montants HT — taxes à compléter par la comptabilité avant postage</strong></td><td></td></tr>
+                    </table>
+
+                    <!-- (3) Tasks of the requested type -->
+                    <h4>Tâches</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="background-color: #eeeeee;">
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Tâche</th>
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Type</th>
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Fait</th>
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Date</th>
+                        </tr>
+                        <t t-foreach="o.task_line_ids" t-as="task">
+                            <t t-if="task.task_type in ('winterization', 'recommissioning') and (not voucher_type or task.task_type == voucher_type)">
+                                <tr>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="task.name"/></td>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><t t-out="{'winterization': 'Hivernage', 'recommissioning': 'Remise en route', 'other': 'Autre'}.get(task.task_type, task.task_type)"/></td>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><t t-out="'Fait' if task.is_done else 'Non fait'"/></td>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="task.done_date"/></td>
+                                </tr>
+                            </t>
+                        </t>
+                    </table>
+
+                    <!-- (4) Current-month storage invoice -->
+                    <h4>Facture de gardiennage du mois</h4>
+                    <t t-set="month_invoice_found" t-value="False"/>
+                    <t t-foreach="o.invoice_ids" t-as="inv">
+                        <t t-if="inv.storage_billing_month == billing_month and inv.state != 'cancel'">
+                            <t t-set="month_invoice_found" t-value="True"/>
+                            <div><span t-field="inv.name"/> — <span t-field="inv.state"/> — <span t-field="inv.amount_total"/></div>
+                        </t>
+                    </t>
+                    <t t-if="not month_invoice_found">
+                        <div>aucune facture générée pour ce mois</div>
+                    </t>
+
+                    <!-- (5) Signatures -->
+                    <div style="margin-top: 32px;">
+                        <div>Signature atelier :</div>
+                        <div style="border-bottom: 1px solid #333; width: 45%; height: 40px;"/>
+                        <div style="margin-top: 24px;">Signature client :</div>
+                        <div style="border-bottom: 1px solid #333; width: 45%; height: 40px;"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
