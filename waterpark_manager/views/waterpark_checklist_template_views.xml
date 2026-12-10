@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_checklist_template" model="ir.actions.act_window">
+        <field name="name">Modèles de checklist</field>
+        <field name="res_model">waterpark.checklist.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ===================== Modèle de checklist ===================== -->
+
+    <record id="view_waterpark_checklist_template_list" model="ir.ui.view">
+        <field name="name">waterpark.checklist.template.list</field>
+        <field name="model">waterpark.checklist.template</field>
+        <field name="arch" type="xml">
+            <list string="Modèles de checklist">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="attraction_id"/>
+                <field name="attraction_type"/>
+                <field name="line_count"/>
+                <field name="is_active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waterpark_checklist_template_form" model="ir.ui.view">
+        <field name="name">waterpark.checklist.template.form</field>
+        <field name="model">waterpark.checklist.template</field>
+        <field name="arch" type="xml">
+            <form string="Modèle de checklist">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Nom"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group col="2">
+                        <field name="code"/>
+                        <field name="attraction_id"/>
+                        <field name="attraction_type"/>
+                        <field name="is_active"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="line_count" readonly="1"/>
+                    </group>
+                    <field name="description" placeholder="Description du modèle (usage, périmètre)"/>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="sequence"/>
+                            <field name="name"/>
+                            <field name="instruction"/>
+                            <field name="is_required"/>
+                            <field name="is_blocking"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_checklist_template_search" model="ir.ui.view">
+        <field name="name">waterpark.checklist.template.search</field>
+        <field name="model">waterpark.checklist.template</field>
+        <field name="arch" type="xml">
+            <search string="Modèles de checklist">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Actifs" name="filter_active" domain="[('is_active','=',True)]"/>
+                <filter string="Inactifs" name="filter_inactive" domain="[('is_active','=',False)]"/>
+                <separator/>
+                <filter string="Spécifiques à une attraction" name="filter_specific" domain="[('attraction_id','!=',False)]"/>
+                <filter string="Génériques" name="filter_generic" domain="[('attraction_id','=',False)]"/>
+                <separator/>
+                <filter string="Toboggans" name="filter_type_slide" domain="[('attraction_type','=','slide')]"/>
+                <filter string="Piscines" name="filter_type_pool" domain="[('attraction_type','=','pool')]"/>
+                <filter string="Bassins enfants" name="filter_type_children_pool" domain="[('attraction_type','=','children_pool')]"/>
+                <filter string="Autres" name="filter_type_other" domain="[('attraction_type','=','other')]"/>
+                    <filter string="Type" name="group_type" context="{'group_by':'attraction_type'}"/>
+                    <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
+                
+            </search>
+        </field>
+    </record>
+
+    </odoo>

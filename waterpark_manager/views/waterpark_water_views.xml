@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_water_parameter" model="ir.actions.act_window">
+        <field name="name">Paramètres d'eau</field>
+        <field name="res_model">waterpark.water.parameter</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+    </record>
+    <record id="action_waterpark_water_test" model="ir.actions.act_window">
+        <field name="name">Qualité de l'eau</field>
+        <field name="res_model">waterpark.water.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ===================== Paramètre d'eau ===================== -->
+
+    <record id="view_waterpark_water_parameter_list" model="ir.ui.view">
+        <field name="name">waterpark.water.parameter.list</field>
+        <field name="model">waterpark.water.parameter</field>
+        <field name="arch" type="xml">
+            <list string="Paramètres d'eau">
+                <field name="sequence"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="unit"/>
+                <field name="min_value"/>
+                <field name="max_value"/>
+                <field name="is_active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waterpark_water_parameter_form" model="ir.ui.view">
+        <field name="name">waterpark.water.parameter.form</field>
+        <field name="model">waterpark.water.parameter</field>
+        <field name="arch" type="xml">
+            <form string="Paramètre d'eau">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Nom"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group col="2">
+                        <field name="code"/>
+                        <field name="unit"/>
+                        <field name="sequence"/>
+                        <field name="is_active"/>
+                        <field name="min_value"
+                               help="Seuil bas configurable. Vide = pas de seuil bas."/>
+                        <field name="max_value"
+                               help="Seuil haut configurable. Vide = pas de seuil haut."/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <field name="description" placeholder="Méthode de mesure libre"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_water_parameter_search" model="ir.ui.view">
+        <field name="name">waterpark.water.parameter.search</field>
+        <field name="model">waterpark.water.parameter</field>
+        <field name="arch" type="xml">
+            <search string="Paramètres d'eau">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Actifs" name="filter_active" domain="[('is_active','=',True)]"/>
+                <filter string="Inactifs" name="filter_inactive" domain="[('is_active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ===================== Test d'eau ===================== -->
+
+    <record id="view_waterpark_water_test_list" model="ir.ui.view">
+        <field name="name">waterpark.water.test.list</field>
+        <field name="model">waterpark.water.test</field>
+        <field name="arch" type="xml">
+            <list string="Tests d'eau" decoration-danger="is_out_of_range">
+                <field name="test_date"/>
+                <field name="name"/>
+                <field name="attraction_id"/>
+                <field name="tested_at"/>
+                <field name="tester_id"/>
+                <field name="state"/>
+                <field name="is_out_of_range"/>
+                <field name="line_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waterpark_water_test_form" model="ir.ui.view">
+        <field name="name">waterpark.water.test.form</field>
+        <field name="model">waterpark.water.test</field>
+        <field name="arch" type="xml">
+            <form string="Test d'eau">
+                <header>
+                    <button name="action_confirm_test" type="object" string="Confirmer le test"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reopen_to_draft" type="object" string="Rouvrir en brouillon"
+                            groups="waterpark_manager.group_waterpark_manager"
+                            invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Test"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <field name="attraction_id" readonly="state != 'draft'"/>
+                        <field name="tester_id" readonly="state != 'draft'"/>
+                        <field name="test_date" readonly="state != 'draft'"/>
+                        <field name="tested_at" readonly="state != 'draft'"/>
+                        <field name="is_out_of_range" readonly="1"/>
+                        <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                    </group>
+                    <field name="notes" placeholder="Observations éventuelles"/>
+                    <div class="text-muted mt-2">
+                        Les seuils affichés sont figés à la saisie de chaque ligne.
+                        Un résultat hors seuil reste visible en brouillon comme confirmé :
+                        le re-test se fait par un nouveau test.
+                    </div>
+                    <field name="line_ids" nolabel="1" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="parameter_id"/>
+                            <field name="value"/>
+                            <field name="unit" readonly="1"/>
+                            <field name="min_value"/>
+                            <field name="max_value"/>
+                            <field name="result" readonly="1"/>
+                            <field name="comment" optional="hide"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_water_test_search" model="ir.ui.view">
+        <field name="name">waterpark.water.test.search</field>
+        <field name="model">waterpark.water.test</field>
+        <field name="arch" type="xml">
+            <search string="Tests d'eau">
+                <field name="name"/>
+                <field name="attraction_id"/>
+                <filter string="Brouillons" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Confirmés" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
+                <separator/>
+                <filter string="Hors seuil" name="filter_out_of_range" domain="[('line_ids.result','=','out_of_range')]"/>
+                    <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by':'test_date'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>

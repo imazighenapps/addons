@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_planning_assignment" model="ir.actions.act_window">
+        <field name="name">Planning</field>
+        <field name="res_model">waterpark.planning.assignment</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ===================== Planning ===================== -->
+
+    <record id="view_waterpark_planning_assignment_list" model="ir.ui.view">
+        <field name="name">waterpark.planning.assignment.list</field>
+        <field name="model">waterpark.planning.assignment</field>
+        <field name="arch" type="xml">
+            <list string="Planning">
+                <field name="assignment_date"/>
+                <field name="name"/>
+                <field name="shift_start"/>
+                <field name="shift_end"/>
+                <field name="user_id"/>
+                <field name="role"/>
+                <field name="attraction_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waterpark_planning_assignment_calendar" model="ir.ui.view">
+        <field name="name">waterpark.planning.assignment.calendar</field>
+        <field name="model">waterpark.planning.assignment</field>
+        <field name="arch" type="xml">
+            <calendar string="Planning" date_start="shift_start" date_stop="shift_end" color="color">
+                <field name="user_id"/>
+                <field name="role"/>
+                <field name="attraction_id"/>
+                <field name="state"/>
+                <field name="assignment_date"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_waterpark_planning_assignment_form" model="ir.ui.view">
+        <field name="name">waterpark.planning.assignment.form</field>
+        <field name="model">waterpark.planning.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Affectation">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Affectation"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <field name="assignment_date"/>
+                        <field name="user_id"/>
+                        <field name="shift_start"/>
+                        <field name="shift_end"/>
+                        <field name="role"/>
+                        <field name="attraction_id"
+                               help="Vide = affectation à l'ensemble du parc"/>
+                        <field name="state"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <field name="notes" placeholder="Précisions sur le créneau"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_planning_assignment_search" model="ir.ui.view">
+        <field name="name">waterpark.planning.assignment.search</field>
+        <field name="model">waterpark.planning.assignment</field>
+        <field name="arch" type="xml">
+            <search string="Planning">
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter string="Opérateurs" name="filter_role_operator" domain="[('role','=','operator')]"/>
+                <filter string="Maîtres-nageurs" name="filter_role_lifeguard" domain="[('role','=','lifeguard')]"/>
+                <filter string="Responsables" name="filter_role_supervisor" domain="[('role','=','supervisor')]"/>
+                <filter string="Maintenance" name="filter_role_maintenance" domain="[('role','=','maintenance')]"/>
+                <filter string="Agents d'accueil" name="filter_role_attendant" domain="[('role','=','attendant')]"/>
+                <separator/>
+                <filter string="Planifiées" name="filter_planned" domain="[('state','=','planned')]"/>
+                <filter string="Confirmées" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
+                <filter string="Annulées" name="filter_cancelled" domain="[('state','=','cancelled')]"/>
+                    <filter string="Utilisateur" name="group_user" context="{'group_by':'user_id'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by':'assignment_date'}"/>
+                    <filter string="Rôle" name="group_role" context="{'group_by':'role'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>

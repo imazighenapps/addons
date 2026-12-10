@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_incident" model="ir.actions.act_window">
+        <field name="name">Incidents</field>
+        <field name="res_model">waterpark.incident</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ===================== Incident ===================== -->
+
+    <record id="view_waterpark_incident_list" model="ir.ui.view">
+        <field name="name">waterpark.incident.list</field>
+        <field name="model">waterpark.incident</field>
+        <field name="arch" type="xml">
+            <list string="Incidents" decoration-danger="state != 'closed' and severity == 'critical'">
+                <field name="code"/>
+                <field name="occurred_at"/>
+                <field name="incident_date" optional="hide"/>
+                <field name="attraction_id"/>
+                <field name="severity"/>
+                <field name="state"/>
+                <field name="reported_by"/>
+                <field name="closed_by" optional="hide"/>
+                <field name="closed_at" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waterpark_incident_kanban" model="ir.ui.view">
+        <field name="name">waterpark.incident.kanban</field>
+        <field name="model">waterpark.incident</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="id"/>
+                <field name="code"/>
+                <field name="attraction_id"/>
+                <field name="severity"/>
+                <field name="occurred_at"/>
+                <field name="state"/>
+                <field name="reported_by"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_content">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="code"/></strong>
+                                <span class="badge text-bg-secondary"><field name="severity"/></span>
+                            </div>
+                            <div><field name="attraction_id"/></div>
+                            <div class="text-muted">
+                                <field name="occurred_at"/> — <field name="reported_by"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_waterpark_incident_form" model="ir.ui.view">
+        <field name="name">waterpark.incident.form</field>
+        <field name="model">waterpark.incident</field>
+        <field name="arch" type="xml">
+            <form string="Incident">
+                <header>
+                    <button name="action_start_progress" type="object" string="Démarrer"
+                            invisible="state != 'open'"/>
+                    <button name="action_close_incident" type="object" string="Clore l'incident"
+                            class="btn-primary"
+                            groups="waterpark_manager.group_waterpark_manager"
+                            invisible="state == 'closed'"/>
+                    <button name="action_reopen_incident" type="object" string="Rouvrir l'incident"
+                            groups="waterpark_manager.group_waterpark_manager"
+                            invisible="state != 'closed'"/>
+                    <button name="action_create_maintenance_order" type="object"
+                            string="Créer un ordre de maintenance" icon="fa-wrench"
+                            invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="open,in_progress,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="code" string="Code"/>
+                        <h1><field name="code" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <group string="Incident">
+                            <field name="attraction_id" readonly="state == 'closed'"/>
+                            <field name="occurred_at" readonly="state == 'closed'"/>
+                            <field name="severity" readonly="state == 'closed'"/>
+                            <field name="reported_by" readonly="state == 'closed'"/>
+                        </group>
+                        <group string="Clôture">
+                            <field name="closed_by" readonly="1"/>
+                            <field name="closed_at" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="description" required="1"
+                           readonly="state == 'closed'"
+                           placeholder="Description factuelle de l'incident"/>
+                    <field name="immediate_action" readonly="state == 'closed'"
+                           placeholder="Mesure immédiate prise"/>
+                    <field name="root_cause" readonly="state == 'closed'"
+                           placeholder="Cause établie a posteriori"/>
+                    <field name="closure_notes" readonly="state == 'closed'"
+                           required="state == 'closed'"
+                           help="Renseignez puis enregistrez avant de cliquer sur « Clore l'incident »"
+                           placeholder="Comment l'incident a été résolu"/>
+                    <notebook>
+                        <page string="Ordres de maintenance" name="maintenance">
+                            <field name="maintenance_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="state"/>
+                                    <field name="priority"/>
+                                    <field name="planned_date"/>
+                                    <field name="assigned_user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_incident_search" model="ir.ui.view">
+        <field name="name">waterpark.incident.search</field>
+        <field name="model">waterpark.incident</field>
+        <field name="arch" type="xml">
+            <search string="Incidents">
+                <field name="code"/>
+                <field name="attraction_id"/>
+                <filter string="Faible" name="filter_severity_low" domain="[('severity','=','low')]"/>
+                <filter string="Moyenne" name="filter_severity_medium" domain="[('severity','=','medium')]"/>
+                <filter string="Haute" name="filter_severity_high" domain="[('severity','=','high')]"/>
+                <filter string="Critique" name="filter_severity_critical" domain="[('severity','=','critical')]"/>
+                <separator/>
+                <filter string="Ouverts" name="filter_open" domain="[('state','=','open')]"/>
+                <filter string="En cours" name="filter_in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Clos" name="filter_closed" domain="[('state','=','closed')]"/>
+                <separator/>
+                <filter string="Critiques ouverts" name="filter_critical_open"
+                        domain="['&amp;', ('severity','in',('high','critical')), ('state','!=','closed')]"/>
+                    <filter string="Gravité" name="group_severity" context="{'group_by':'severity'}"/>
+                    <filter string="État" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>
