@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_motorhome_repair_order_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: sans-serif; font-size: 12px;">
+                    <!-- (1) Company header -->
+                    <div style="border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 12px;">
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 60px;"/>
+                        <div><strong><span t-field="o.company_id.name"/></strong></div>
+                        <div><span t-field="o.company_id.street"/></div>
+                        <div><span t-field="o.company_id.zip"/> <span t-field="o.company_id.city"/></div>
+                        <div><span t-field="o.company_id.country_id"/></div>
+                    </div>
+                    <h2>Ordre de réparation N° <span t-field="o.name"/></h2>
+
+                    <!-- (2) Unit -->
+                    <h4>Unité</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr><td style="width: 25%;"><strong>N° de série cellule</strong></td><td><span t-field="o.unit_id.serial_number"/></td>
+                            <td style="width: 25%;"><strong>VIN</strong></td><td><span t-field="o.unit_id.vin"/></td></tr>
+                        <tr><td><strong>Marque</strong></td><td><span t-field="o.unit_id.manufacturer"/></td>
+                            <td><strong>Modèle</strong></td><td><span t-field="o.unit_id.model_name"/> <span t-field="o.unit_id.model_year"/></td></tr>
+                        <tr><td><strong>Immatriculation</strong></td><td><span t-field="o.unit_id.registration_plate"/></td>
+                            <td><strong>Propriétaire</strong></td><td><span t-field="o.partner_id"/></td></tr>
+                    </table>
+
+                    <!-- (3) Order -->
+                    <h4>Ordre</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr><td style="width: 25%;"><strong>Date de service</strong></td><td><span t-field="o.service_date"/></td>
+                            <td style="width: 25%;"><strong>Type</strong></td><td><span t-field="o.order_type"/></td></tr>
+                        <tr><td><strong>Technicien</strong></td><td><span t-field="o.technician_id"/></td>
+                            <td><strong>État</strong></td><td><span t-field="o.state"/></td></tr>
+                        <t t-if="o.quote_accepted_by">
+                            <tr><td><strong>Devis accepté par</strong></td><td><span t-field="o.quote_accepted_by"/></td>
+                                <td><strong>Le</strong></td><td><span t-field="o.quote_accepted_date"/></td></tr>
+                        </t>
+                    </table>
+
+                    <!-- (4) Zones and checklist results -->
+                    <t t-foreach="o.zone_ids" t-as="zone">
+                        <h4>
+                            <t t-out="{'engine': 'Moteur', 'habitation': 'Cellule', 'accessories': 'Accessoires'}.get(zone.zone_type, zone.zone_type)"/>
+                            <t t-if="not zone.is_open"> — Zone non ouverte</t>
+                        </h4>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr style="background-color: #eeeeee;">
+                                <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Contrôle</th>
+                                <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Résultat</th>
+                                <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Note</th>
+                            </tr>
+                            <t t-foreach="zone.result_line_ids" t-as="line">
+                                <tr>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="line.item_name"/></td>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><t t-out="{'ok': 'OK', 'ko': 'KO', 'na': 'N/A'}.get(line.result, '—')"/></td>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="line.note"/></td>
+                                </tr>
+                            </t>
+                        </table>
+                    </t>
+
+                    <!-- (5) Parts -->
+                    <h4>Pièces</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="background-color: #eeeeee;">
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Description</th>
+                            <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Quantité</th>
+                            <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Prix</th>
+                            <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Sous-total</th>
+                        </tr>
+                        <t t-foreach="o.line_ids" t-as="line">
+                            <t t-if="line.line_type == 'part'">
+                                <tr>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="line.description"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="line.quantity"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="line.price_unit"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="line.subtotal"/></td>
+                                </tr>
+                            </t>
+                        </t>
+                    </table>
+
+                    <!-- (6) Labor -->
+                    <h4>Main-d’œuvre</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="background-color: #eeeeee;">
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Description</th>
+                            <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Heures</th>
+                            <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Taux</th>
+                            <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Sous-total</th>
+                        </tr>
+                        <t t-foreach="o.line_ids" t-as="line">
+                            <t t-if="line.line_type == 'labor'">
+                                <tr>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="line.description"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="line.quantity"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="line.price_unit"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="line.subtotal"/></td>
+                                </tr>
+                            </t>
+                        </t>
+                    </table>
+
+                    <!-- (7) Totals -->
+                    <div style="text-align: right; margin-top: 12px;">
+                        <div>Pièces : <span t-field="o.amount_parts"/></div>
+                        <div>Main-d’œuvre : <span t-field="o.amount_labor"/></div>
+                        <div><strong>Total HT : <span t-field="o.amount_total"/></strong></div>
+                        <div><em>Montants HT — taxes à compléter par la comptabilité avant postage</em></div>
+                    </div>
+
+                    <!-- (8) Warranty claims -->
+                    <t t-if="o.warranty_claim_ids">
+                        <h4>Réclamations garantie liées</h4>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr style="background-color: #eeeeee;">
+                                <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Référence</th>
+                                <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">État</th>
+                                <th style="text-align: right; border: 1px solid #cccccc; padding: 4px;">Montant réclamé</th>
+                            </tr>
+                            <t t-foreach="o.warranty_claim_ids" t-as="claim">
+                                <tr>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="claim.manufacturer_ref"/> (<span t-field="claim.name"/>)</td>
+                                    <td style="border: 1px solid #cccccc; padding: 4px;"><span t-field="claim.state"/></td>
+                                    <td style="text-align: right; border: 1px solid #cccccc; padding: 4px;"><span t-field="claim.amount_claimed"/></td>
+                                </tr>
+                            </t>
+                        </table>
+                    </t>
+
+                    <!-- (9) Linked draft invoice -->
+                    <t t-if="o.invoice_id">
+                        <h4>Facture brouillon liée</h4>
+                        <div><span t-field="o.invoice_id.name"/> — <span t-field="o.invoice_id.state"/> — <span t-field="o.invoice_id.amount_total"/></div>
+                    </t>
+
+                    <!-- (10) Signatures -->
+                    <div style="margin-top: 32px;">
+                        <t t-if="o.quote_accepted_by">
+                            <div>Acceptation devis : <span t-field="o.quote_accepted_by"/> le <span t-field="o.quote_accepted_date"/></div>
+                        </t>
+                        <div style="margin-top: 24px;">Signature client :</div>
+                        <div style="border-bottom: 1px solid #333; width: 45%; height: 40px;"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

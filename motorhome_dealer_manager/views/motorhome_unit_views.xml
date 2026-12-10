@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les actions sont déclarées AVANT les vues qu'elles référencent
+         en %(xmlid)d (spec §4.3.7). -->
+    <record id="action_motorhome_unit" model="ir.actions.act_window">
+        <field name="name">Unités</field>
+        <field name="res_model">motorhome.unit</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez une unité suivie (camping-car ou caravane).
+            </p>
+            <p>
+                Le n° de série cellule est la clé de suivi ; le VIN est unique par société lorsqu'il est renseigné.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_motorhome_unit_list" model="ir.ui.view">
+        <field name="name">motorhome.unit.list</field>
+        <field name="model">motorhome.unit</field>
+        <field name="arch" type="xml">
+            <list string="Unités">
+                <field name="serial_number"/>
+                <field name="vin" optional="show"/>
+                <field name="manufacturer"/>
+                <field name="model_name"/>
+                <field name="model_year" optional="hide"/>
+                <field name="registration_plate" optional="hide"/>
+                <field name="owner_id"/>
+                <field name="next_engine_due_date" optional="show"/>
+                <field name="engine_due_status" widget="badge"
+                       decoration-danger="engine_due_status == 'overdue'"
+                       decoration-warning="engine_due_status == 'soon'"
+                       decoration-success="engine_due_status == 'ok'"/>
+                <field name="next_habitation_due_date" optional="show"/>
+                <field name="habitation_due_status" widget="badge"
+                       decoration-danger="habitation_due_status == 'overdue'"
+                       decoration-warning="habitation_due_status == 'soon'"
+                       decoration-success="habitation_due_status == 'ok'"/>
+                <field name="user_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_motorhome_unit_kanban" model="ir.ui.view">
+        <field name="name">motorhome.unit.kanban</field>
+        <field name="model">motorhome.unit</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="serial_number"/>
+                <field name="manufacturer"/>
+                <field name="model_name"/>
+                <field name="owner_id"/>
+                <field name="engine_due_status"/>
+                <field name="habitation_due_status"/>
+                <field name="next_habitation_due_date"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_content">
+                            <div class="d-flex justify-content-between">
+                                <strong>
+                                    <field name="serial_number"/>
+                                </strong>
+                                <field name="habitation_due_status" widget="badge"
+                                       decoration-danger="habitation_due_status == 'overdue'"
+                                       decoration-warning="habitation_due_status == 'soon'"
+                                       decoration-success="habitation_due_status == 'ok'"/>
+                            </div>
+                            <div>
+                                <field name="manufacturer"/> <field name="model_name"/>
+                            </div>
+                            <div class="text-muted">
+                                <field name="owner_id"/>
+                            </div>
+                            <div class="small text-muted">
+                                Prochaine révision cellule :
+                                <field name="next_habitation_due_date"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_motorhome_unit_form" model="ir.ui.view">
+        <field name="name">motorhome.unit.form</field>
+        <field name="model">motorhome.unit</field>
+        <field name="arch" type="xml">
+            <form string="Unité">
+                <header>
+                    <button name="action_print_annual_attestation" type="object"
+                            string="Attestation annuelle" class="btn-secondary"
+                            icon="fa-file-text-o"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_repair_orders" type="object"
+                                class="oe_stat_button" icon="fa-wrench"
+                                string="Ordres de réparation"/>
+                        <button name="action_view_storage_contracts" type="object"
+                                class="oe_stat_button" icon="fa-archive"
+                                string="Contrats de stockage"/>
+                        <button name="action_view_warranty_claims" type="object"
+                                class="oe_stat_button" icon="fa-shield"
+                                string="Garanties"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="serial_number" class="oe_edit_only"/>
+                        <h1>
+                            <field name="serial_number" placeholder="N° de série cellule"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identité">
+                            <field name="vin"/>
+                            <field name="manufacturer"/>
+                            <field name="model_name"/>
+                            <field name="model_year"/>
+                            <field name="registration_plate"/>
+                            <field name="sale_date"/>
+                        </group>
+                        <group string="Propriétaire et suivi">
+                            <field name="owner_id"/>
+                            <field name="owner_email" readonly="1"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Échéances" name="echeances">
+                            <group>
+                                <group string="Moteur">
+                                    <field name="engine_interval_months"/>
+                                    <field name="last_engine_service_date"/>
+                                    <field name="next_engine_due_date" readonly="1"/>
+                                    <field name="engine_due_status" widget="badge" readonly="1"
+                                           decoration-danger="engine_due_status == 'overdue'"
+                                           decoration-warning="engine_due_status == 'soon'"
+                                           decoration-success="engine_due_status == 'ok'"/>
+                                </group>
+                                <group string="Cellule (habitation)">
+                                    <field name="habitation_interval_months"/>
+                                    <field name="last_habitation_service_date"/>
+                                    <field name="next_habitation_due_date" readonly="1"/>
+                                    <field name="habitation_due_status" widget="badge" readonly="1"
+                                           decoration-danger="habitation_due_status == 'overdue'"
+                                           decoration-warning="habitation_due_status == 'soon'"
+                                           decoration-success="habitation_due_status == 'ok'"/>
+                                </group>
+                            </group>
+                            <group string="Campagne de relance">
+                                <field name="last_campaign_date" readonly="1"/>
+                                <field name="last_campaign_key" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Ordres" name="ordres">
+                            <field name="repair_order_ids" readonly="1">
+                                <list string="Ordres de réparation">
+                                    <field name="name"/>
+                                    <field name="service_date"/>
+                                    <field name="order_type"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="technician_id" optional="hide"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Stockage" name="stockage">
+                            <field name="storage_contract_ids" readonly="1">
+                                <list string="Contrats de stockage">
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="yard_location_id" optional="hide"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date" optional="hide"/>
+                                    <field name="monthly_price"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Garanties" name="garanties">
+                            <field name="warranty_claim_ids" readonly="1">
+                                <list string="Réclamations garantie">
+                                    <field name="name"/>
+                                    <field name="manufacturer_ref" optional="hide"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="date_opened" optional="hide"/>
+                                    <field name="amount_claimed"/>
+                                    <field name="amount_reimbursed" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Historique, particularités de l'unité…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_motorhome_unit_search" model="ir.ui.view">
+        <field name="name">motorhome.unit.search</field>
+        <field name="model">motorhome.unit</field>
+        <field name="arch" type="xml">
+            <search string="Unités">
+                <field name="serial_number" filter_domain="[('serial_number','ilike',self)]"/>
+                <field name="vin"/>
+                <field name="manufacturer"/>
+                <field name="owner_id"/>
+                <field name="engine_due_status"/>
+                <field name="habitation_due_status"/>
+                <separator/>
+                <filter name="f_engine_overdue" string="Moteur en retard"
+                        domain="[('engine_due_status','=','overdue')]"/>
+                <filter name="f_engine_soon" string="Moteur bientôt dû"
+                        domain="[('engine_due_status','=','soon')]"/>
+                <filter name="f_habitation_overdue" string="Cellule en retard"
+                        domain="[('habitation_due_status','=','overdue')]"/>
+                <filter name="f_habitation_soon" string="Cellule bientôt due"
+                        domain="[('habitation_due_status','=','soon')]"/>
+                <filter name="f_due_unknown" string="Échéance inconnue"
+                        domain="['|',('engine_due_status','=','unknown'),('habitation_due_status','=','unknown')]"/>
+                    <filter name="g_engine_status" string="Statut moteur"
+                            context="{'group_by': 'engine_due_status'}"/>
+                    <filter name="g_habitation_status" string="Statut cellule"
+                            context="{'group_by': 'habitation_due_status'}"/>
+                    <filter name="g_owner" string="Propriétaire"
+                            context="{'group_by': 'owner_id'}"/>
+                    <filter name="g_manufacturer" string="Marque"
+                            context="{'group_by': 'manufacturer'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>

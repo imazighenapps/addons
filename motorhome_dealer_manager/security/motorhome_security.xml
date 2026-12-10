@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groups without category_id (Odoo 18 user groups).
+         base.user_admin is assigned to the manager group here; the
+         archived base.user_root (id 1) is never assigned nor asserted. -->
+    <record id="group_motorhome_user" model="res.groups">
+        <field name="name">Motorhome User</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_motorhome_manager" model="res.groups">
+        <field name="name">Motorhome Manager</field>
+        <field name="implied_ids" eval="[(4, ref('group_motorhome_user')), (4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Multi-company record rules (global, all module groups).
+         Header models carry their own company_id; child lines inherit
+         the control through their parent, per spec section 5.10. -->
+
+
+
+
+
+
+
+
+
+
+</odoo>

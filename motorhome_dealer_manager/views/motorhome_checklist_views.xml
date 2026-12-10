@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action déclarée AVANT les vues (spec §4.3.7).
+         Lecture seule pour les techniciens : ACL 1/0/0/0 sur template et item
+         (spec §5.10) — seuls les managers créent/modifient les gabarits. -->
+    <record id="action_motorhome_checklist_template" model="ir.actions.act_window">
+        <field name="name">Modèles de checklist</field>
+        <field name="res_model">motorhome.checklist.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez un modèle de checklist (moteur, cellule, accessoires, hivernage ou remise en route).
+            </p>
+        </field>
+    </record>
+
+    <record id="view_motorhome_checklist_template_list" model="ir.ui.view">
+        <field name="name">motorhome.checklist.template.list</field>
+        <field name="model">motorhome.checklist.template</field>
+        <field name="arch" type="xml">
+            <list string="Modèles de checklist">
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="notes" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_motorhome_checklist_template_form" model="ir.ui.view">
+        <field name="name">motorhome.checklist.template.form</field>
+        <field name="model">motorhome.checklist.template</field>
+        <field name="arch" type="xml">
+            <form string="Modèle de checklist">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Nom du modèle"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Périmètre">
+                            <field name="scope"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Notes">
+                            <field name="notes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Points de contrôle" name="items">
+                            <field name="item_ids">
+                                <list string="Points de contrôle" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="is_required"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_motorhome_checklist_template_search" model="ir.ui.view">
+        <field name="name">motorhome.checklist.template.search</field>
+        <field name="model">motorhome.checklist.template</field>
+        <field name="arch" type="xml">
+            <search string="Modèles de checklist">
+                <field name="name"/>
+                <field name="scope"/>
+                <separator/>
+                <filter name="f_engine" string="Moteur" domain="[('scope','=','engine')]"/>
+                <filter name="f_habitation" string="Cellule" domain="[('scope','=','habitation')]"/>
+                <filter name="f_accessories" string="Accessoires" domain="[('scope','=','accessories')]"/>
+                <filter name="f_winterization" string="Hivernage" domain="[('scope','=','winterization')]"/>
+                <filter name="f_recommissioning" string="Remise en route" domain="[('scope','=','recommissioning')]"/>
+                    <filter name="g_scope" string="Périmètre" context="{'group_by': 'scope'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>
