@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo data: fictional thresholds, non-normative examples only. -->
+    <record id="demo_parameter_chlorine" model="waterpark.water.parameter">
+        <field name="name">Chlore libre</field>
+        <field name="code">CHLORINE</field>
+        <field name="unit">mg/L</field>
+        <field name="min_value">0.5</field>
+        <field name="max_value">2.0</field>
+        <field name="sequence">10</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_parameter_ph" model="waterpark.water.parameter">
+        <field name="name">pH</field>
+        <field name="code">PH</field>
+        <field name="unit">pH</field>
+        <field name="min_value">7.0</field>
+        <field name="max_value">7.6</field>
+        <field name="sequence">20</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_parameter_turbidity" model="waterpark.water.parameter">
+        <field name="name">Turbidité</field>
+        <field name="code">TURBIDITY</field>
+        <field name="unit">NTU</field>
+        <field name="max_value">1.0</field>
+        <field name="sequence">30</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="demo_template_opening" model="waterpark.checklist.template">
+        <field name="name">Ouverture quotidienne — générique</field>
+        <field name="code">OPENING-CHECK</field>
+        <field name="is_active">True</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Accès, marches et mains courantes dégagés et stables', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 20, 'name': 'État visible de l\'attraction, des plages et des équipements', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 30, 'name': 'Dispositifs de secours accessibles (bande, bouée, trousse)', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 40, 'name': 'Propreté visuelle et poubelles', 'is_required': False, 'is_blocking': False})]"/>
+    </record>
+
+    <record id="demo_attraction_slide01" model="waterpark.attraction">
+        <field name="name">Toboggan Rivière Folle</field>
+        <field name="code">SLIDE-01</field>
+        <field name="attraction_type">slide</field>
+        <field name="zone">Extérieure</field>
+        <field name="operational_status">in_service</field>
+        <field name="expected_open_time">9.0</field>
+        <field name="is_active">True</field>
+        <field name="responsible_id" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_attraction_pool01" model="waterpark.attraction">
+        <field name="name">Piscine Familiale</field>
+        <field name="code">POOL-01</field>
+        <field name="attraction_type">pool</field>
+        <field name="zone">Intérieure</field>
+        <field name="operational_status">in_service</field>
+        <field name="expected_open_time">9.0</field>
+        <field name="is_active">True</field>
+        <field name="responsible_id" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_attraction_pool02" model="waterpark.attraction">
+        <field name="name">Bassin Enfants Éclabousse</field>
+        <field name="code">POOL-02</field>
+        <field name="attraction_type">children_pool</field>
+        <field name="zone">Intérieure</field>
+        <field name="operational_status">in_service</field>
+        <field name="expected_open_time">9.5</field>
+        <field name="is_active">True</field>
+        <field name="responsible_id" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_attraction_other01" model="waterpark.attraction">
+        <field name="name">Rivière Paresseuse</field>
+        <field name="code">OTHER-01</field>
+        <field name="attraction_type">other</field>
+        <field name="zone">Extérieure</field>
+        <field name="operational_status">in_service</field>
+        <field name="expected_open_time">10.0</field>
+        <field name="is_active">True</field>
+        <field name="responsible_id" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_attraction_other02" model="waterpark.attraction">
+        <field name="name">Aire de Jeux d'Eau</field>
+        <field name="code">OTHER-02</field>
+        <field name="attraction_type">other</field>
+        <field name="zone">Extérieure</field>
+        <field name="operational_status">in_service</field>
+        <field name="expected_open_time">10.0</field>
+        <field name="is_active">True</field>
+        <field name="responsible_id" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="demo_execution_slide01" model="waterpark.checklist.execution">
+        <field name="attraction_id" ref="demo_attraction_slide01"/>
+        <field name="template_id" ref="demo_template_opening"/>
+        <field name="execution_date" eval="datetime.now().date().isoformat()"/>
+        <field name="state">done</field>
+        <field name="executor_id" ref="base.user_admin"/>
+        <field name="completed_at" eval="datetime.now().replace(hour=8, minute=45, second=0, microsecond=0)"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Accès, marches et mains courantes dégagés et stables', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 20, 'name': 'État visible de l\'attraction, des plages et des équipements', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 30, 'name': 'Dispositifs de secours accessibles (bande, bouée, trousse)', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 40, 'name': 'Propreté visuelle et poubelles', 'result': 'conforming', 'is_required': False, 'is_blocking': False})]"/>
+    </record>
+    <record id="demo_execution_pool01" model="waterpark.checklist.execution">
+        <field name="attraction_id" ref="demo_attraction_pool01"/>
+        <field name="template_id" ref="demo_template_opening"/>
+        <field name="execution_date" eval="datetime.now().date().isoformat()"/>
+        <field name="state">done</field>
+        <field name="executor_id" ref="base.user_admin"/>
+        <field name="completed_at" eval="datetime.now().replace(hour=8, minute=30, second=0, microsecond=0)"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Accès, marches et mains courantes dégagés et stables', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 20, 'name': 'État visible de l\'attraction, des plages et des équipements', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 30, 'name': 'Dispositifs de secours accessibles (bande, bouée, trousse)', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 40, 'name': 'Propreté visuelle et poubelles', 'result': 'pending', 'is_required': False, 'is_blocking': False})]"/>
+    </record>
+    <record id="demo_execution_pool02" model="waterpark.checklist.execution">
+        <field name="attraction_id" ref="demo_attraction_pool02"/>
+        <field name="template_id" ref="demo_template_opening"/>
+        <field name="execution_date" eval="datetime.now().date().isoformat()"/>
+        <field name="state">blocked</field>
+        <field name="executor_id" ref="base.user_admin"/>
+        <field name="completed_at" eval="datetime.now().replace(hour=9, minute=10, second=0, microsecond=0)"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Accès, marches et mains courantes dégagés et stables', 'result': 'non_conforming', 'comment': 'Main courante descellée — accès fermé en attente de maintenance', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 20, 'name': 'État visible de l\'attraction, des plages et des équipements', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 30, 'name': 'Dispositifs de secours accessibles (bande, bouée, trousse)', 'result': 'conforming', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 40, 'name': 'Propreté visuelle et poubelles', 'result': 'pending', 'is_required': False, 'is_blocking': False})]"/>
+    </record>
+    <record id="demo_execution_other01" model="waterpark.checklist.execution">
+        <field name="attraction_id" ref="demo_attraction_other01"/>
+        <field name="template_id" ref="demo_template_opening"/>
+        <field name="execution_date" eval="datetime.now().date().isoformat()"/>
+        <field name="state">closed</field>
+        <field name="executor_id" ref="base.user_admin"/>
+        <field name="completed_at" eval="datetime.now().replace(hour=8, minute=55, second=0, microsecond=0)"/>
+        <field name="closure_reason_code">maintenance</field>
+        <field name="closure_reason">Pompe de la rivière en maintenance programmée</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Accès, marches et mains courantes dégagés et stables', 'result': 'pending', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 20, 'name': 'État visible de l\'attraction, des plages et des équipements', 'result': 'pending', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 30, 'name': 'Dispositifs de secours accessibles (bande, bouée, trousse)', 'result': 'pending', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 40, 'name': 'Propreté visuelle et poubelles', 'result': 'pending', 'is_required': False, 'is_blocking': False})]"/>
+    </record>
+    <record id="demo_execution_other02" model="waterpark.checklist.execution">
+        <field name="attraction_id" ref="demo_attraction_other02"/>
+        <field name="template_id" ref="demo_template_opening"/>
+        <field name="execution_date" eval="datetime.now().date().isoformat()"/>
+        <field name="state">draft</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Accès, marches et mains courantes dégagés et stables', 'result': 'pending', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 20, 'name': 'État visible de l\'attraction, des plages et des équipements', 'result': 'pending', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 30, 'name': 'Dispositifs de secours accessibles (bande, bouée, trousse)', 'result': 'pending', 'is_required': True, 'is_blocking': True}), (0, 0, {'sequence': 40, 'name': 'Propreté visuelle et poubelles', 'result': 'pending', 'is_required': False, 'is_blocking': False})]"/>
+    </record>
+
+    <record id="demo_water_test_pool01" model="waterpark.water.test">
+        <field name="attraction_id" ref="demo_attraction_pool01"/>
+        <field name="test_date" eval="datetime.now().date().isoformat()"/>
+        <field name="tested_at" eval="datetime.now().replace(hour=8, minute=0, second=0, microsecond=0)"/>
+        <field name="tester_id" ref="base.user_admin"/>
+        <field name="state">confirmed</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'parameter_id': ref('demo_parameter_chlorine'), 'value': 1.2}), (0, 0, {'parameter_id': ref('demo_parameter_ph'), 'value': 7.3})]"/>
+    </record>
+    <record id="demo_water_test_pool02" model="waterpark.water.test">
+        <field name="attraction_id" ref="demo_attraction_pool02"/>
+        <field name="test_date" eval="datetime.now().date().isoformat()"/>
+        <field name="tested_at" eval="datetime.now().replace(hour=8, minute=15, second=0, microsecond=0)"/>
+        <field name="tester_id" ref="base.user_admin"/>
+        <field name="state">draft</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="line_ids" eval="[(0, 0, {'parameter_id': ref('demo_parameter_chlorine'), 'value': 0.3}), (0, 0, {'parameter_id': ref('demo_parameter_ph'), 'value': 7.4})]"/>
+    </record>
+
+    <record id="demo_incident_a" model="waterpark.incident">
+        <field name="attraction_id" ref="demo_attraction_pool02"/>
+        <field name="occurred_at" eval="datetime.now().replace(hour=9, minute=5, second=0, microsecond=0)"/>
+        <field name="severity">high</field>
+        <field name="state">open</field>
+        <field name="description">Main courante descellée au bassin enfants</field>
+        <field name="immediate_action">Attraction bloquée, accès fermé, responsable prévenu</field>
+        <field name="reported_by" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_incident_b" model="waterpark.incident">
+        <field name="attraction_id" ref="demo_attraction_slide01"/>
+        <field name="occurred_at" eval="(datetime.now() - timedelta(days=1)).replace(hour=16, minute=0, second=0, microsecond=0)"/>
+        <field name="severity">low</field>
+        <field name="state">closed</field>
+        <field name="description">Dépôt de feuilles nettoyé avant ouverture</field>
+        <field name="closure_notes">Nettoyage terminé avant ouverture, attraction remise en service.</field>
+        <field name="reported_by" ref="base.user_admin"/>
+        <field name="closed_by" ref="base.user_admin"/>
+        <field name="closed_at" eval="(datetime.now() - timedelta(days=1)).replace(hour=17, minute=0, second=0, microsecond=0)"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="demo_maintenance_1" model="waterpark.maintenance.order">
+        <field name="name">Resouder la main courante du bassin enfants</field>
+        <field name="attraction_id" ref="demo_attraction_pool02"/>
+        <field name="incident_id" ref="demo_incident_a"/>
+        <field name="description">Resouder la main courante descellée du bassin enfants.</field>
+        <field name="state">planned</field>
+        <field name="priority">high</field>
+        <field name="request_date" eval="(datetime.now() - timedelta(days=2)).date().isoformat()"/>
+        <field name="planned_date" eval="(datetime.now() - timedelta(days=1)).date().isoformat()"/>
+        <field name="assigned_user_id" ref="base.user_admin"/>
+        <field name="requested_by" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_maintenance_2" model="waterpark.maintenance.order">
+        <field name="name">Contrôle du revêtement du toboggan</field>
+        <field name="attraction_id" ref="demo_attraction_slide01"/>
+        <field name="description">Contrôle visuel du revêtement du toboggan.</field>
+        <field name="state">requested</field>
+        <field name="priority">normal</field>
+        <field name="request_date" eval="datetime.now().date().isoformat()"/>
+        <field name="planned_date" eval="(datetime.now() + timedelta(days=1)).date().isoformat()"/>
+        <field name="requested_by" ref="base.user_admin"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="demo_planning_1" model="waterpark.planning.assignment">
+        <field name="assignment_date" eval="datetime.now().date().isoformat()"/>
+        <field name="shift_start" eval="datetime.now().replace(hour=8, minute=0, second=0, microsecond=0)"/>
+        <field name="shift_end" eval="datetime.now().replace(hour=12, minute=0, second=0, microsecond=0)"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="role">lifeguard</field>
+        <field name="attraction_id" ref="demo_attraction_pool01"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_planning_2" model="waterpark.planning.assignment">
+        <field name="assignment_date" eval="datetime.now().date().isoformat()"/>
+        <field name="shift_start" eval="datetime.now().replace(hour=12, minute=0, second=0, microsecond=0)"/>
+        <field name="shift_end" eval="datetime.now().replace(hour=16, minute=0, second=0, microsecond=0)"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="role">operator</field>
+        <field name="attraction_id" ref="demo_attraction_pool02"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="demo_daily_closure" model="waterpark.daily.closure">
+        <field name="closure_date" eval="datetime.now().date().isoformat()"/>
+        <field name="state">draft</field>
+        <field name="responsible_id" ref="base.user_admin"/>
+        <field name="notes">Journée démo : validation impossible tant que subsistent le blocage POOL-02, la checklist OTHER-02 à faire, le re-test CHLORINE et l'incident critique ouvert.</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

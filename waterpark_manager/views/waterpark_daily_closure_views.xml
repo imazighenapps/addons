@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_daily_closure" model="ir.actions.act_window">
+        <field name="name">Clôture journalière</field>
+        <field name="res_model">waterpark.daily.closure</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ===================== Clôture journalière ===================== -->
+
+    <record id="view_waterpark_daily_closure_list" model="ir.ui.view">
+        <field name="name">waterpark.daily.closure.list</field>
+        <field name="model">waterpark.daily.closure</field>
+        <field name="arch" type="xml">
+            <list string="Clôtures journalières">
+                <field name="closure_date"/>
+                <field name="name"/>
+                <field name="state"/>
+                <field name="responsible_id"/>
+                <field name="validated_by" optional="hide"/>
+                <field name="validated_at" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waterpark_daily_closure_form" model="ir.ui.view">
+        <field name="name">waterpark.daily.closure.form</field>
+        <field name="model">waterpark.daily.closure</field>
+        <field name="arch" type="xml">
+            <form string="Clôture journalière">
+                <header>
+                    <button name="action_generate_today_checklists" type="object"
+                            string="Générer les checklists du jour"
+                            groups="waterpark_manager.group_waterpark_manager"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate_closure" type="object"
+                            string="Valider la clôture du jour" class="btn-primary"
+                            groups="waterpark_manager.group_waterpark_manager"
+                            invisible="state != 'draft'"/>
+                    <button name="%(waterpark_manager.report_daily_page)d" type="action"
+                            string="Imprimer la page du jour" class="oe_highlight" icon="fa-print"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Page du jour"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <field name="closure_date" readonly="state == 'validated'"/>
+                        <field name="responsible_id" readonly="state == 'validated'"/>
+                        <field name="validated_by" readonly="1"/>
+                        <field name="validated_at" readonly="1"/>
+                        <field name="company_id" groups="base.group_multi_company" readonly="state == 'validated'"/>
+                    </group>
+                    <div class="text-muted mt-2">
+                        La validation est refusée tant qu'il subsiste une checklist à faire,
+                        une ouverture bloquante non résolue, un re-test d'eau en attente
+                        ou un incident haute/critique ouvert.
+                    </div>
+                    <group string="Compteurs du jour (en direct)" col="4">
+                        <field name="attractions_total_count" readonly="1"/>
+                        <field name="attractions_open_count" readonly="1"/>
+                        <field name="attractions_closed_count" readonly="1"/>
+                        <field name="attractions_blocked_count" readonly="1"/>
+                        <field name="checklists_total_count" readonly="1"/>
+                        <field name="checklists_completed_count" readonly="1"/>
+                        <field name="checklists_incomplete_count" readonly="1"/>
+                        <field name="checklists_blocked_count" readonly="1"/>
+                        <field name="water_tests_today_count" readonly="1"/>
+                        <field name="water_tests_out_of_range_count" readonly="1"/>
+                        <field name="water_retests_pending_count" readonly="1"/>
+                        <field name="incidents_today_count" readonly="1"/>
+                        <field name="incidents_open_today_count" readonly="1"/>
+                        <field name="incidents_critical_open_today_count" readonly="1"/>
+                        <field name="maintenances_due_count" readonly="1"/>
+                        <field name="closure_reason_summary" readonly="1"/>
+                    </group>
+                    <group string="Résumé figé à la validation" col="4"
+                           invisible="state == 'draft'">
+                        <field name="snapshot_attractions_open_count" readonly="1"/>
+                        <field name="snapshot_attractions_closed_count" readonly="1"/>
+                        <field name="snapshot_checklists_incomplete_count" readonly="1"/>
+                        <field name="snapshot_checklists_blocked_count" readonly="1"/>
+                        <field name="snapshot_water_tests_out_of_range_count" readonly="1"/>
+                        <field name="snapshot_water_retests_pending_count" readonly="1"/>
+                        <field name="snapshot_incidents_open_count" readonly="1"/>
+                        <field name="snapshot_maintenances_due_count" readonly="1"/>
+                    </group>
+                    <field name="notes" placeholder="Notes générales du jour"
+                           readonly="state == 'validated'"/>
+                    <notebook>
+                        <page string="Attractions" name="attractions">
+                            <field name="execution_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="attraction_id"/>
+                                    <field name="execution_date"/>
+                                    <field name="state"/>
+                                    <field name="closure_reason_code"/>
+                                    <field name="closure_reason"/>
+                                    <field name="executor_id"/>
+                                    <field name="completed_at"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Qualité de l'eau" name="eau">
+                            <field name="water_test_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="attraction_id"/>
+                                    <field name="test_date"/>
+                                    <field name="tested_at"/>
+                                    <field name="tester_id"/>
+                                    <field name="state"/>
+                                    <field name="is_out_of_range"/>
+                                    <field name="line_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Incidents" name="incidents">
+                            <field name="incident_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="occurred_at"/>
+                                    <field name="attraction_id"/>
+                                    <field name="severity"/>
+                                    <field name="state"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_daily_closure_search" model="ir.ui.view">
+        <field name="name">waterpark.daily.closure.search</field>
+        <field name="model">waterpark.daily.closure</field>
+        <field name="arch" type="xml">
+            <search string="Clôtures journalières">
+                <field name="name"/>
+                <field name="closure_date"/>
+                <filter string="Brouillons" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Validées" name="filter_validated" domain="[('state','=','validated')]"/>
+                    <filter string="État" name="group_state" context="{'group_by':'state'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>

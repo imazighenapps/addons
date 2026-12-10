@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_generate_daily_checklists" model="ir.cron">
+        <field name="name">Waterpark: generate daily checklists</field>
+        <field name="model_id" ref="model_waterpark_checklist_execution"/>
+        <field name="state">code</field>
+        <field name="code">model.generate_daily_checklists()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="cron_alert_missing_checklists" model="ir.cron">
+        <field name="name">Waterpark: alert missing opening checklists</field>
+        <field name="model_id" ref="model_waterpark_checklist_execution"/>
+        <field name="state">code</field>
+        <field name="code">model.action_alert_missing_checklists()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="cron_alert_water_retests" model="ir.cron">
+        <field name="name">Waterpark: alert water retests pending</field>
+        <field name="model_id" ref="model_waterpark_water_test"/>
+        <field name="state">code</field>
+        <field name="code">model.action_alert_water_retests()</field>
+        <field name="interval_number">4</field>
+        <field name="interval_type">hours</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="cron_alert_old_critical_incidents" model="ir.cron">
+        <field name="name">Waterpark: alert old critical incidents</field>
+        <field name="model_id" ref="model_waterpark_incident"/>
+        <field name="state">code</field>
+        <field name="code">model.action_alert_old_critical_incidents()</field>
+        <field name="interval_number">4</field>
+        <field name="interval_type">hours</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+</odoo>

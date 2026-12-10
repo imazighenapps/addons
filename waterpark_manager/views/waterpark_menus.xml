@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menus : chargés en dernier. action = xmlid PLAIN (sans %()d). -->
+    <menuitem id="menu_waterpark_root" name="Parc aquatique" sequence="10"/>
+
+    <!-- Premier élément du menu racine : dashboard OWL -->
+    <menuitem id="menu_waterpark_dashboard" name="Tableau de bord"
+              action="waterpark_manager.action_waterpark_dashboard"
+              parent="menu_waterpark_root" sequence="1"/>
+
+    <menuitem id="menu_waterpark_attraction" name="Attractions"
+              action="waterpark_manager.action_waterpark_attraction"
+              parent="menu_waterpark_root" sequence="10"/>
+
+    <menuitem id="menu_waterpark_checklist_execution" name="Contrôles du jour"
+              action="waterpark_manager.action_waterpark_checklist_execution"
+              parent="menu_waterpark_root" sequence="20"/>
+
+    <menuitem id="menu_waterpark_water_test" name="Qualité de l'eau"
+              action="waterpark_manager.action_waterpark_water_test"
+              parent="menu_waterpark_root" sequence="30"/>
+
+    <menuitem id="menu_waterpark_incident" name="Incidents"
+              action="waterpark_manager.action_waterpark_incident"
+              parent="menu_waterpark_root" sequence="40"/>
+
+    <menuitem id="menu_waterpark_maintenance" name="Maintenance"
+              action="waterpark_manager.action_waterpark_maintenance_order"
+              parent="menu_waterpark_root" sequence="50"/>
+
+    <menuitem id="menu_waterpark_planning" name="Planning"
+              action="waterpark_manager.action_waterpark_planning_assignment"
+              parent="menu_waterpark_root" sequence="60"/>
+
+    <menuitem id="menu_waterpark_daily_closure" name="Clôture journalière"
+              action="waterpark_manager.action_waterpark_daily_closure"
+              parent="menu_waterpark_root" sequence="70"/>
+
+    <!-- Réglages : réservés au responsable de parc -->
+    <menuitem id="menu_waterpark_settings" name="Réglages"
+              parent="menu_waterpark_root" sequence="80"
+              groups="waterpark_manager.group_waterpark_manager"/>
+
+    <menuitem id="menu_waterpark_checklist_template" name="Modèles de checklist"
+              action="waterpark_manager.action_waterpark_checklist_template"
+              parent="menu_waterpark_settings" sequence="10"
+              groups="waterpark_manager.group_waterpark_manager"/>
+
+    <menuitem id="menu_waterpark_water_parameter" name="Paramètres d'eau"
+              action="waterpark_manager.action_waterpark_water_parameter"
+              parent="menu_waterpark_settings" sequence="20"
+              groups="waterpark_manager.group_waterpark_manager"/>
+</odoo>

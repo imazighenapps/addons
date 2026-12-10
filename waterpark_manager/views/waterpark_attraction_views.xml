@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_attraction" model="ir.actions.act_window">
+        <field name="name">Attractions</field>
+        <field name="res_model">waterpark.attraction</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ===================== Attraction / bassin ===================== -->
+
+    <!-- Kanban groupé par statut opérationnel -->
+    <record id="view_waterpark_attraction_kanban" model="ir.ui.view">
+        <field name="name">waterpark.attraction.kanban</field>
+        <field name="model">waterpark.attraction</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="operational_status">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="zone"/>
+                <field name="attraction_type"/>
+                <field name="operational_status"/>
+                <field name="is_active"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_content">
+                            <div class="d-flex justify-content-between">
+                                <strong><field name="name"/></strong>
+                                <span class="badge text-bg-secondary"><field name="code"/></span>
+                            </div>
+                            <div class="text-muted">
+                                <field name="zone"/> — <field name="attraction_type"/>
+                            </div>
+                            <div class="text-muted">
+                                Statut : <field name="operational_status"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Liste -->
+    <record id="view_waterpark_attraction_list" model="ir.ui.view">
+        <field name="name">waterpark.attraction.list</field>
+        <field name="model">waterpark.attraction</field>
+        <field name="arch" type="xml">
+            <list string="Attractions">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="attraction_type"/>
+                <field name="zone"/>
+                <field name="operational_status"/>
+                <field name="is_active"/>
+                <field name="expected_open_time" widget="float_time"/>
+                <field name="execution_count" optional="hide"/>
+                <field name="water_test_count" optional="hide"/>
+                <field name="open_incident_count" optional="hide"/>
+                <field name="open_maintenance_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Formulaire -->
+    <record id="view_waterpark_attraction_form" model="ir.ui.view">
+        <field name="name">waterpark.attraction.form</field>
+        <field name="model">waterpark.attraction</field>
+        <field name="arch" type="xml">
+            <form string="Attraction">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_checklist_executions" type="object"
+                                class="oe_stat_button" icon="fa-check-square">
+                            <field name="execution_count" widget="statinfo" string="Checklists"/>
+                        </button>
+                        <button name="action_open_water_tests" type="object"
+                                class="oe_stat_button" icon="fa-tint">
+                            <field name="water_test_count" widget="statinfo" string="Tests d'eau"/>
+                        </button>
+                        <button name="action_open_incidents" type="object"
+                                class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="open_incident_count" widget="statinfo" string="Incidents ouverts"/>
+                        </button>
+                        <button name="action_open_maintenance_orders" type="object"
+                                class="oe_stat_button" icon="fa-wrench">
+                            <field name="open_maintenance_count" widget="statinfo" string="Maintenances ouvertes"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Inactif" bg_color="bg-danger" invisible="is_active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nom"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group col="2">
+                        <group string="Identification">
+                            <field name="code"/>
+                            <field name="attraction_type"/>
+                            <field name="zone"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group string="Exploitation">
+                            <field name="operational_status"/>
+                            <field name="is_active"/>
+                            <field name="expected_open_time" widget="float_time"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Informations" name="informations">
+                            <field name="description" nolabel="1" placeholder="Fiche technique libre (dimensions, équipement, consignes particulières)"/>
+                        </page>
+                        <page string="Checklists" name="checklists">
+                            <field name="execution_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="execution_date"/>
+                                    <field name="state"/>
+                                    <field name="executor_id"/>
+                                    <field name="completed_at"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Eau" name="eau">
+                            <field name="water_test_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="test_date"/>
+                                    <field name="tested_at"/>
+                                    <field name="tester_id"/>
+                                    <field name="state"/>
+                                    <field name="is_out_of_range"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Incidents" name="incidents">
+                            <field name="incident_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="occurred_at"/>
+                                    <field name="severity"/>
+                                    <field name="state"/>
+                                    <field name="reported_by"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Maintenance" name="maintenance">
+                            <field name="maintenance_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="state"/>
+                                    <field name="priority"/>
+                                    <field name="planned_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Planning" name="planning">
+                            <field name="planning_assignment_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="assignment_date"/>
+                                    <field name="shift_start"/>
+                                    <field name="shift_end"/>
+                                    <field name="user_id"/>
+                                    <field name="role"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Recherche -->
+    <record id="view_waterpark_attraction_search" model="ir.ui.view">
+        <field name="name">waterpark.attraction.search</field>
+        <field name="model">waterpark.attraction</field>
+        <field name="arch" type="xml">
+            <search string="Attractions">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Actifs" name="filter_active" domain="[('is_active','=',True)]"/>
+                <filter string="Inactifs" name="filter_inactive" domain="[('is_active','=',False)]"/>
+                <separator/>
+                <filter string="Toboggans" name="filter_type_slide" domain="[('attraction_type','=','slide')]"/>
+                <filter string="Piscines" name="filter_type_pool" domain="[('attraction_type','=','pool')]"/>
+                <filter string="Bassins enfants" name="filter_type_children_pool" domain="[('attraction_type','=','children_pool')]"/>
+                <filter string="Autres" name="filter_type_other" domain="[('attraction_type','=','other')]"/>
+                <separator/>
+                <filter string="En service" name="filter_in_service" domain="[('operational_status','=','in_service')]"/>
+                <filter string="En maintenance" name="filter_maintenance" domain="[('operational_status','=','maintenance')]"/>
+                <filter string="Hors service" name="filter_out_of_service" domain="[('operational_status','=','out_of_service')]"/>
+                    <filter string="Zone" name="group_zone" context="{'group_by':'zone'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by':'attraction_type'}"/>
+                    <filter string="Statut" name="group_status" context="{'group_by':'operational_status'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>
