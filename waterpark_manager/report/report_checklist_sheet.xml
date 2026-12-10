@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_checklist_sheet" model="ir.actions.report">
+        <field name="name">Waterpark Checklist Sheet</field>
+        <field name="model">waterpark.checklist.execution</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">waterpark_manager.report_checklist_sheet_document</field>
+        <field name="binding_model_id" ref="model_waterpark_checklist_execution"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_checklist_sheet_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <h2>
+                        Daily Control Sheet —
+                        <span t-field="doc.attraction_id.name" />
+                        (<span t-field="doc.attraction_id.code" />)
+                    </h2>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Execution Date</th>
+                            <td><span t-field="doc.execution_date" /></td>
+                            <th>Zone</th>
+                            <td><span t-field="doc.attraction_id.zone" /></td>
+                        </tr>
+                        <tr>
+                            <th>Attraction Type</th>
+                            <td><span t-field="doc.attraction_id.attraction_type" /></td>
+                            <th>Template</th>
+                            <td><span t-field="doc.template_name_snapshot" /></td>
+                        </tr>
+                        <tr>
+                            <th>State</th>
+                            <td><span t-field="doc.state" /></td>
+                            <th>Executor</th>
+                            <td>
+                                <span t-if="doc.executor_id" t-field="doc.executor_id.name" />
+                                <span t-if="not doc.executor_id">Not executed</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Completed At</th>
+                            <td>
+                                <span t-if="doc.completed_at" t-field="doc.completed_at" />
+                                <span t-if="not doc.completed_at">—</span>
+                            </td>
+                            <th>Company</th>
+                            <td><span t-field="doc.company_id.name" /></td>
+                        </tr>
+                        <tr t-if="doc.state == 'closed'">
+                            <th>Closure Reason</th>
+                            <td><span t-field="doc.closure_reason_code" /></td>
+                            <th>Details</th>
+                            <td><span t-out="doc.closure_reason or ''" /></td>
+                        </tr>
+                    </table>
+
+                    <h3>Items</h3>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Control</th>
+                                <th>Required</th>
+                                <th>Blocking</th>
+                                <th>Result</th>
+                                <th>Comment</th>
+                                <th>Photo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="doc.line_ids" t-as="line">
+                                <td><span t-field="line.sequence" /></td>
+                                <td>
+                                    <span t-field="line.name" />
+                                    <br />
+                                    <small><span t-out="line.instruction or ''" /></small>
+                                </td>
+                                <td>
+                                    <span t-if="line.is_required">Yes</span>
+                                    <span t-if="not line.is_required">No</span>
+                                </td>
+                                <td>
+                                    <span t-if="line.is_blocking">Yes</span>
+                                    <span t-if="not line.is_blocking">No</span>
+                                </td>
+                                <td><span t-field="line.result" /></td>
+                                <td>
+                                    <span t-if="line.comment" t-out="line.comment" />
+                                    <span t-if="not line.comment">—</span>
+                                </td>
+                                <td>
+                                    <span t-if="line.photo">Yes</span>
+                                    <span t-if="not line.photo">No</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Summary</h3>
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Conforming</th>
+                            <td><span t-field="doc.conforming_count" /></td>
+                            <th>Non-Conforming</th>
+                            <td><span t-field="doc.non_conforming_count" /></td>
+                            <th>Pending Required</th>
+                            <td><span t-field="doc.pending_required_count" /></td>
+                            <th>Blocking Non-Conforming</th>
+                            <td><span t-field="doc.blocking_nonconforming_count" /></td>
+                        </tr>
+                    </table>
+
+                    <div t-if="doc.state == 'done'" class="alert alert-success">
+                        Opening authorized
+                    </div>
+                    <div t-if="doc.state == 'blocked'" class="alert alert-danger">
+                        Opening blocked: blocking item(s) non-conforming
+                    </div>
+                    <div t-if="doc.state == 'closed'" class="alert alert-warning">
+                        Attraction closed:
+                        <span t-field="doc.closure_reason_code" /> —
+                        <span t-out="doc.closure_reason or ''" />
+                    </div>
+                    <div t-if="doc.state == 'draft'" class="alert alert-secondary">
+                        Control not finished
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-6">
+                            <p><strong>Executed by:</strong></p>
+                            <t t-if="doc.executor_id">
+                                <p>
+                                    <span t-field="doc.executor_id.name" /> on
+                                    <span t-field="doc.completed_at" />
+                                </p>
+                            </t>
+                            <p t-if="not doc.executor_id">Name: ____________ Date: ____________</p>
+                        </div>
+                        <div class="col-6">
+                            <p><strong>Park Manager:</strong></p>
+                            <p>Name: ____________ Date: ____________</p>
+                        </div>
+                    </div>
+                    <p class="text-muted">
+                        <small>Handwritten visa — no qualified electronic signature in V1.</small>
+                    </p>
+                </div>
+                <p t-if="doc != docs[-1]" style="page-break-after: always;" />
+            </t>
+        </t>
+    </template>
+</odoo>

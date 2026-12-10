@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="waterpark_manager.WaterparkDashboard">
+        <div class="o_waterpark_dashboard container-fluid py-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="mb-0">Tableau de bord du parc aquatique</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <span t-if="state.isReady" class="badge text-bg-light border" t-out="state.data.date"/>
+                    <button class="btn btn-secondary" t-on-click="load">
+                        <i class="fa fa-refresh" aria-hidden="true"/> Actualiser
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="state.loading" class="alert alert-info" role="status">
+                Chargement des données du jour…
+            </div>
+
+            <div t-if="state.hasError" class="alert alert-danger" role="alert">
+                <strong>Erreur de chargement.</strong>
+                <span t-out="state.error"/>
+                <div class="mt-1">Utilisez le bouton « Actualiser » pour réessayer.</div>
+            </div>
+
+            <t t-if="state.isReady">
+                <h3 class="h5 mt-2 mb-2">Aujourd'hui</h3>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Attractions</h4>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Attractions actives</span>
+                                    <strong t-out="state.data.attractionsTotal"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Ouvertes aujourd'hui</span>
+                                    <strong t-out="state.data.attractionsOpenToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Fermées (motivée)</span>
+                                    <strong t-out="state.data.attractionsClosedToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Bloquées</span>
+                                    <strong t-out="state.data.attractionsBlockedToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span>Sans checklist aujourd'hui</span>
+                                    <strong t-out="state.data.attractionsWithoutChecklistToday"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Checklists du jour</h4>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Checklists du jour</span>
+                                    <strong t-out="state.data.checklistsTotalToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Terminées</span>
+                                    <strong t-out="state.data.checklistsCompletedToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Incomplètes</span>
+                                    <strong t-out="state.data.checklistsIncompleteToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span>Conformes</span>
+                                    <strong t-out="state.data.checklistsConformingToday"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Qualité de l'eau</h4>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Tests du jour</span>
+                                    <strong t-out="state.data.waterTestsToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Hors seuil aujourd'hui</span>
+                                    <strong t-out="state.data.waterTestsOutOfRangeToday"/>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span>Re-tests en attente</span>
+                                    <strong t-out="state.data.waterRetestsPending"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Incidents</h4>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Incidents ouverts</span>
+                                    <strong t-out="state.data.incidentsOpen"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Critiques ouverts</span>
+                                    <strong t-out="state.data.incidentsCriticalOpen"/>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span>Incidents du jour</span>
+                                    <strong t-out="state.data.incidentsToday"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Maintenance</h4>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Maintenances dues</span>
+                                    <strong t-out="state.data.maintenancesDue"/>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span>En retard</span>
+                                    <strong t-out="state.data.maintenancesOverdue"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="h5 mt-4 mb-2">Re-tests d'eau en attente</h3>
+                <div t-if="state.data.hasNoRetests" class="text-muted">
+                    Aucun re-test en attente : tous les dépassements du jour ont été re-testés.
+                </div>
+                <div t-if="state.data.hasRetests" class="table-responsive">
+                    <table class="table table-striped table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Attraction</th>
+                                <th>Paramètre</th>
+                                <th>Test</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.data.retestDetails" t-as="item" t-key="item.key">
+                                <td t-out="item.attractionName"/>
+                                <td t-out="item.parameterName"/>
+                                <td>
+                                    <span t-if="item.hasTestId" t-out="item.testLabel"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="h5 mt-4 mb-2">Motifs de fermeture du jour</h3>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div t-foreach="state.data.closureReasons" t-as="reason" t-key="reason.key"
+                                     class="d-flex justify-content-between border-bottom py-1">
+                                    <span t-out="reason.label"/>
+                                    <strong t-out="reason.count"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="h5 mt-4 mb-2">7 derniers jours</h3>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Revue de la semaine</h4>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Checklists bloquées</span>
+                                    <strong t-out="state.data.weekChecklistsBlocked"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Checklists incomplètes</span>
+                                    <strong t-out="state.data.weekChecklistsIncomplete"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Tests d'eau hors seuil</span>
+                                    <strong t-out="state.data.weekWaterTestsOutOfRange"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Re-tests en attente</span>
+                                    <strong t-out="state.data.weekWaterRetestsPending"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom py-1">
+                                    <span>Incidents créés</span>
+                                    <strong t-out="state.data.weekIncidentsOpened"/>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span>Incidents critiques créés</span>
+                                    <strong t-out="state.data.weekIncidentsCriticalOpened"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Bassins sans test sur 7 jours</h4>
+                                <div t-if="state.data.hasNoBasinsWithoutWaterTest" class="text-muted">
+                                    Aucun bassin sans test sur les 7 derniers jours.
+                                </div>
+                                <ul t-if="state.data.hasBasinsWithoutWaterTest" class="mb-0 ps-3">
+                                    <li t-foreach="state.data.weekBasinsWithoutWaterTest" t-as="basin" t-key="basin.key" t-out="basin.name"/>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h4 class="card-title h6">Attractions récemment bloquées</h4>
+                                <div t-if="state.data.hasNoRecentBlockedAttractions" class="text-muted">
+                                    Aucune attraction bloquée sur les 7 derniers jours.
+                                </div>
+                                <ul t-if="state.data.hasRecentBlockedAttractions" class="mb-0 ps-3">
+                                    <li t-foreach="state.data.recentBlockedAttractions" t-as="blocked" t-key="blocked.key" t-out="blocked.name"/>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
