@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_panneaux_solaires_plant_list" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.list</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <list string="Solar Plant">
+        <field name="name"/>
+        <field name="plant_name"/>
+        <field name="site"/>
+        <field name="commissioning_date"/>
+        <field name="installed_power_kwp"/>
+        <field name="panel_count"/>
+        <field name="inverter_count"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_plant_form" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.form</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <form string="Solar Plant">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'offline'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_name"/>
+            <field name="site"/>
+            <field name="commissioning_date"/>
+            <field name="installed_power_kwp"/>
+            </group>
+            <group>
+            <field name="panel_count"/>
+            <field name="inverter_count"/>
+            <field name="expected_annual_kwh"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_plant_search" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.search</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <search string="Solar Plant">
+        <field name="name"/>
+        <field name="plant_name"/>
+        <field name="site"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_operating" string="Operating" domain="[('state', '=', 'operating')]"/>
+        <filter name="state_maintenance" string="Maintenance" domain="[('state', '=', 'maintenance')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_panneaux_solaires_plant" model="ir.actions.act_window">
+    <field name="name">Solar Plant</field>
+    <field name="res_model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_list" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.list</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <list string="Production Reading">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="reading_date"/>
+        <field name="produced_kwh"/>
+        <field name="irradiation_kwh_m2"/>
+        <field name="performance_ratio"/>
+        <field name="self_consumed_kwh"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_form" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.form</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <form string="Production Reading">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_id"/>
+            <field name="reading_date"/>
+            <field name="produced_kwh"/>
+            </group>
+            <group>
+            <field name="irradiation_kwh_m2"/>
+            <field name="performance_ratio"/>
+            <field name="self_consumed_kwh"/>
+            <field name="exported_kwh"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_search" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.search</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <search string="Production Reading">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="state_disputed" string="Disputed" domain="[('state', '=', 'disputed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_panneaux_solaires_production" model="ir.actions.act_window">
+    <field name="name">Production Reading</field>
+    <field name="res_model">energie_gestion_panneaux_solaires_production</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_list" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.list</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <list string="Panel Cleaning">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="planned_date"/>
+        <field name="done_date"/>
+        <field name="cleaning_type"/>
+        <field name="soiling_rate_pct"/>
+        <field name="water_used_l"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_form" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.form</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <form string="Panel Cleaning">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_id"/>
+            <field name="planned_date"/>
+            <field name="done_date"/>
+            </group>
+            <group>
+            <field name="cleaning_type"/>
+            <field name="soiling_rate_pct"/>
+            <field name="water_used_l"/>
+            <field name="technician_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_search" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.search</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <search string="Panel Cleaning">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="cleaning_type"/>
+        <field name="technician_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_panneaux_solaires_cleaning" model="ir.actions.act_window">
+    <field name="name">Panel Cleaning</field>
+    <field name="res_model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_1" name="Solar" sequence="10"/>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_2" name="Plants" parent="menu_energie_gestion_panneaux_solaires_1" action="action_energie_gestion_panneaux_solaires_plant" sequence="10"/>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_3" name="Production" parent="menu_energie_gestion_panneaux_solaires_1" action="action_energie_gestion_panneaux_solaires_production" sequence="20"/>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_4" name="Cleaning" parent="menu_energie_gestion_panneaux_solaires_1" action="action_energie_gestion_panneaux_solaires_cleaning" sequence="30"/>
+</odoo>

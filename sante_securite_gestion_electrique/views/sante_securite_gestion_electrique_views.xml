@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_electrique_installation_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_installation.list</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="arch" type="xml">
+      <list string="Electrical Installation">
+        <field name="name"/>
+        <field name="installation_name"/>
+        <field name="location"/>
+        <field name="voltage_level"/>
+        <field name="nominal_voltage_v"/>
+        <field name="last_verification_date"/>
+        <field name="next_verification_date"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_installation_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_installation.form</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="arch" type="xml">
+      <form string="Electrical Installation">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="installation_name"/>
+            <field name="location"/>
+            <field name="voltage_level"/>
+            </group>
+            <group>
+            <field name="nominal_voltage_v"/>
+            <field name="last_verification_date"/>
+            <field name="next_verification_date"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_installation_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_installation.search</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="arch" type="xml">
+      <search string="Electrical Installation">
+        <field name="name"/>
+        <field name="installation_name"/>
+        <field name="location"/>
+        <field name="voltage_level"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_sante_securite_gestion_electrique_installation" model="ir.actions.act_window">
+    <field name="name">Electrical Installation</field>
+    <field name="res_model">sante_securite_gestion_electrique_installation</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_permit_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_permit.list</field>
+    <field name="model">sante_securite_gestion_electrique_permit</field>
+    <field name="arch" type="xml">
+      <list string="Electrical Work Permit">
+        <field name="name"/>
+        <field name="installation_id"/>
+        <field name="work_date"/>
+        <field name="authorization_level"/>
+        <field name="lockout_applied"/>
+        <field name="worker_id"/>
+        <field name="supervisor_id"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_permit_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_permit.form</field>
+    <field name="model">sante_securite_gestion_electrique_permit</field>
+    <field name="arch" type="xml">
+      <form string="Electrical Work Permit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'issued'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="installation_id"/>
+            <field name="work_date"/>
+            <field name="authorization_level"/>
+            </group>
+            <group>
+            <field name="lockout_applied"/>
+            <field name="worker_id"/>
+            <field name="supervisor_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Work Description">
+              <field name="work_description"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_permit_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_permit.search</field>
+    <field name="model">sante_securite_gestion_electrique_permit</field>
+    <field name="arch" type="xml">
+      <search string="Electrical Work Permit">
+        <field name="name"/>
+        <field name="installation_id"/>
+        <field name="authorization_level"/>
+        <field name="worker_id"/>
+        <field name="supervisor_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_issued" string="Issued" domain="[('state', '=', 'issued')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_sante_securite_gestion_electrique_permit" model="ir.actions.act_window">
+    <field name="name">Electrical Work Permit</field>
+    <field name="res_model">sante_securite_gestion_electrique_permit</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_electrique_1" name="Electrical Safety" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_electrique_2" name="Installations" parent="menu_sante_securite_gestion_electrique_1" action="action_sante_securite_gestion_electrique_installation" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_electrique_3" name="Work Permits" parent="menu_sante_securite_gestion_electrique_1" action="action_sante_securite_gestion_electrique_permit" sequence="20"/>
+</odoo>

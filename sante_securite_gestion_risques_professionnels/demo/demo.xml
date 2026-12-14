@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_sante_securite_gestion_risques_professionnels_area_1" model="sante_securite_gestion_risques_professionnels_area">
+      <field name="name">New</field>
+      <field name="area_name">Demo Work Area 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="manager_id" ref="base.user_admin"/>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_sante_securite_gestion_risques_professionnels_risk_1" model="sante_securite_gestion_risques_professionnels_risk">
+      <field name="area_id" ref="demo_sante_securite_gestion_risques_professionnels_area_1"/>
+      <field name="name">New</field>
+      <field name="hazard">Demo Hazard 1</field>
+      <field name="risk_type">physical</field>
+      <field name="probability">1</field>
+      <field name="severity">1</field>
+      <field name="preventive_measure">Demo Preventive Measure 1</field>
+      <field name="due_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

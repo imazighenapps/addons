@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_site_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_site.list</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="arch" type="xml">
+      <list string="Work at Height Site">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location"/>
+        <field name="height_m"/>
+        <field name="access_type"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_site_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_site.form</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="arch" type="xml">
+      <form string="Work at Height Site">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_name"/>
+            <field name="location"/>
+            </group>
+            <group>
+            <field name="height_m"/>
+            <field name="access_type"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Collective Protection">
+              <field name="collective_protection"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_site_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_site.search</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="arch" type="xml">
+      <search string="Work at Height Site">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location"/>
+        <field name="access_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_sante_securite_gestion_travail_en_hauteur_site" model="ir.actions.act_window">
+    <field name="name">Work at Height Site</field>
+    <field name="res_model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_permit_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_permit.list</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="arch" type="xml">
+      <list string="Height Work Permit">
+        <field name="name"/>
+        <field name="site_id"/>
+        <field name="work_date"/>
+        <field name="worker_name"/>
+        <field name="harness_checked"/>
+        <field name="anchor_checked"/>
+        <field name="weather_ok"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_permit_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_permit.form</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="arch" type="xml">
+      <form string="Height Work Permit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'authorized'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_id"/>
+            <field name="work_date"/>
+            <field name="worker_name"/>
+            </group>
+            <group>
+            <field name="harness_checked"/>
+            <field name="anchor_checked"/>
+            <field name="weather_ok"/>
+            <field name="supervisor_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_permit_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_permit.search</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="arch" type="xml">
+      <search string="Height Work Permit">
+        <field name="name"/>
+        <field name="site_id"/>
+        <field name="worker_name"/>
+        <field name="supervisor_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_authorized" string="Authorized" domain="[('state', '=', 'authorized')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_sante_securite_gestion_travail_en_hauteur_permit" model="ir.actions.act_window">
+    <field name="name">Height Work Permit</field>
+    <field name="res_model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_travail_en_hauteur_1" name="Work at Height" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_travail_en_hauteur_2" name="Sites" parent="menu_sante_securite_gestion_travail_en_hauteur_1" action="action_sante_securite_gestion_travail_en_hauteur_site" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_travail_en_hauteur_3" name="Permits" parent="menu_sante_securite_gestion_travail_en_hauteur_1" action="action_sante_securite_gestion_travail_en_hauteur_permit" sequence="20"/>
+</odoo>

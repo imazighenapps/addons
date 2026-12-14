@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_maintenance_gestion_maintenance_predictives_asset_1" model="maintenance_gestion_maintenance_predictives_asset">
+      <field name="name">New</field>
+      <field name="asset_name">Demo Asset Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="sensor_type">vibration</field>
+      <field name="warning_threshold">50.0</field>
+      <field name="critical_threshold">80.0</field>
+      <field name="unit">Demo Unit 1</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_maintenance_gestion_maintenance_predictives_reading_1" model="maintenance_gestion_maintenance_predictives_reading">
+      <field name="asset_id" ref="demo_maintenance_gestion_maintenance_predictives_asset_1"/>
+      <field name="name">New</field>
+      <field name="value">10.0</field>
+      <field name="recommendation">Demo Recommendation 1</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

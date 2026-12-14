@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_qualite_gestion_reclamations_clients_complaint_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_complaint.list</field>
+    <field name="model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="arch" type="xml">
+      <list string="Customer Complaint">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="complaint_date"/>
+        <field name="response_due_date"/>
+        <field name="response_date"/>
+        <field name="complaint_type"/>
+        <field name="severity"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_complaint_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_complaint.form</field>
+    <field name="model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="arch" type="xml">
+      <form string="Customer Complaint">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="partner_id"/>
+            <field name="complaint_date"/>
+            <field name="response_due_date"/>
+            <field name="response_date"/>
+            <field name="complaint_type"/>
+            </group>
+            <group>
+            <field name="severity"/>
+            <field name="product_reference"/>
+            <field name="lot_reference"/>
+            <field name="response_time_days"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_complaint_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_complaint.search</field>
+    <field name="model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="arch" type="xml">
+      <search string="Customer Complaint">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="complaint_type"/>
+        <field name="severity"/>
+        <field name="product_reference"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Acknowledged" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Resolved" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_reclamations_clients_complaint" model="ir.actions.act_window">
+    <field name="name">Customer Complaint</field>
+    <field name="res_model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_action_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_action.list</field>
+    <field name="model">qualite_gestion_reclamations_clients_action</field>
+    <field name="arch" type="xml">
+      <list string="Complaint Action">
+        <field name="name"/>
+        <field name="complaint_id"/>
+        <field name="action_type"/>
+        <field name="responsible_id"/>
+        <field name="planned_date"/>
+        <field name="completed_date"/>
+        <field name="cost_amount"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_action_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_action.form</field>
+    <field name="model">qualite_gestion_reclamations_clients_action</field>
+    <field name="arch" type="xml">
+      <form string="Complaint Action">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="complaint_id"/>
+            <field name="action_type"/>
+            <field name="responsible_id"/>
+            <field name="planned_date"/>
+            </group>
+            <group>
+            <field name="completed_date"/>
+            <field name="cost_amount"/>
+            <field name="customer_visible"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_action_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_action.search</field>
+    <field name="model">qualite_gestion_reclamations_clients_action</field>
+    <field name="arch" type="xml">
+      <search string="Complaint Action">
+        <field name="name"/>
+        <field name="complaint_id"/>
+        <field name="action_type"/>
+        <field name="responsible_id"/>
+        <field name="user_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Planned" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Completed" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_reclamations_clients_action" model="ir.actions.act_window">
+    <field name="name">Complaint Action</field>
+    <field name="res_model">qualite_gestion_reclamations_clients_action</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_satisfaction_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_satisfaction.list</field>
+    <field name="model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="arch" type="xml">
+      <list string="Complaint Satisfaction Survey">
+        <field name="name"/>
+        <field name="complaint_id"/>
+        <field name="survey_date"/>
+        <field name="rating"/>
+        <field name="response_speed_rating"/>
+        <field name="resolution_quality_rating"/>
+        <field name="escalated"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_satisfaction_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_satisfaction.form</field>
+    <field name="model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="arch" type="xml">
+      <form string="Complaint Satisfaction Survey">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="complaint_id"/>
+            <field name="survey_date"/>
+            <field name="rating"/>
+            <field name="response_speed_rating"/>
+            </group>
+            <group>
+            <field name="resolution_quality_rating"/>
+            <field name="escalated"/>
+            <field name="average_score"/>
+            <field name="is_negative"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Customer Comment">
+              <field name="comment"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_satisfaction_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_satisfaction.search</field>
+    <field name="model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="arch" type="xml">
+      <search string="Complaint Satisfaction Survey">
+        <field name="name"/>
+        <field name="complaint_id"/>
+        <field name="user_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Sent" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Received" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_reclamations_clients_satisfaction" model="ir.actions.act_window">
+    <field name="name">Complaint Satisfaction Survey</field>
+    <field name="res_model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_qualite_gestion_reclamations_clients_1" name="Customer Complaints" sequence="10"/>
+  <menuitem id="menu_qualite_gestion_reclamations_clients_2" name="Complaint Actions" parent="menu_qualite_gestion_reclamations_clients_1" action="action_qualite_gestion_reclamations_clients_action" sequence="20"/>
+  <menuitem id="menu_qualite_gestion_reclamations_clients_3" name="Satisfaction Surveys" parent="menu_qualite_gestion_reclamations_clients_1" action="action_qualite_gestion_reclamations_clients_satisfaction" sequence="30"/>
+</odoo>

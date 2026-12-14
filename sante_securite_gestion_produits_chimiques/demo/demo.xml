@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_sante_securite_gestion_produits_chimiques_product_1" model="sante_securite_gestion_produits_chimiques_product">
+      <field name="name">New</field>
+      <field name="product_name">Demo Product Name 1</field>
+      <field name="cas_number">Demo CAS Number 1</field>
+      <field name="manufacturer">Demo Manufacturer 1</field>
+      <field name="hazard_class">flammable</field>
+      <field name="ghs_pictograms">Demo GHS Pictograms 1</field>
+      <field name="sds_available">True</field>
+      <field name="sds_date">2026-01-15</field>
+      <field name="storage_location">Demo Storage Location 1</field>
+      <field name="quantity_l">10.0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_sante_securite_gestion_produits_chimiques_exposure_1" model="sante_securite_gestion_produits_chimiques_exposure">
+      <field name="product_id" ref="demo_sante_securite_gestion_produits_chimiques_product_1"/>
+      <field name="name">New</field>
+      <field name="workstation">Demo Workstation 1</field>
+      <field name="exposure_route">inhalation</field>
+      <field name="ppe_required">Demo Required PPE 1</field>
+      <field name="risk_level">low</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_qualite_gestion_controles_qualite_plan_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_plan.list</field>
+    <field name="model">qualite_gestion_controles_qualite_plan</field>
+    <field name="arch" type="xml">
+      <list string="Control Plan">
+        <field name="name"/>
+        <field name="product_reference"/>
+        <field name="control_stage"/>
+        <field name="sampling_frequency"/>
+        <field name="aql_level"/>
+        <field name="sample_size"/>
+        <field name="revision"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_plan_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_plan.form</field>
+    <field name="model">qualite_gestion_controles_qualite_plan</field>
+    <field name="arch" type="xml">
+      <form string="Control Plan">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_reference"/>
+            <field name="control_stage"/>
+            <field name="sampling_frequency"/>
+            <field name="aql_level"/>
+            </group>
+            <group>
+            <field name="sample_size"/>
+            <field name="revision"/>
+            <field name="effective_date"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Control Points">
+              <field name="point_ids"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_plan_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_plan.search</field>
+    <field name="model">qualite_gestion_controles_qualite_plan</field>
+    <field name="arch" type="xml">
+      <search string="Control Plan">
+        <field name="name"/>
+        <field name="product_reference"/>
+        <field name="control_stage"/>
+        <field name="sampling_frequency"/>
+        <field name="aql_level"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Obsolete" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_controles_qualite_plan" model="ir.actions.act_window">
+    <field name="name">Control Plan</field>
+    <field name="res_model">qualite_gestion_controles_qualite_plan</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_point_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_point.list</field>
+    <field name="model">qualite_gestion_controles_qualite_point</field>
+    <field name="arch" type="xml">
+      <list string="Control Point">
+        <field name="name"/>
+        <field name="plan_id"/>
+        <field name="characteristic"/>
+        <field name="characteristic_type"/>
+        <field name="nominal_value"/>
+        <field name="lower_tolerance"/>
+        <field name="upper_tolerance"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_point_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_point.form</field>
+    <field name="model">qualite_gestion_controles_qualite_point</field>
+    <field name="arch" type="xml">
+      <form string="Control Point">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plan_id"/>
+            <field name="characteristic"/>
+            <field name="characteristic_type"/>
+            <field name="nominal_value"/>
+            <field name="lower_tolerance"/>
+            </group>
+            <group>
+            <field name="upper_tolerance"/>
+            <field name="unit_of_measure"/>
+            <field name="is_critical"/>
+            <field name="gauge"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_point_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_point.search</field>
+    <field name="model">qualite_gestion_controles_qualite_point</field>
+    <field name="arch" type="xml">
+      <search string="Control Point">
+        <field name="name"/>
+        <field name="plan_id"/>
+        <field name="characteristic"/>
+        <field name="characteristic_type"/>
+        <field name="unit_of_measure"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Retired" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_controles_qualite_point" model="ir.actions.act_window">
+    <field name="name">Control Point</field>
+    <field name="res_model">qualite_gestion_controles_qualite_point</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_result_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_result.list</field>
+    <field name="model">qualite_gestion_controles_qualite_result</field>
+    <field name="arch" type="xml">
+      <list string="Control Result">
+        <field name="name"/>
+        <field name="point_id"/>
+        <field name="control_date"/>
+        <field name="lot_reference"/>
+        <field name="measured_value"/>
+        <field name="operator_id"/>
+        <field name="verdict"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_result_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_result.form</field>
+    <field name="model">qualite_gestion_controles_qualite_result</field>
+    <field name="arch" type="xml">
+      <form string="Control Result">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="point_id"/>
+            <field name="control_date"/>
+            <field name="lot_reference"/>
+            <field name="measured_value"/>
+            </group>
+            <group>
+            <field name="operator_id"/>
+            <field name="verdict"/>
+            <field name="deviation"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Action Taken">
+              <field name="action_taken"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_controles_qualite_result_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_controles_qualite_result.search</field>
+    <field name="model">qualite_gestion_controles_qualite_result</field>
+    <field name="arch" type="xml">
+      <search string="Control Result">
+        <field name="name"/>
+        <field name="point_id"/>
+        <field name="lot_reference"/>
+        <field name="operator_id"/>
+        <field name="verdict"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Recorded" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Validated" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_controles_qualite_result" model="ir.actions.act_window">
+    <field name="name">Control Result</field>
+    <field name="res_model">qualite_gestion_controles_qualite_result</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_qualite_gestion_controles_qualite_1" name="Control Plans" sequence="10"/>
+  <menuitem id="menu_qualite_gestion_controles_qualite_2" name="Control Points" parent="menu_qualite_gestion_controles_qualite_1" action="action_qualite_gestion_controles_qualite_point" sequence="20"/>
+  <menuitem id="menu_qualite_gestion_controles_qualite_3" name="Control Results" parent="menu_qualite_gestion_controles_qualite_1" action="action_qualite_gestion_controles_qualite_result" sequence="30"/>
+</odoo>

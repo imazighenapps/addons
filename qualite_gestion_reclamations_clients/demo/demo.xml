@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_qualite_gestion_reclamations_clients_complaint_1" model="qualite_gestion_reclamations_clients_complaint">
+      <field name="name">New</field>
+      <field name="partner_id" ref="base.res_partner_1"/>
+      <field name="response_due_date">2026-01-15</field>
+      <field name="response_date">2026-01-15</field>
+      <field name="complaint_type">product_defect</field>
+      <field name="severity">minor</field>
+      <field name="product_reference">Demo Item Reference 1</field>
+      <field name="lot_reference">Demo Lot / Serial Number 1</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_qualite_gestion_reclamations_clients_action_1" model="qualite_gestion_reclamations_clients_action">
+      <field name="complaint_id" ref="demo_qualite_gestion_reclamations_clients_complaint_1"/>
+      <field name="name">New</field>
+      <field name="action_type">acknowledgement</field>
+      <field name="responsible_id" ref="base.user_admin"/>
+      <field name="planned_date">2026-01-15</field>
+      <field name="completed_date">2026-01-15</field>
+      <field name="customer_visible">True</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_qualite_gestion_reclamations_clients_satisfaction_1" model="qualite_gestion_reclamations_clients_satisfaction">
+      <field name="complaint_id" ref="demo_qualite_gestion_reclamations_clients_complaint_1"/>
+      <field name="name">New</field>
+      <field name="rating">5</field>
+      <field name="response_speed_rating">5</field>
+      <field name="resolution_quality_rating">5</field>
+      <field name="comment">Demo Customer Comment 1</field>
+      <field name="escalated">True</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

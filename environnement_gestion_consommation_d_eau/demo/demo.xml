@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_environnement_gestion_consommation_d_eau_meter_1" model="environnement_gestion_consommation_d_eau_meter">
+      <field name="name">New</field>
+      <field name="meter_name">Demo Meter Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="meter_type">potable</field>
+      <field name="install_date">2026-01-15</field>
+      <field name="alert_threshold_m3">10.0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_environnement_gestion_consommation_d_eau_reading_1" model="environnement_gestion_consommation_d_eau_reading">
+      <field name="meter_id" ref="demo_environnement_gestion_consommation_d_eau_meter_1"/>
+      <field name="name">New</field>
+      <field name="index_m3">10.0</field>
+      <field name="consumption_m3">10.0</field>
+      <field name="cost">10.0</field>
+      <field name="leak_detected">True</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+    <record id="demo_environnement_gestion_consommation_d_eau_action_1" model="environnement_gestion_consommation_d_eau_action">
+      <field name="meter_id" ref="demo_environnement_gestion_consommation_d_eau_meter_1"/>
+      <field name="name">New</field>
+      <field name="action_type">leak_repair</field>
+      <field name="planned_date">2026-01-15</field>
+      <field name="expected_saving_m3">10.0</field>
+      <field name="actual_saving_m3">10.0</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>

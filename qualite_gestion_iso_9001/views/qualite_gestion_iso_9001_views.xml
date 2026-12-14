@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_qualite_gestion_iso_9001_process_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_process.list</field>
+    <field name="model">qualite_gestion_iso_9001_process</field>
+    <field name="arch" type="xml">
+      <list string="QMS Process">
+        <field name="name"/>
+        <field name="process_code"/>
+        <field name="process_type"/>
+        <field name="process_owner_id"/>
+        <field name="maturity_level"/>
+        <field name="risk_rating"/>
+        <field name="critical_process"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_process_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_process.form</field>
+    <field name="model">qualite_gestion_iso_9001_process</field>
+    <field name="arch" type="xml">
+      <form string="QMS Process">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="process_code"/>
+            <field name="process_type"/>
+            <field name="process_owner_id"/>
+            <field name="maturity_level"/>
+            </group>
+            <group>
+            <field name="risk_rating"/>
+            <field name="critical_process"/>
+            <field name="objective_count"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Quality Objectives">
+              <field name="objective_ids"/>
+            </page>
+            <page string="Risk and Opportunity Assessment">
+              <field name="risk_opportunity_note"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_process_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_process.search</field>
+    <field name="model">qualite_gestion_iso_9001_process</field>
+    <field name="arch" type="xml">
+      <search string="QMS Process">
+        <field name="name"/>
+        <field name="process_code"/>
+        <field name="process_type"/>
+        <field name="process_owner_id"/>
+        <field name="maturity_level"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Reviewed" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_iso_9001_process" model="ir.actions.act_window">
+    <field name="name">QMS Process</field>
+    <field name="res_model">qualite_gestion_iso_9001_process</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_objective_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_objective.list</field>
+    <field name="model">qualite_gestion_iso_9001_objective</field>
+    <field name="arch" type="xml">
+      <list string="Quality Objective">
+        <field name="name"/>
+        <field name="process_id"/>
+        <field name="target_value"/>
+        <field name="actual_value"/>
+        <field name="unit"/>
+        <field name="period"/>
+        <field name="due_date"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_objective_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_objective.form</field>
+    <field name="model">qualite_gestion_iso_9001_objective</field>
+    <field name="arch" type="xml">
+      <form string="Quality Objective">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="process_id"/>
+            <field name="target_value"/>
+            <field name="actual_value"/>
+            <field name="unit"/>
+            <field name="period"/>
+            </group>
+            <group>
+            <field name="due_date"/>
+            <field name="owner_id"/>
+            <field name="achievement_rate"/>
+            <field name="is_achieved"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_objective_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_objective.search</field>
+    <field name="model">qualite_gestion_iso_9001_objective</field>
+    <field name="arch" type="xml">
+      <search string="Quality Objective">
+        <field name="name"/>
+        <field name="process_id"/>
+        <field name="unit"/>
+        <field name="period"/>
+        <field name="owner_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Achieved" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_iso_9001_objective" model="ir.actions.act_window">
+    <field name="name">Quality Objective</field>
+    <field name="res_model">qualite_gestion_iso_9001_objective</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_audit_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_audit.list</field>
+    <field name="model">qualite_gestion_iso_9001_audit</field>
+    <field name="arch" type="xml">
+      <list string="QMS Internal Audit">
+        <field name="name"/>
+        <field name="audit_kind"/>
+        <field name="process_id"/>
+        <field name="audit_date"/>
+        <field name="lead_auditor_id"/>
+        <field name="conformity_score"/>
+        <field name="major_findings"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_audit_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_audit.form</field>
+    <field name="model">qualite_gestion_iso_9001_audit</field>
+    <field name="arch" type="xml">
+      <form string="QMS Internal Audit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="audit_kind"/>
+            <field name="process_id"/>
+            <field name="audit_date"/>
+            <field name="lead_auditor_id"/>
+            </group>
+            <group>
+            <field name="conformity_score"/>
+            <field name="major_findings"/>
+            <field name="minor_findings"/>
+            <field name="conclusion"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_audit_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_audit.search</field>
+    <field name="model">qualite_gestion_iso_9001_audit</field>
+    <field name="arch" type="xml">
+      <search string="QMS Internal Audit">
+        <field name="name"/>
+        <field name="audit_kind"/>
+        <field name="process_id"/>
+        <field name="lead_auditor_id"/>
+        <field name="conclusion"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Planned" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Performed" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_iso_9001_audit" model="ir.actions.act_window">
+    <field name="name">QMS Internal Audit</field>
+    <field name="res_model">qualite_gestion_iso_9001_audit</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_qualite_gestion_iso_9001_1" name="QMS Processes" sequence="10"/>
+  <menuitem id="menu_qualite_gestion_iso_9001_2" name="Quality Objectives" parent="menu_qualite_gestion_iso_9001_1" action="action_qualite_gestion_iso_9001_objective" sequence="20"/>
+  <menuitem id="menu_qualite_gestion_iso_9001_3" name="QMS Audits" parent="menu_qualite_gestion_iso_9001_1" action="action_qualite_gestion_iso_9001_audit" sequence="30"/>
+</odoo>

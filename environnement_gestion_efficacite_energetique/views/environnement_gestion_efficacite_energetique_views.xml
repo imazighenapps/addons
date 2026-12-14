@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_efficacite_energetique_asset_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_asset.list</field>
+    <field name="model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="arch" type="xml">
+      <list string="Energy Asset">
+        <field name="name"/>
+        <field name="asset_name"/>
+        <field name="site"/>
+        <field name="energy_source"/>
+        <field name="baseline_kwh"/>
+        <field name="target_kwh"/>
+        <field name="responsible_id"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_asset_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_asset.form</field>
+    <field name="model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="arch" type="xml">
+      <form string="Energy Asset">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="asset_name"/>
+            <field name="site"/>
+            <field name="energy_source"/>
+            </group>
+            <group>
+            <field name="baseline_kwh"/>
+            <field name="target_kwh"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_asset_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_asset.search</field>
+    <field name="model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="arch" type="xml">
+      <search string="Energy Asset">
+        <field name="name"/>
+        <field name="asset_name"/>
+        <field name="site"/>
+        <field name="energy_source"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_efficacite_energetique_asset" model="ir.actions.act_window">
+    <field name="name">Energy Asset</field>
+    <field name="res_model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_measure_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_measure.list</field>
+    <field name="model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="arch" type="xml">
+      <list string="Energy Measure">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="measure_date"/>
+        <field name="consumption_kwh"/>
+        <field name="production_unit"/>
+        <field name="kwh_per_unit"/>
+        <field name="cost"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_measure_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_measure.form</field>
+    <field name="model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="arch" type="xml">
+      <form string="Energy Measure">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="asset_id"/>
+            <field name="measure_date"/>
+            <field name="consumption_kwh"/>
+            </group>
+            <group>
+            <field name="production_unit"/>
+            <field name="kwh_per_unit"/>
+            <field name="cost"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_measure_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_measure.search</field>
+    <field name="model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="arch" type="xml">
+      <search string="Energy Measure">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_efficacite_energetique_measure" model="ir.actions.act_window">
+    <field name="name">Energy Measure</field>
+    <field name="res_model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_action_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_action.list</field>
+    <field name="model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="arch" type="xml">
+      <list string="Efficiency Action">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="action_name"/>
+        <field name="planned_date"/>
+        <field name="expected_saving_kwh"/>
+        <field name="actual_saving_kwh"/>
+        <field name="investment_cost"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_action_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_action.form</field>
+    <field name="model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="arch" type="xml">
+      <form string="Efficiency Action">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="asset_id"/>
+            <field name="action_name"/>
+            <field name="planned_date"/>
+            </group>
+            <group>
+            <field name="expected_saving_kwh"/>
+            <field name="actual_saving_kwh"/>
+            <field name="investment_cost"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_action_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_action.search</field>
+    <field name="model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="arch" type="xml">
+      <search string="Efficiency Action">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="action_name"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_efficacite_energetique_action" model="ir.actions.act_window">
+    <field name="name">Efficiency Action</field>
+    <field name="res_model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_efficacite_energetique_1" name="Energy Efficiency" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_efficacite_energetique_2" name="Assets" parent="menu_environnement_gestion_efficacite_energetique_1" action="action_environnement_gestion_efficacite_energetique_asset" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_efficacite_energetique_3" name="Measures" parent="menu_environnement_gestion_efficacite_energetique_1" action="action_environnement_gestion_efficacite_energetique_measure" sequence="20"/>
+  <menuitem id="menu_environnement_gestion_efficacite_energetique_4" name="Actions" parent="menu_environnement_gestion_efficacite_energetique_1" action="action_environnement_gestion_efficacite_energetique_action" sequence="30"/>
+</odoo>

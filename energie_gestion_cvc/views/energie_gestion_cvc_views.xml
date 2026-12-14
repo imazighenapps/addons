@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_cvc_unit_list" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_unit.list</field>
+    <field name="model">energie_gestion_cvc_unit</field>
+    <field name="arch" type="xml">
+      <list string="HVAC Unit">
+        <field name="name"/>
+        <field name="unit_type"/>
+        <field name="function"/>
+        <field name="building"/>
+        <field name="cooling_capacity_kw"/>
+        <field name="heating_capacity_kw"/>
+        <field name="refrigerant_type"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_unit_form" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_unit.form</field>
+    <field name="model">energie_gestion_cvc_unit</field>
+    <field name="arch" type="xml">
+      <form string="HVAC Unit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'decommissioned'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="unit_type"/>
+            <field name="function"/>
+            <field name="building"/>
+            <field name="cooling_capacity_kw"/>
+            <field name="heating_capacity_kw"/>
+            <field name="refrigerant_type"/>
+            </group>
+            <group>
+            <field name="refrigerant_charge_kg"/>
+            <field name="setpoint_cooling_c"/>
+            <field name="setpoint_heating_c"/>
+            <field name="seer"/>
+            <field name="last_maintenance_date"/>
+            <field name="next_maintenance_date"/>
+            <field name="charge_ratio_kg_kw"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_unit_search" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_unit.search</field>
+    <field name="model">energie_gestion_cvc_unit</field>
+    <field name="arch" type="xml">
+      <search string="HVAC Unit">
+        <field name="name"/>
+        <field name="unit_type"/>
+        <field name="function"/>
+        <field name="building"/>
+        <field name="refrigerant_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_operating" string="Operating" domain="[('state', '=', 'operating')]"/>
+        <filter name="state_standby" string="Standby" domain="[('state', '=', 'standby')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_cvc_unit" model="ir.actions.act_window">
+    <field name="name">HVAC Unit</field>
+    <field name="res_model">energie_gestion_cvc_unit</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_cvc_circuit_list" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_circuit.list</field>
+    <field name="model">energie_gestion_cvc_circuit</field>
+    <field name="arch" type="xml">
+      <list string="HVAC Circuit">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="circuit_type"/>
+        <field name="flow_rate_m3_h"/>
+        <field name="supply_temp_c"/>
+        <field name="return_temp_c"/>
+        <field name="design_delta_t_c"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_circuit_form" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_circuit.form</field>
+    <field name="model">energie_gestion_cvc_circuit</field>
+    <field name="arch" type="xml">
+      <form string="HVAC Circuit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'maintenance'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="unit_id"/>
+            <field name="circuit_type"/>
+            <field name="flow_rate_m3_h"/>
+            <field name="supply_temp_c"/>
+            <field name="return_temp_c"/>
+            </group>
+            <group>
+            <field name="design_delta_t_c"/>
+            <field name="measured_delta_t_c"/>
+            <field name="thermal_power_kw"/>
+            <field name="pump_power_kw"/>
+            <field name="pressure_drop_kpa"/>
+            <field name="insulated"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_circuit_search" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_circuit.search</field>
+    <field name="model">energie_gestion_cvc_circuit</field>
+    <field name="arch" type="xml">
+      <search string="HVAC Circuit">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="circuit_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_balanced" string="Balanced" domain="[('state', '=', 'balanced')]"/>
+        <filter name="state_unbalanced" string="Unbalanced" domain="[('state', '=', 'unbalanced')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_cvc_circuit" model="ir.actions.act_window">
+    <field name="name">HVAC Circuit</field>
+    <field name="res_model">energie_gestion_cvc_circuit</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_cvc_intervention_list" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_intervention.list</field>
+    <field name="model">energie_gestion_cvc_intervention</field>
+    <field name="arch" type="xml">
+      <list string="HVAC Intervention">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="intervention_type"/>
+        <field name="intervention_date"/>
+        <field name="technician_id"/>
+        <field name="duration_hours"/>
+        <field name="filter_changed"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_intervention_form" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_intervention.form</field>
+    <field name="model">energie_gestion_cvc_intervention</field>
+    <field name="arch" type="xml">
+      <form string="HVAC Intervention">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="unit_id"/>
+            <field name="intervention_type"/>
+            <field name="intervention_date"/>
+            <field name="technician_id"/>
+            <field name="duration_hours"/>
+            </group>
+            <group>
+            <field name="filter_changed"/>
+            <field name="refrigerant_added_kg"/>
+            <field name="measured_supply_temp_c"/>
+            <field name="result"/>
+            <field name="next_due_date"/>
+            <field name="leak_suspected"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_intervention_search" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_intervention.search</field>
+    <field name="model">energie_gestion_cvc_intervention</field>
+    <field name="arch" type="xml">
+      <search string="HVAC Intervention">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="intervention_type"/>
+        <field name="technician_id"/>
+        <field name="result"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_cvc_intervention" model="ir.actions.act_window">
+    <field name="name">HVAC Intervention</field>
+    <field name="res_model">energie_gestion_cvc_intervention</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_energie_gestion_cvc_1" name="HVAC Units" sequence="10"/>
+  <menuitem id="menu_energie_gestion_cvc_2" name="Circuits" parent="menu_energie_gestion_cvc_1" action="action_energie_gestion_cvc_circuit" sequence="20"/>
+  <menuitem id="menu_energie_gestion_cvc_3" name="Interventions" parent="menu_energie_gestion_cvc_1" action="action_energie_gestion_cvc_intervention" sequence="30"/>
+</odoo>

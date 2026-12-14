@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_logistique_gestion_transporteurs_carrier_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_carrier.list</field>
+    <field name="model">logistique_gestion_transporteurs_carrier</field>
+    <field name="arch" type="xml">
+      <list string="Carrier">
+        <field name="name"/>
+        <field name="carrier_name"/>
+        <field name="contact_name"/>
+        <field name="phone"/>
+        <field name="email"/>
+        <field name="mode"/>
+        <field name="active_contract"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_carrier_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_carrier.form</field>
+    <field name="model">logistique_gestion_transporteurs_carrier</field>
+    <field name="arch" type="xml">
+      <form string="Carrier">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="carrier_name"/>
+            <field name="contact_name"/>
+            <field name="phone"/>
+            </group>
+            <group>
+            <field name="email"/>
+            <field name="mode"/>
+            <field name="active_contract"/>
+            <field name="on_time_target_pct"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_carrier_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_carrier.search</field>
+    <field name="model">logistique_gestion_transporteurs_carrier</field>
+    <field name="arch" type="xml">
+      <search string="Carrier">
+        <field name="name"/>
+        <field name="carrier_name"/>
+        <field name="contact_name"/>
+        <field name="phone"/>
+        <field name="email"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_logistique_gestion_transporteurs_carrier" model="ir.actions.act_window">
+    <field name="name">Carrier</field>
+    <field name="res_model">logistique_gestion_transporteurs_carrier</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_shipment_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_shipment.list</field>
+    <field name="model">logistique_gestion_transporteurs_shipment</field>
+    <field name="arch" type="xml">
+      <list string="Carrier Shipment">
+        <field name="name"/>
+        <field name="carrier_id"/>
+        <field name="shipment_date"/>
+        <field name="origin"/>
+        <field name="destination"/>
+        <field name="planned_delivery_date"/>
+        <field name="actual_delivery_date"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_shipment_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_shipment.form</field>
+    <field name="model">logistique_gestion_transporteurs_shipment</field>
+    <field name="arch" type="xml">
+      <form string="Carrier Shipment">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('delivered', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'delivered')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="carrier_id"/>
+            <field name="shipment_date"/>
+            <field name="origin"/>
+            <field name="destination"/>
+            </group>
+            <group>
+            <field name="planned_delivery_date"/>
+            <field name="actual_delivery_date"/>
+            <field name="on_time"/>
+            <field name="cost"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Incident Note">
+              <field name="incident_note"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_shipment_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_shipment.search</field>
+    <field name="model">logistique_gestion_transporteurs_shipment</field>
+    <field name="arch" type="xml">
+      <search string="Carrier Shipment">
+        <field name="name"/>
+        <field name="carrier_id"/>
+        <field name="origin"/>
+        <field name="destination"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_transit" string="In Transit" domain="[('state', '=', 'in_transit')]"/>
+        <filter name="state_delivered" string="Delivered" domain="[('state', '=', 'delivered')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_logistique_gestion_transporteurs_shipment" model="ir.actions.act_window">
+    <field name="name">Carrier Shipment</field>
+    <field name="res_model">logistique_gestion_transporteurs_shipment</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_logistique_gestion_transporteurs_1" name="Carriers" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_transporteurs_2" name="Carrier List" parent="menu_logistique_gestion_transporteurs_1" action="action_logistique_gestion_transporteurs_carrier" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_transporteurs_3" name="Shipments" parent="menu_logistique_gestion_transporteurs_1" action="action_logistique_gestion_transporteurs_shipment" sequence="20"/>
+</odoo>
