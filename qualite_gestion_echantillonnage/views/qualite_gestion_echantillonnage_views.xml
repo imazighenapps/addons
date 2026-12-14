@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_qualite_gestion_echantillonnage_plan_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_plan.list</field>
+    <field name="model">qualite_gestion_echantillonnage_plan</field>
+    <field name="arch" type="xml">
+      <list string="Sampling Plan">
+        <field name="name"/>
+        <field name="standard"/>
+        <field name="inspection_level"/>
+        <field name="lot_size_min"/>
+        <field name="lot_size_max"/>
+        <field name="aql"/>
+        <field name="sample_size"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_plan_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_plan.form</field>
+    <field name="model">qualite_gestion_echantillonnage_plan</field>
+    <field name="arch" type="xml">
+      <form string="Sampling Plan">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="standard"/>
+            <field name="inspection_level"/>
+            <field name="lot_size_min"/>
+            <field name="lot_size_max"/>
+            <field name="aql"/>
+            </group>
+            <group>
+            <field name="sample_size"/>
+            <field name="acceptance_number"/>
+            <field name="rejection_number"/>
+            <field name="sample_ratio"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_plan_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_plan.search</field>
+    <field name="model">qualite_gestion_echantillonnage_plan</field>
+    <field name="arch" type="xml">
+      <search string="Sampling Plan">
+        <field name="name"/>
+        <field name="standard"/>
+        <field name="inspection_level"/>
+        <field name="aql"/>
+        <field name="user_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Superseded" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_echantillonnage_plan" model="ir.actions.act_window">
+    <field name="name">Sampling Plan</field>
+    <field name="res_model">qualite_gestion_echantillonnage_plan</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_lot_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_lot.list</field>
+    <field name="model">qualite_gestion_echantillonnage_lot</field>
+    <field name="arch" type="xml">
+      <list string="Received Lot">
+        <field name="name"/>
+        <field name="product_reference"/>
+        <field name="supplier_id"/>
+        <field name="receipt_date"/>
+        <field name="lot_quantity"/>
+        <field name="plan_id"/>
+        <field name="sample_size"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_lot_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_lot.form</field>
+    <field name="model">qualite_gestion_echantillonnage_lot</field>
+    <field name="arch" type="xml">
+      <form string="Received Lot">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_reference"/>
+            <field name="supplier_id"/>
+            <field name="receipt_date"/>
+            <field name="lot_quantity"/>
+            <field name="plan_id"/>
+            </group>
+            <group>
+            <field name="sample_size"/>
+            <field name="inspection_severity"/>
+            <field name="defectives_found"/>
+            <field name="decision"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_lot_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_lot.search</field>
+    <field name="model">qualite_gestion_echantillonnage_lot</field>
+    <field name="arch" type="xml">
+      <search string="Received Lot">
+        <field name="name"/>
+        <field name="product_reference"/>
+        <field name="supplier_id"/>
+        <field name="plan_id"/>
+        <field name="inspection_severity"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="In Inspection" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Released" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_echantillonnage_lot" model="ir.actions.act_window">
+    <field name="name">Received Lot</field>
+    <field name="res_model">qualite_gestion_echantillonnage_lot</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_sample_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_sample.list</field>
+    <field name="model">qualite_gestion_echantillonnage_sample</field>
+    <field name="arch" type="xml">
+      <list string="Sample Withdrawal">
+        <field name="name"/>
+        <field name="lot_id"/>
+        <field name="withdrawal_datetime"/>
+        <field name="sampler_id"/>
+        <field name="quantity"/>
+        <field name="location"/>
+        <field name="container_reference"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_sample_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_sample.form</field>
+    <field name="model">qualite_gestion_echantillonnage_sample</field>
+    <field name="arch" type="xml">
+      <form string="Sample Withdrawal">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="lot_id"/>
+            <field name="withdrawal_datetime"/>
+            <field name="sampler_id"/>
+            <field name="quantity"/>
+            </group>
+            <group>
+            <field name="location"/>
+            <field name="container_reference"/>
+            <field name="result"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Defect Description">
+              <field name="defect_description"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_echantillonnage_sample_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_echantillonnage_sample.search</field>
+    <field name="model">qualite_gestion_echantillonnage_sample</field>
+    <field name="arch" type="xml">
+      <search string="Sample Withdrawal">
+        <field name="name"/>
+        <field name="lot_id"/>
+        <field name="sampler_id"/>
+        <field name="location"/>
+        <field name="container_reference"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Withdrawn" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Analysed" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_qualite_gestion_echantillonnage_sample" model="ir.actions.act_window">
+    <field name="name">Sample Withdrawal</field>
+    <field name="res_model">qualite_gestion_echantillonnage_sample</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_qualite_gestion_echantillonnage_1" name="Sampling Plans" sequence="10"/>
+  <menuitem id="menu_qualite_gestion_echantillonnage_2" name="Received Lots" parent="menu_qualite_gestion_echantillonnage_1" action="action_qualite_gestion_echantillonnage_lot" sequence="20"/>
+  <menuitem id="menu_qualite_gestion_echantillonnage_3" name="Sample Withdrawals" parent="menu_qualite_gestion_echantillonnage_1" action="action_qualite_gestion_echantillonnage_sample" sequence="30"/>
+</odoo>

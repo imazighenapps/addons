@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_espace_confine_space_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_espace_confine_space.list</field>
+    <field name="model">sante_securite_gestion_espace_confine_space</field>
+    <field name="arch" type="xml">
+      <list string="Confined Space">
+        <field name="name"/>
+        <field name="space_name"/>
+        <field name="location"/>
+        <field name="atmosphere_test_required"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_espace_confine_space_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_espace_confine_space.form</field>
+    <field name="model">sante_securite_gestion_espace_confine_space</field>
+    <field name="arch" type="xml">
+      <form string="Confined Space">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="space_name"/>
+            </group>
+            <group>
+            <field name="location"/>
+            <field name="atmosphere_test_required"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Known Hazards">
+              <field name="hazards"/>
+            </page>
+            <page string="Rescue Plan">
+              <field name="rescue_plan"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_espace_confine_space_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_espace_confine_space.search</field>
+    <field name="model">sante_securite_gestion_espace_confine_space</field>
+    <field name="arch" type="xml">
+      <search string="Confined Space">
+        <field name="name"/>
+        <field name="space_name"/>
+        <field name="location"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_sante_securite_gestion_espace_confine_space" model="ir.actions.act_window">
+    <field name="name">Confined Space</field>
+    <field name="res_model">sante_securite_gestion_espace_confine_space</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_sante_securite_gestion_espace_confine_permit_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_espace_confine_permit.list</field>
+    <field name="model">sante_securite_gestion_espace_confine_permit</field>
+    <field name="arch" type="xml">
+      <list string="Confined Space Entry Permit">
+        <field name="name"/>
+        <field name="space_id"/>
+        <field name="entry_datetime"/>
+        <field name="exit_datetime"/>
+        <field name="supervisor_id"/>
+        <field name="attendant_name"/>
+        <field name="o2_pct"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_espace_confine_permit_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_espace_confine_permit.form</field>
+    <field name="model">sante_securite_gestion_espace_confine_permit</field>
+    <field name="arch" type="xml">
+      <form string="Confined Space Entry Permit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'authorized'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="space_id"/>
+            <field name="entry_datetime"/>
+            <field name="exit_datetime"/>
+            <field name="supervisor_id"/>
+            <field name="attendant_name"/>
+            </group>
+            <group>
+            <field name="o2_pct"/>
+            <field name="lel_pct"/>
+            <field name="h2s_ppm"/>
+            <field name="co_ppm"/>
+            <field name="atmosphere_safe"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_espace_confine_permit_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_espace_confine_permit.search</field>
+    <field name="model">sante_securite_gestion_espace_confine_permit</field>
+    <field name="arch" type="xml">
+      <search string="Confined Space Entry Permit">
+        <field name="name"/>
+        <field name="space_id"/>
+        <field name="supervisor_id"/>
+        <field name="attendant_name"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_authorized" string="Authorized" domain="[('state', '=', 'authorized')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_sante_securite_gestion_espace_confine_permit" model="ir.actions.act_window">
+    <field name="name">Confined Space Entry Permit</field>
+    <field name="res_model">sante_securite_gestion_espace_confine_permit</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_espace_confine_1" name="Confined Spaces" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_espace_confine_2" name="Spaces" parent="menu_sante_securite_gestion_espace_confine_1" action="action_sante_securite_gestion_espace_confine_space" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_espace_confine_3" name="Entry Permits" parent="menu_sante_securite_gestion_espace_confine_1" action="action_sante_securite_gestion_espace_confine_permit" sequence="20"/>
+</odoo>

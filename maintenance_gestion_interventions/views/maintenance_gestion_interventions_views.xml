@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_maintenance_gestion_interventions_request_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_interventions_request.list</field>
+    <field name="model">maintenance_gestion_interventions_request</field>
+    <field name="arch" type="xml">
+      <list string="Maintenance Request">
+        <field name="name"/>
+        <field name="equipment_name"/>
+        <field name="request_date"/>
+        <field name="requested_by"/>
+        <field name="priority"/>
+        <field name="maintenance_type"/>
+        <field name="planned_date"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_interventions_request_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_interventions_request.form</field>
+    <field name="model">maintenance_gestion_interventions_request</field>
+    <field name="arch" type="xml">
+      <form string="Maintenance Request">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'planned'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="equipment_name"/>
+            <field name="request_date"/>
+            <field name="requested_by"/>
+            <field name="priority"/>
+            </group>
+            <group>
+            <field name="maintenance_type"/>
+            <field name="planned_date"/>
+            <field name="technician_id"/>
+            <field name="duration_hours"/>
+            <field name="cost"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Failure Description">
+              <field name="failure_description"/>
+            </page>
+            <page string="Resolution">
+              <field name="resolution"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_interventions_request_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_interventions_request.search</field>
+    <field name="model">maintenance_gestion_interventions_request</field>
+    <field name="arch" type="xml">
+      <search string="Maintenance Request">
+        <field name="name"/>
+        <field name="equipment_name"/>
+        <field name="requested_by"/>
+        <field name="priority"/>
+        <field name="maintenance_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_maintenance_gestion_interventions_request" model="ir.actions.act_window">
+    <field name="name">Maintenance Request</field>
+    <field name="res_model">maintenance_gestion_interventions_request</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_maintenance_gestion_interventions_worklog_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_interventions_worklog.list</field>
+    <field name="model">maintenance_gestion_interventions_worklog</field>
+    <field name="arch" type="xml">
+      <list string="Intervention Worklog">
+        <field name="name"/>
+        <field name="request_id"/>
+        <field name="work_date"/>
+        <field name="technician_id"/>
+        <field name="hours_spent"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_interventions_worklog_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_interventions_worklog.form</field>
+    <field name="model">maintenance_gestion_interventions_worklog</field>
+    <field name="arch" type="xml">
+      <form string="Intervention Worklog">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'done'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="request_id"/>
+            <field name="work_date"/>
+            </group>
+            <group>
+            <field name="technician_id"/>
+            <field name="hours_spent"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Work Description">
+              <field name="description"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_interventions_worklog_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_interventions_worklog.search</field>
+    <field name="model">maintenance_gestion_interventions_worklog</field>
+    <field name="arch" type="xml">
+      <search string="Intervention Worklog">
+        <field name="name"/>
+        <field name="request_id"/>
+        <field name="technician_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_maintenance_gestion_interventions_worklog" model="ir.actions.act_window">
+    <field name="name">Intervention Worklog</field>
+    <field name="res_model">maintenance_gestion_interventions_worklog</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_maintenance_gestion_interventions_1" name="Interventions" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_interventions_2" name="Requests" parent="menu_maintenance_gestion_interventions_1" action="action_maintenance_gestion_interventions_request" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_interventions_3" name="Worklogs" parent="menu_maintenance_gestion_interventions_1" action="action_maintenance_gestion_interventions_worklog" sequence="20"/>
+</odoo>

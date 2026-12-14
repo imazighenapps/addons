@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_maintenance_gestion_etalonnage_instrument_1" model="maintenance_gestion_etalonnage_instrument">
+      <field name="name">DEMO-001</field>
+      <field name="serial_number">Demo Serial Number 1</field>
+      <field name="instrument_type">caliper</field>
+      <field name="measurement_range_min">0.0</field>
+      <field name="measurement_range_max">100.0</field>
+      <field name="resolution">10.0</field>
+      <field name="tolerance">10.0</field>
+      <field name="calibration_interval_months">12</field>
+      <field name="last_calibration_date">2026-01-15</field>
+      <field name="next_calibration_date">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_maintenance_gestion_etalonnage_calibration_1" model="maintenance_gestion_etalonnage_calibration">
+      <field name="instrument_id" ref="demo_maintenance_gestion_etalonnage_instrument_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="calibration_date">2026-01-15</field>
+      <field name="laboratory">Demo Laboratory 1</field>
+      <field name="certificate_number">Demo Certificate Number 1</field>
+      <field name="result">pass</field>
+      <field name="uncertainty">10.0</field>
+      <field name="max_deviation">10.0</field>
+      <field name="next_due_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_maintenance_gestion_etalonnage_standard_1" model="maintenance_gestion_etalonnage_standard">
+      <field name="name">DEMO-001</field>
+      <field name="serial_number">Demo Serial Number 1</field>
+      <field name="standard_type">gauge_block</field>
+      <field name="certificate_number">Demo Certificate Number 1</field>
+      <field name="traceability_level">national</field>
+      <field name="calibration_date">2026-01-15</field>
+      <field name="valid_until">2026-01-15</field>
+      <field name="uncertainty">10.0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+  </data>
+</odoo>

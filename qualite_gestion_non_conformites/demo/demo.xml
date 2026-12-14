@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_qualite_gestion_non_conformites_ncr_1" model="qualite_gestion_non_conformites_ncr">
+      <field name="name">New</field>
+      <field name="detection_source">incoming_inspection</field>
+      <field name="severity">minor</field>
+      <field name="product_reference">Demo Item Reference 1</field>
+      <field name="lot_reference">Demo Lot / Serial Number 1</field>
+      <field name="quantity_affected">0</field>
+      <field name="description">Demo Non-Conformity Description 1</field>
+      <field name="disposition">sort_and_reinspect</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_qualite_gestion_non_conformites_treatment_1" model="qualite_gestion_non_conformites_treatment">
+      <field name="ncr_id" ref="demo_qualite_gestion_non_conformites_ncr_1"/>
+      <field name="name">New</field>
+      <field name="treatment_type">containment</field>
+      <field name="responsible_id" ref="base.user_admin"/>
+      <field name="quantity_treated">0</field>
+      <field name="is_concession">True</field>
+      <field name="customer_approval_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_qualite_gestion_non_conformites_closure_1" model="qualite_gestion_non_conformites_closure">
+      <field name="ncr_id" ref="demo_qualite_gestion_non_conformites_ncr_1"/>
+      <field name="name">New</field>
+      <field name="closed_by_id" ref="base.user_admin"/>
+      <field name="effectiveness_verified">True</field>
+      <field name="verification_method">re_inspection</field>
+      <field name="residual_risk">none</field>
+      <field name="scrap_quantity">0</field>
+      <field name="rework_quantity">0</field>
+      <field name="closure_note">Demo Closure Note 1</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

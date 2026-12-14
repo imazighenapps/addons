@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_biodiversite_site_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_site.list</field>
+    <field name="model">environnement_gestion_biodiversite_site</field>
+    <field name="arch" type="xml">
+      <list string="Biodiversity Site">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location"/>
+        <field name="area_ha"/>
+        <field name="habitat_type"/>
+        <field name="protection_status"/>
+        <field name="responsible_id"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_site_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_site.form</field>
+    <field name="model">environnement_gestion_biodiversite_site</field>
+    <field name="arch" type="xml">
+      <form string="Biodiversity Site">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'closed'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_name"/>
+            <field name="location"/>
+            <field name="area_ha"/>
+            </group>
+            <group>
+            <field name="habitat_type"/>
+            <field name="protection_status"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_site_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_site.search</field>
+    <field name="model">environnement_gestion_biodiversite_site</field>
+    <field name="arch" type="xml">
+      <search string="Biodiversity Site">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location"/>
+        <field name="habitat_type"/>
+        <field name="protection_status"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_restored" string="Restored" domain="[('state', '=', 'restored')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_biodiversite_site" model="ir.actions.act_window">
+    <field name="name">Biodiversity Site</field>
+    <field name="res_model">environnement_gestion_biodiversite_site</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_observation_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_observation.list</field>
+    <field name="model">environnement_gestion_biodiversite_observation</field>
+    <field name="arch" type="xml">
+      <list string="Species Observation">
+        <field name="name"/>
+        <field name="site_id"/>
+        <field name="observation_date"/>
+        <field name="species_name"/>
+        <field name="species_group"/>
+        <field name="individual_count"/>
+        <field name="conservation_status"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_observation_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_observation.form</field>
+    <field name="model">environnement_gestion_biodiversite_observation</field>
+    <field name="arch" type="xml">
+      <form string="Species Observation">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_id"/>
+            <field name="observation_date"/>
+            <field name="species_name"/>
+            </group>
+            <group>
+            <field name="species_group"/>
+            <field name="individual_count"/>
+            <field name="conservation_status"/>
+            <field name="observer_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_observation_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_observation.search</field>
+    <field name="model">environnement_gestion_biodiversite_observation</field>
+    <field name="arch" type="xml">
+      <search string="Species Observation">
+        <field name="name"/>
+        <field name="site_id"/>
+        <field name="species_name"/>
+        <field name="species_group"/>
+        <field name="conservation_status"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_biodiversite_observation" model="ir.actions.act_window">
+    <field name="name">Species Observation</field>
+    <field name="res_model">environnement_gestion_biodiversite_observation</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_action_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_action.list</field>
+    <field name="model">environnement_gestion_biodiversite_action</field>
+    <field name="arch" type="xml">
+      <list string="Biodiversity Action">
+        <field name="name"/>
+        <field name="site_id"/>
+        <field name="action_type"/>
+        <field name="planned_date"/>
+        <field name="completion_date"/>
+        <field name="budget"/>
+        <field name="progress_pct"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_action_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_action.form</field>
+    <field name="model">environnement_gestion_biodiversite_action</field>
+    <field name="arch" type="xml">
+      <form string="Biodiversity Action">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_id"/>
+            <field name="action_type"/>
+            <field name="planned_date"/>
+            </group>
+            <group>
+            <field name="completion_date"/>
+            <field name="budget"/>
+            <field name="progress_pct"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_biodiversite_action_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_biodiversite_action.search</field>
+    <field name="model">environnement_gestion_biodiversite_action</field>
+    <field name="arch" type="xml">
+      <search string="Biodiversity Action">
+        <field name="name"/>
+        <field name="site_id"/>
+        <field name="action_type"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_biodiversite_action" model="ir.actions.act_window">
+    <field name="name">Biodiversity Action</field>
+    <field name="res_model">environnement_gestion_biodiversite_action</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_biodiversite_1" name="Biodiversity" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_biodiversite_2" name="Sites" parent="menu_environnement_gestion_biodiversite_1" action="action_environnement_gestion_biodiversite_site" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_biodiversite_3" name="Observations" parent="menu_environnement_gestion_biodiversite_1" action="action_environnement_gestion_biodiversite_observation" sequence="20"/>
+  <menuitem id="menu_environnement_gestion_biodiversite_4" name="Actions" parent="menu_environnement_gestion_biodiversite_1" action="action_environnement_gestion_biodiversite_action" sequence="30"/>
+</odoo>

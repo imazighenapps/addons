@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_maintenance_gestion_lubrification_point_company" model="ir.rule">
+      <field name="name">Lubrication Point multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_lubrification_point"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maintenance_gestion_lubrification_log_company" model="ir.rule">
+      <field name="name">Lubrication Log multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_lubrification_log"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

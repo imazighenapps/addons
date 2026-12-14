@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_rejets_atmospheriques_stack_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_stack.list</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="arch" type="xml">
+      <list string="Emission Stack">
+        <field name="name"/>
+        <field name="stack_name"/>
+        <field name="site"/>
+        <field name="process"/>
+        <field name="height_m"/>
+        <field name="flow_nm3_h"/>
+        <field name="permit_reference"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_stack_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_stack.form</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="arch" type="xml">
+      <form string="Emission Stack">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="stack_name"/>
+            <field name="site"/>
+            <field name="process"/>
+            </group>
+            <group>
+            <field name="height_m"/>
+            <field name="flow_nm3_h"/>
+            <field name="permit_reference"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_stack_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_stack.search</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="arch" type="xml">
+      <search string="Emission Stack">
+        <field name="name"/>
+        <field name="stack_name"/>
+        <field name="site"/>
+        <field name="process"/>
+        <field name="permit_reference"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_rejets_atmospheriques_stack" model="ir.actions.act_window">
+    <field name="name">Emission Stack</field>
+    <field name="res_model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_measurement_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_measurement.list</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="arch" type="xml">
+      <list string="Emission Measurement">
+        <field name="name"/>
+        <field name="stack_id"/>
+        <field name="measurement_date"/>
+        <field name="pollutant"/>
+        <field name="concentration_mg_nm3"/>
+        <field name="limit_mg_nm3"/>
+        <field name="exceedance"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_measurement_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_measurement.form</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="arch" type="xml">
+      <form string="Emission Measurement">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="stack_id"/>
+            <field name="measurement_date"/>
+            <field name="pollutant"/>
+            </group>
+            <group>
+            <field name="concentration_mg_nm3"/>
+            <field name="limit_mg_nm3"/>
+            <field name="exceedance"/>
+            <field name="method"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_measurement_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_measurement.search</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="arch" type="xml">
+      <search string="Emission Measurement">
+        <field name="name"/>
+        <field name="stack_id"/>
+        <field name="pollutant"/>
+        <field name="method"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="state_non_compliant" string="Non-Compliant" domain="[('state', '=', 'non_compliant')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_rejets_atmospheriques_measurement" model="ir.actions.act_window">
+    <field name="name">Emission Measurement</field>
+    <field name="res_model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_rejets_atmospheriques_1" name="Atmospheric Emissions" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_rejets_atmospheriques_2" name="Stacks" parent="menu_environnement_gestion_rejets_atmospheriques_1" action="action_environnement_gestion_rejets_atmospheriques_stack" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_rejets_atmospheriques_3" name="Measurements" parent="menu_environnement_gestion_rejets_atmospheriques_1" action="action_environnement_gestion_rejets_atmospheriques_measurement" sequence="20"/>
+</odoo>

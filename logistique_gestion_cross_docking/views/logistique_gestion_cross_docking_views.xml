@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_logistique_gestion_cross_docking_dock_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_dock.list</field>
+    <field name="model">logistique_gestion_cross_docking_dock</field>
+    <field name="arch" type="xml">
+      <list string="Dock">
+        <field name="name"/>
+        <field name="dock_name"/>
+        <field name="warehouse"/>
+        <field name="dock_type"/>
+        <field name="capacity_pallets"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_dock_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_dock.form</field>
+    <field name="model">logistique_gestion_cross_docking_dock</field>
+    <field name="arch" type="xml">
+      <form string="Dock">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'maintenance'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="dock_name"/>
+            <field name="warehouse"/>
+            </group>
+            <group>
+            <field name="dock_type"/>
+            <field name="capacity_pallets"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_dock_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_dock.search</field>
+    <field name="model">logistique_gestion_cross_docking_dock</field>
+    <field name="arch" type="xml">
+      <search string="Dock">
+        <field name="name"/>
+        <field name="dock_name"/>
+        <field name="warehouse"/>
+        <field name="dock_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_available" string="Available" domain="[('state', '=', 'available')]"/>
+        <filter name="state_occupied" string="Occupied" domain="[('state', '=', 'occupied')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_logistique_gestion_cross_docking_dock" model="ir.actions.act_window">
+    <field name="name">Dock</field>
+    <field name="res_model">logistique_gestion_cross_docking_dock</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_operation_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_operation.list</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="arch" type="xml">
+      <list string="Cross-Dock Operation">
+        <field name="name"/>
+        <field name="scheduled_date"/>
+        <field name="dock_id"/>
+        <field name="inbound_ref"/>
+        <field name="outbound_ref"/>
+        <field name="pallet_count"/>
+        <field name="duration_minutes"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_operation_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_operation.form</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="arch" type="xml">
+      <form string="Cross-Dock Operation">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'planned'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="scheduled_date"/>
+            <field name="dock_id"/>
+            <field name="inbound_ref"/>
+            </group>
+            <group>
+            <field name="outbound_ref"/>
+            <field name="pallet_count"/>
+            <field name="duration_minutes"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_operation_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_operation.search</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="arch" type="xml">
+      <search string="Cross-Dock Operation">
+        <field name="name"/>
+        <field name="dock_id"/>
+        <field name="inbound_ref"/>
+        <field name="outbound_ref"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_logistique_gestion_cross_docking_operation" model="ir.actions.act_window">
+    <field name="name">Cross-Dock Operation</field>
+    <field name="res_model">logistique_gestion_cross_docking_operation</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_logistique_gestion_cross_docking_1" name="Cross-Docking" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_cross_docking_2" name="Docks" parent="menu_logistique_gestion_cross_docking_1" action="action_logistique_gestion_cross_docking_dock" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_cross_docking_3" name="Operations" parent="menu_logistique_gestion_cross_docking_1" action="action_logistique_gestion_cross_docking_operation" sequence="20"/>
+</odoo>

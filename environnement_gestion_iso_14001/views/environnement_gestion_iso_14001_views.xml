@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_iso_14001_aspect_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_aspect.list</field>
+    <field name="model">environnement_gestion_iso_14001_aspect</field>
+    <field name="arch" type="xml">
+      <list string="Environmental Aspect">
+        <field name="name"/>
+        <field name="activity"/>
+        <field name="aspect"/>
+        <field name="impact"/>
+        <field name="situation"/>
+        <field name="severity"/>
+        <field name="likelihood"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_aspect_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_aspect.form</field>
+    <field name="model">environnement_gestion_iso_14001_aspect</field>
+    <field name="arch" type="xml">
+      <form string="Environmental Aspect">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="activity"/>
+            <field name="aspect"/>
+            <field name="impact"/>
+            <field name="situation"/>
+            </group>
+            <group>
+            <field name="severity"/>
+            <field name="likelihood"/>
+            <field name="significance"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Control Measures">
+              <field name="control_measures"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_aspect_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_aspect.search</field>
+    <field name="model">environnement_gestion_iso_14001_aspect</field>
+    <field name="arch" type="xml">
+      <search string="Environmental Aspect">
+        <field name="name"/>
+        <field name="activity"/>
+        <field name="aspect"/>
+        <field name="impact"/>
+        <field name="situation"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_iso_14001_aspect" model="ir.actions.act_window">
+    <field name="name">Environmental Aspect</field>
+    <field name="res_model">environnement_gestion_iso_14001_aspect</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_objective_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_objective.list</field>
+    <field name="model">environnement_gestion_iso_14001_objective</field>
+    <field name="arch" type="xml">
+      <list string="EMS Objective">
+        <field name="name"/>
+        <field name="objective_name"/>
+        <field name="aspect_id"/>
+        <field name="target_date"/>
+        <field name="indicator"/>
+        <field name="target_value"/>
+        <field name="actual_value"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_objective_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_objective.form</field>
+    <field name="model">environnement_gestion_iso_14001_objective</field>
+    <field name="arch" type="xml">
+      <form string="EMS Objective">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'achieved'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="objective_name"/>
+            <field name="aspect_id"/>
+            <field name="target_date"/>
+            <field name="indicator"/>
+            </group>
+            <group>
+            <field name="target_value"/>
+            <field name="actual_value"/>
+            <field name="achievement_pct"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_objective_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_objective.search</field>
+    <field name="model">environnement_gestion_iso_14001_objective</field>
+    <field name="arch" type="xml">
+      <search string="EMS Objective">
+        <field name="name"/>
+        <field name="objective_name"/>
+        <field name="aspect_id"/>
+        <field name="indicator"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="state_achieved" string="Achieved" domain="[('state', '=', 'achieved')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_environnement_gestion_iso_14001_objective" model="ir.actions.act_window">
+    <field name="name">EMS Objective</field>
+    <field name="res_model">environnement_gestion_iso_14001_objective</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_iso_14001_1" name="ISO 14001" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_iso_14001_2" name="Aspects &amp; Impacts" parent="menu_environnement_gestion_iso_14001_1" action="action_environnement_gestion_iso_14001_aspect" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_iso_14001_3" name="Objectives" parent="menu_environnement_gestion_iso_14001_1" action="action_environnement_gestion_iso_14001_objective" sequence="20"/>
+</odoo>

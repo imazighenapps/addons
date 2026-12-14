@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_air_comprime_compressor_list" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_compressor.list</field>
+    <field name="model">energie_gestion_air_comprime_compressor</field>
+    <field name="arch" type="xml">
+      <list string="Air Compressor">
+        <field name="name"/>
+        <field name="compressor_type"/>
+        <field name="manufacturer"/>
+        <field name="serial_number"/>
+        <field name="plant_area"/>
+        <field name="rated_power_kw"/>
+        <field name="free_air_delivery_m3_min"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_compressor_form" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_compressor.form</field>
+    <field name="model">energie_gestion_air_comprime_compressor</field>
+    <field name="arch" type="xml">
+      <form string="Air Compressor">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'retired'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="compressor_type"/>
+            <field name="manufacturer"/>
+            <field name="serial_number"/>
+            <field name="plant_area"/>
+            <field name="rated_power_kw"/>
+            </group>
+            <group>
+            <field name="free_air_delivery_m3_min"/>
+            <field name="working_pressure_bar"/>
+            <field name="max_pressure_bar"/>
+            <field name="load_hours"/>
+            <field name="commissioning_date"/>
+            <field name="specific_power_kw_per_m3_min"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_compressor_search" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_compressor.search</field>
+    <field name="model">energie_gestion_air_comprime_compressor</field>
+    <field name="arch" type="xml">
+      <search string="Air Compressor">
+        <field name="name"/>
+        <field name="compressor_type"/>
+        <field name="manufacturer"/>
+        <field name="serial_number"/>
+        <field name="plant_area"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_running" string="Running" domain="[('state', '=', 'running')]"/>
+        <filter name="state_standby" string="Standby" domain="[('state', '=', 'standby')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_air_comprime_compressor" model="ir.actions.act_window">
+    <field name="name">Air Compressor</field>
+    <field name="res_model">energie_gestion_air_comprime_compressor</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_usage_point_list" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_usage_point.list</field>
+    <field name="model">energie_gestion_air_comprime_usage_point</field>
+    <field name="arch" type="xml">
+      <list string="Air Usage Point">
+        <field name="name"/>
+        <field name="compressor_id"/>
+        <field name="department"/>
+        <field name="required_flow_m3_min"/>
+        <field name="required_pressure_bar"/>
+        <field name="duty_hours_per_day"/>
+        <field name="shift_pattern"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_usage_point_form" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_usage_point.form</field>
+    <field name="model">energie_gestion_air_comprime_usage_point</field>
+    <field name="arch" type="xml">
+      <form string="Air Usage Point">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'isolated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="compressor_id"/>
+            <field name="department"/>
+            <field name="required_flow_m3_min"/>
+            <field name="required_pressure_bar"/>
+            <field name="duty_hours_per_day"/>
+            </group>
+            <group>
+            <field name="shift_pattern"/>
+            <field name="leak_detected"/>
+            <field name="leak_flow_m3_min"/>
+            <field name="energy_price_per_kwh"/>
+            <field name="leak_energy_kwh_year"/>
+            <field name="leak_cost_year"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_usage_point_search" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_usage_point.search</field>
+    <field name="model">energie_gestion_air_comprime_usage_point</field>
+    <field name="arch" type="xml">
+      <search string="Air Usage Point">
+        <field name="name"/>
+        <field name="compressor_id"/>
+        <field name="department"/>
+        <field name="shift_pattern"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_leaking" string="Leaking" domain="[('state', '=', 'leaking')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_air_comprime_usage_point" model="ir.actions.act_window">
+    <field name="name">Air Usage Point</field>
+    <field name="res_model">energie_gestion_air_comprime_usage_point</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_leak_survey_list" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_leak_survey.list</field>
+    <field name="model">energie_gestion_air_comprime_leak_survey</field>
+    <field name="arch" type="xml">
+      <list string="Leak Survey">
+        <field name="name"/>
+        <field name="plant_area"/>
+        <field name="survey_date"/>
+        <field name="auditor_id"/>
+        <field name="method"/>
+        <field name="network_flow_m3_min"/>
+        <field name="leaks_found"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_leak_survey_form" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_leak_survey.form</field>
+    <field name="model">energie_gestion_air_comprime_leak_survey</field>
+    <field name="arch" type="xml">
+      <form string="Leak Survey">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'completed'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_area"/>
+            <field name="survey_date"/>
+            <field name="auditor_id"/>
+            <field name="method"/>
+            <field name="network_flow_m3_min"/>
+            <field name="leaks_found"/>
+            </group>
+            <group>
+            <field name="leaks_repaired"/>
+            <field name="leakage_rate_percent"/>
+            <field name="annual_loss_kwh"/>
+            <field name="co2_kg_year"/>
+            <field name="repair_cost"/>
+            <field name="energy_price_per_kwh"/>
+            <field name="payback_months"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_air_comprime_leak_survey_search" model="ir.ui.view">
+    <field name="name">energie_gestion_air_comprime_leak_survey.search</field>
+    <field name="model">energie_gestion_air_comprime_leak_survey</field>
+    <field name="arch" type="xml">
+      <search string="Leak Survey">
+        <field name="name"/>
+        <field name="plant_area"/>
+        <field name="auditor_id"/>
+        <field name="method"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="state_completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_air_comprime_leak_survey" model="ir.actions.act_window">
+    <field name="name">Leak Survey</field>
+    <field name="res_model">energie_gestion_air_comprime_leak_survey</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_energie_gestion_air_comprime_1" name="Compressed Air" sequence="10"/>
+  <menuitem id="menu_energie_gestion_air_comprime_2" name="Usage Points" parent="menu_energie_gestion_air_comprime_1" action="action_energie_gestion_air_comprime_usage_point" sequence="20"/>
+  <menuitem id="menu_energie_gestion_air_comprime_3" name="Leak Surveys" parent="menu_energie_gestion_air_comprime_1" action="action_energie_gestion_air_comprime_leak_survey" sequence="30"/>
+</odoo>

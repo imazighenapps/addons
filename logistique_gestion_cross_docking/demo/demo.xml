@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_logistique_gestion_cross_docking_dock_1" model="logistique_gestion_cross_docking_dock">
+      <field name="name">New</field>
+      <field name="dock_name">Demo Dock Name 1</field>
+      <field name="warehouse">Demo Warehouse 1</field>
+      <field name="dock_type">inbound</field>
+      <field name="capacity_pallets">1</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_logistique_gestion_cross_docking_operation_1" model="logistique_gestion_cross_docking_operation">
+      <field name="dock_id" ref="demo_logistique_gestion_cross_docking_dock_1"/>
+      <field name="name">New</field>
+      <field name="scheduled_date">2026-01-15 10:00:00</field>
+      <field name="inbound_ref">Demo Inbound Reference 1</field>
+      <field name="outbound_ref">Demo Outbound Reference 1</field>
+      <field name="pallet_count">1</field>
+      <field name="duration_minutes">1</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>

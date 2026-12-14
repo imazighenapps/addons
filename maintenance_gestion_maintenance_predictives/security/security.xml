@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_maintenance_gestion_maintenance_predictives_asset_company" model="ir.rule">
+      <field name="name">Monitored Asset multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_maintenance_predictives_asset"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maintenance_gestion_maintenance_predictives_reading_company" model="ir.rule">
+      <field name="name">Sensor Reading multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_maintenance_predictives_reading"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

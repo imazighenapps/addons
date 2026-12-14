@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_sante_securite_gestion_travail_en_hauteur_site_1" model="sante_securite_gestion_travail_en_hauteur_site">
+      <field name="name">New</field>
+      <field name="site_name">Demo Site Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="height_m">10.0</field>
+      <field name="access_type">ladder</field>
+      <field name="collective_protection">Demo Collective Protection 1</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_sante_securite_gestion_travail_en_hauteur_permit_1" model="sante_securite_gestion_travail_en_hauteur_permit">
+      <field name="site_id" ref="demo_sante_securite_gestion_travail_en_hauteur_site_1"/>
+      <field name="name">New</field>
+      <field name="worker_name">Demo Worker Name 1</field>
+      <field name="harness_checked">True</field>
+      <field name="anchor_checked">True</field>
+      <field name="weather_ok">True</field>
+      <field name="supervisor_id" ref="base.user_admin"/>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>
