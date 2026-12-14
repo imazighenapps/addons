@@ -7,7 +7,7 @@ class EnergieGestionBornesRechargeVeSession(models.Model):
     _name = 'energie_gestion_bornes_recharge_ve_session'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Charging Session'
-    _order = 'start_time desc, name'
+    _order = 'start_time desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('charging', 'Charging'), ('completed', 'Completed'), ('failed', 'Failed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

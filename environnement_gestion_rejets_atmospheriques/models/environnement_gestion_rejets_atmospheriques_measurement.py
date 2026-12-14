@@ -7,7 +7,7 @@ class EnvironnementGestionRejetsAtmospheriquesMeasurement(models.Model):
     _name = 'environnement_gestion_rejets_atmospheriques_measurement'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Emission Measurement'
-    _order = 'measurement_date desc, name'
+    _order = 'measurement_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated'), ('non_compliant', 'Non-Compliant')], string='Status', default='draft', tracking=True, copy=False)
 

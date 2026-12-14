@@ -7,7 +7,7 @@ class LogistiqueGestionEmplacementEntrepotAudit(models.Model):
     _name = 'logistique_gestion_emplacement_entrepot_audit'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Location Audit'
-    _order = 'audit_date desc, name'
+    _order = 'audit_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

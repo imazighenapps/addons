@@ -7,7 +7,7 @@ class EnergieGestionCompteursIntelligentsAlert(models.Model):
     _name = 'energie_gestion_compteurs_intelligents_alert'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Consumption Alert'
-    _order = 'alert_date desc, name'
+    _order = 'alert_date desc,  name'
 
     state = fields.Selection([('draft', 'New'), ('acknowledged', 'Acknowledged'), ('resolved', 'Resolved'), ('ignored', 'Ignored')], string='Status', default='draft', tracking=True, copy=False)
 

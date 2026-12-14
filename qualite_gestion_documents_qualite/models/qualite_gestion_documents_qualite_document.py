@@ -7,7 +7,7 @@ class QualiteGestionDocumentsQualiteDocument(models.Model):
     _name = 'qualite_gestion_documents_qualite_document'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Quality Document'
-    _order = 'document_type, name'
+    _order = 'document_type,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'In Approval'), ('done', 'Approved'), ('cancelled', 'Obsolete')], string='Status', default='draft', tracking=True, copy=False)
 

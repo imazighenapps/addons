@@ -7,7 +7,7 @@ class LogistiqueGestionCrossDockingOperation(models.Model):
     _name = 'logistique_gestion_cross_docking_operation'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Cross-Dock Operation'
-    _order = 'scheduled_date desc, name'
+    _order = 'scheduled_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('in_progress', 'In Progress'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class QualiteGestionIso9001Objective(models.Model):
     _name = 'qualite_gestion_iso_9001_objective'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Quality Objective'
-    _order = 'due_date, name'
+    _order = 'due_date,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Active'), ('done', 'Achieved'), ('cancelled', 'Missed')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class SanteSecuriteGestionEspaceConfinePermit(models.Model):
     _name = 'sante_securite_gestion_espace_confine_permit'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Confined Space Entry Permit'
-    _order = 'entry_datetime desc, name'
+    _order = 'entry_datetime desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('authorized', 'Authorized'), ('in_progress', 'In Progress'), ('closed', 'Closed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class EnvironnementGestionConsommationDEauReading(models.Model):
     _name = 'environnement_gestion_consommation_d_eau_reading'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Water Reading'
-    _order = 'reading_date desc, name'
+    _order = 'reading_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated')], string='Status', default='draft', tracking=True, copy=False)
 

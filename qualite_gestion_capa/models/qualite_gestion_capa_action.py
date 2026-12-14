@@ -7,7 +7,7 @@ class QualiteGestionCapaAction(models.Model):
     _name = 'qualite_gestion_capa_action'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'CAPA Action'
-    _order = 'planned_date, name'
+    _order = 'planned_date,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'In Progress'), ('done', 'Completed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

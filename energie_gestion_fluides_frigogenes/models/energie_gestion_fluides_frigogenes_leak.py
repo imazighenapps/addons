@@ -7,7 +7,7 @@ class EnergieGestionFluidesFrigogenesLeak(models.Model):
     _name = 'energie_gestion_fluides_frigogenes_leak'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Refrigerant Leak Record'
-    _order = 'detection_date desc, name'
+    _order = 'detection_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Confirmed'), ('repaired', 'Repaired'), ('closed', 'Closed')], string='Status', default='draft', tracking=True, copy=False)
 

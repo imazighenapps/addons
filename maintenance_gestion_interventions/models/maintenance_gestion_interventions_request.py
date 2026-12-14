@@ -7,7 +7,7 @@ class MaintenanceGestionInterventionsRequest(models.Model):
     _name = 'maintenance_gestion_interventions_request'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Maintenance Request'
-    _order = 'request_date desc, name'
+    _order = 'request_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('in_progress', 'In Progress'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

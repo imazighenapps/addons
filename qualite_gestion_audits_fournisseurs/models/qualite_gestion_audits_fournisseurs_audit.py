@@ -7,7 +7,7 @@ class QualiteGestionAuditsFournisseursAudit(models.Model):
     _name = 'qualite_gestion_audits_fournisseurs_audit'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Supplier Audit'
-    _order = 'audit_date desc, name'
+    _order = 'audit_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Scheduled'), ('done', 'Completed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

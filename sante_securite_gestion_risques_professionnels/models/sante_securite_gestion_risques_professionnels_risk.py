@@ -7,7 +7,7 @@ class SanteSecuriteGestionRisquesProfessionnelsRisk(models.Model):
     _name = 'sante_securite_gestion_risques_professionnels_risk'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Occupational Risk'
-    _order = 'priority desc, name'
+    _order = 'priority desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('identified', 'Identified'), ('controlled', 'Controlled'), ('closed', 'Closed')], string='Status', default='draft', tracking=True, copy=False)
 

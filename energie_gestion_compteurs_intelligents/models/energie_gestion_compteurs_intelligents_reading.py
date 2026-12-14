@@ -7,7 +7,7 @@ class EnergieGestionCompteursIntelligentsReading(models.Model):
     _name = 'energie_gestion_compteurs_intelligents_reading'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Meter Reading'
-    _order = 'reading_date desc, name'
+    _order = 'reading_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated'), ('disputed', 'Disputed'), ('rejected', 'Rejected')], string='Status', default='draft', tracking=True, copy=False)
 

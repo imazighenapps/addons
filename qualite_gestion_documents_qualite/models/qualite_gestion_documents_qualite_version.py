@@ -7,7 +7,7 @@ class QualiteGestionDocumentsQualiteVersion(models.Model):
     _name = 'qualite_gestion_documents_qualite_version'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Document Version'
-    _order = 'document_id, revision_date desc'
+    _order = 'document_id,  revision_date desc'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Under Approval'), ('done', 'Approved'), ('cancelled', 'Withdrawn')], string='Status', default='draft', tracking=True, copy=False)
 
