@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_qualite_gestion_audits_fournisseurs_supplier_1" model="qualite_gestion_audits_fournisseurs_supplier">
+      <field name="name">DEMO-001</field>
+      <field name="partner_id" ref="base.res_partner_1"/>
+      <field name="supplier_code">D-001</field>
+      <field name="audit_frequency_months">12</field>
+      <field name="last_audit_date">2026-01-15</field>
+      <field name="next_audit_date">2026-01-15</field>
+      <field name="is_critical">True</field>
+      <field name="certification_expiry">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_qualite_gestion_audits_fournisseurs_audit_1" model="qualite_gestion_audits_fournisseurs_audit">
+      <field name="supplier_id" ref="demo_qualite_gestion_audits_fournisseurs_supplier_1"/>
+      <field name="name">New</field>
+      <field name="audit_type">periodic</field>
+      <field name="auditor_id" ref="base.user_admin"/>
+      <field name="scope">Demo Audit Scope 1</field>
+      <field name="score_total">10.0</field>
+      <field name="decision">conditional</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_qualite_gestion_audits_fournisseurs_finding_1" model="qualite_gestion_audits_fournisseurs_finding">
+      <field name="audit_id" ref="demo_qualite_gestion_audits_fournisseurs_audit_1"/>
+      <field name="name">New</field>
+      <field name="description">Demo Finding 1</field>
+      <field name="finding_class">minor</field>
+      <field name="clause_reference">D-001</field>
+      <field name="action_plan">Demo Corrective Action Plan 1</field>
+      <field name="responsible_id" ref="base.user_admin"/>
+      <field name="due_date">2026-01-15</field>
+      <field name="closed_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_logistique_gestion_bons_de_livraison_delivery_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_bons_de_livraison_delivery.list</field>
+    <field name="model">logistique_gestion_bons_de_livraison_delivery</field>
+    <field name="arch" type="xml">
+      <list string="Delivery Note">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="origin"/>
+        <field name="destination"/>
+        <field name="delivery_date"/>
+        <field name="carrier_name"/>
+        <field name="total_packages"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_bons_de_livraison_delivery_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_bons_de_livraison_delivery.form</field>
+    <field name="model">logistique_gestion_bons_de_livraison_delivery</field>
+    <field name="arch" type="xml">
+      <form string="Delivery Note">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('delivered', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'delivered')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="partner_id"/>
+            <field name="origin"/>
+            <field name="destination"/>
+            <field name="delivery_date"/>
+            </group>
+            <group>
+            <field name="carrier_name"/>
+            <field name="total_packages"/>
+            <field name="total_weight_kg"/>
+            <field name="received_by"/>
+            <field name="discrepancy"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_bons_de_livraison_delivery_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_bons_de_livraison_delivery.search</field>
+    <field name="model">logistique_gestion_bons_de_livraison_delivery</field>
+    <field name="arch" type="xml">
+      <search string="Delivery Note">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="origin"/>
+        <field name="destination"/>
+        <field name="carrier_name"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_dispatched" string="Dispatched" domain="[('state', '=', 'dispatched')]"/>
+        <filter name="state_delivered" string="Delivered" domain="[('state', '=', 'delivered')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_logistique_gestion_bons_de_livraison_delivery" model="ir.actions.act_window">
+    <field name="name">Delivery Note</field>
+    <field name="res_model">logistique_gestion_bons_de_livraison_delivery</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_logistique_gestion_bons_de_livraison_line_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_bons_de_livraison_line.list</field>
+    <field name="model">logistique_gestion_bons_de_livraison_line</field>
+    <field name="arch" type="xml">
+      <list string="Delivery Line">
+        <field name="name"/>
+        <field name="delivery_id"/>
+        <field name="sequence"/>
+        <field name="quantity_expected"/>
+        <field name="quantity_received"/>
+        <field name="gap_qty"/>
+        <field name="company_id"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_bons_de_livraison_line_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_bons_de_livraison_line.form</field>
+    <field name="model">logistique_gestion_bons_de_livraison_line</field>
+    <field name="arch" type="xml">
+      <form string="Delivery Line">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'damaged'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="delivery_id"/>
+            <field name="sequence"/>
+            </group>
+            <group>
+            <field name="quantity_expected"/>
+            <field name="quantity_received"/>
+            <field name="gap_qty"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_bons_de_livraison_line_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_bons_de_livraison_line.search</field>
+    <field name="model">logistique_gestion_bons_de_livraison_line</field>
+    <field name="arch" type="xml">
+      <search string="Delivery Line">
+        <field name="name"/>
+        <field name="delivery_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_ok" string="OK" domain="[('state', '=', 'ok')]"/>
+        <filter name="state_missing" string="Missing" domain="[('state', '=', 'missing')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_logistique_gestion_bons_de_livraison_line" model="ir.actions.act_window">
+    <field name="name">Delivery Line</field>
+    <field name="res_model">logistique_gestion_bons_de_livraison_line</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_logistique_gestion_bons_de_livraison_1" name="Deliveries" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_bons_de_livraison_2" name="Delivery Notes" parent="menu_logistique_gestion_bons_de_livraison_1" action="action_logistique_gestion_bons_de_livraison_delivery" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_bons_de_livraison_3" name="Delivery Lines" parent="menu_logistique_gestion_bons_de_livraison_1" action="action_logistique_gestion_bons_de_livraison_line" sequence="20"/>
+</odoo>

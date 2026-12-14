@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_energie_gestion_fluides_frigogenes_equipment_1" model="energie_gestion_fluides_frigogenes_equipment">
+      <field name="name">New</field>
+      <field name="equipment_name">Demo Equipment Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="refrigerant_type">r410a</field>
+      <field name="gwp">1</field>
+      <field name="nominal_charge_kg">10.0</field>
+      <field name="current_charge_kg">10.0</field>
+      <field name="leak_test_frequency_months">12</field>
+      <field name="last_leak_test_date">2026-01-15</field>
+      <field name="next_leak_test_date">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_energie_gestion_fluides_frigogenes_leak_1" model="energie_gestion_fluides_frigogenes_leak">
+      <field name="equipment_id" ref="demo_energie_gestion_fluides_frigogenes_equipment_1"/>
+      <field name="name">New</field>
+      <field name="repair_date">2026-01-15</field>
+      <field name="leak_location">Demo Leak Location 1</field>
+      <field name="leaked_kg">10.0</field>
+      <field name="recovered_kg">0.0</field>
+      <field name="severity">minor</field>
+      <field name="cause">Demo Root Cause 1</field>
+      <field name="corrective_action">Demo Corrective Action 1</field>
+      <field name="technician_id" ref="base.user_admin"/>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_energie_gestion_fluides_frigogenes_intervention_1" model="energie_gestion_fluides_frigogenes_intervention">
+      <field name="equipment_id" ref="demo_energie_gestion_fluides_frigogenes_equipment_1"/>
+      <field name="name">New</field>
+      <field name="intervention_type">charge</field>
+      <field name="quantity_added_kg">0.0</field>
+      <field name="quantity_recovered_kg">0.0</field>
+      <field name="leak_detected">True</field>
+      <field name="certificate_number">Demo Certificate Number 1</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>

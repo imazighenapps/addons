@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_qualite_gestion_echantillonnage_plan_1" model="qualite_gestion_echantillonnage_plan">
+      <field name="name">New</field>
+      <field name="standard">iso_2859_1</field>
+      <field name="inspection_level">general_ii</field>
+      <field name="lot_size_min">1</field>
+      <field name="lot_size_max">500</field>
+      <field name="aql">1.0</field>
+      <field name="sample_size">50</field>
+      <field name="acceptance_number">1</field>
+      <field name="rejection_number">2</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_qualite_gestion_echantillonnage_lot_1" model="qualite_gestion_echantillonnage_lot">
+      <field name="plan_id" ref="demo_qualite_gestion_echantillonnage_plan_1"/>
+      <field name="name">New</field>
+      <field name="product_reference">Demo Item Reference 1</field>
+      <field name="supplier_id" ref="base.res_partner_1"/>
+      <field name="lot_quantity">0</field>
+      <field name="sample_size">0</field>
+      <field name="inspection_severity">normal</field>
+      <field name="defectives_found">0</field>
+      <field name="decision">accept</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_qualite_gestion_echantillonnage_sample_1" model="qualite_gestion_echantillonnage_sample">
+      <field name="lot_id" ref="demo_qualite_gestion_echantillonnage_lot_1"/>
+      <field name="name">New</field>
+      <field name="sampler_id" ref="base.user_admin"/>
+      <field name="quantity">1</field>
+      <field name="location">Demo Storage Location 1</field>
+      <field name="container_reference">Demo Sample Container 1</field>
+      <field name="result">pending</field>
+      <field name="defect_description">Demo Defect Description 1</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

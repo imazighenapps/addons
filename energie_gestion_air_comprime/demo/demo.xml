@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_energie_gestion_air_comprime_compressor_1" model="energie_gestion_air_comprime_compressor">
+      <field name="name">DEMO-001</field>
+      <field name="compressor_type">screw</field>
+      <field name="manufacturer">Demo Manufacturer 1</field>
+      <field name="serial_number">Demo Serial Number 1</field>
+      <field name="plant_area">Demo Plant Area 1</field>
+      <field name="rated_power_kw">10.0</field>
+      <field name="free_air_delivery_m3_min">10.0</field>
+      <field name="working_pressure_bar">7.0</field>
+      <field name="max_pressure_bar">8.5</field>
+      <field name="load_hours">1</field>
+      <field name="commissioning_date">2026-01-15</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_energie_gestion_air_comprime_usage_point_1" model="energie_gestion_air_comprime_usage_point">
+      <field name="compressor_id" ref="demo_energie_gestion_air_comprime_compressor_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="department">production</field>
+      <field name="required_flow_m3_min">0.5</field>
+      <field name="required_pressure_bar">6.0</field>
+      <field name="duty_hours_per_day">8.0</field>
+      <field name="shift_pattern">one_shift</field>
+      <field name="leak_detected">False</field>
+      <field name="leak_flow_m3_min">10.0</field>
+      <field name="energy_price_per_kwh">0.15</field>
+    </record>
+    <record id="demo_energie_gestion_air_comprime_leak_survey_1" model="energie_gestion_air_comprime_leak_survey">
+      <field name="name">DEMO-001</field>
+      <field name="plant_area">Demo Survey Area 1</field>
+      <field name="auditor_id" ref="base.res_partner_1"/>
+      <field name="method">ultrasonic</field>
+      <field name="network_flow_m3_min">10.0</field>
+      <field name="leaks_found">1</field>
+      <field name="leaks_repaired">1</field>
+      <field name="leakage_rate_percent">10.0</field>
+      <field name="repair_cost">10.0</field>
+      <field name="energy_price_per_kwh">0.15</field>
+      <field name="state">draft</field>
+    </record>
+  </data>
+</odoo>

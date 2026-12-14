@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_list" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.list</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <list string="Charging Station">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location_type"/>
+        <field name="connector_count"/>
+        <field name="max_power_kw"/>
+        <field name="supply_type"/>
+        <field name="ocpp_version"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_form" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.form</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <form string="Charging Station">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'retired'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_name"/>
+            <field name="location_type"/>
+            <field name="connector_count"/>
+            <field name="max_power_kw"/>
+            <field name="supply_type"/>
+            </group>
+            <group>
+            <field name="ocpp_version"/>
+            <field name="default_price_per_kwh"/>
+            <field name="commissioning_date"/>
+            <field name="last_inspection_date"/>
+            <field name="power_per_connector_kw"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_search" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.search</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <search string="Charging Station">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location_type"/>
+        <field name="supply_type"/>
+        <field name="ocpp_version"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_commissioned" string="Commissioned" domain="[('state', '=', 'commissioned')]"/>
+        <filter name="state_maintenance" string="Under Maintenance" domain="[('state', '=', 'maintenance')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_bornes_recharge_ve_station" model="ir.actions.act_window">
+    <field name="name">Charging Station</field>
+    <field name="res_model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_list" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.list</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <list string="Charging Connector">
+        <field name="name"/>
+        <field name="station_id"/>
+        <field name="connector_type"/>
+        <field name="rated_power_kw"/>
+        <field name="operational_status"/>
+        <field name="last_status_change"/>
+        <field name="error_code"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_form" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.form</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <form string="Charging Connector">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'retired'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="station_id"/>
+            <field name="connector_type"/>
+            <field name="rated_power_kw"/>
+            <field name="operational_status"/>
+            </group>
+            <group>
+            <field name="last_status_change"/>
+            <field name="error_code"/>
+            <field name="total_sessions"/>
+            <field name="total_energy_kwh"/>
+            <field name="energy_per_session_kwh"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_search" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.search</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <search string="Charging Connector">
+        <field name="name"/>
+        <field name="station_id"/>
+        <field name="connector_type"/>
+        <field name="operational_status"/>
+        <field name="error_code"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_faulted" string="Faulted" domain="[('state', '=', 'faulted')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_bornes_recharge_ve_connector" model="ir.actions.act_window">
+    <field name="name">Charging Connector</field>
+    <field name="res_model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_list" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.list</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <list string="Charging Session">
+        <field name="name"/>
+        <field name="connector_id"/>
+        <field name="partner_id"/>
+        <field name="vehicle_plate"/>
+        <field name="start_time"/>
+        <field name="end_time"/>
+        <field name="energy_kwh"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_form" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.form</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <form string="Charging Session">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('completed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'completed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="connector_id"/>
+            <field name="partner_id"/>
+            <field name="vehicle_plate"/>
+            <field name="start_time"/>
+            <field name="end_time"/>
+            </group>
+            <group>
+            <field name="energy_kwh"/>
+            <field name="peak_power_kw"/>
+            <field name="price_per_kwh"/>
+            <field name="amount_total"/>
+            <field name="duration_hours"/>
+            <field name="average_power_kw"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_search" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.search</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <search string="Charging Session">
+        <field name="name"/>
+        <field name="connector_id"/>
+        <field name="partner_id"/>
+        <field name="vehicle_plate"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_charging" string="Charging" domain="[('state', '=', 'charging')]"/>
+        <filter name="state_completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_energie_gestion_bornes_recharge_ve_session" model="ir.actions.act_window">
+    <field name="name">Charging Session</field>
+    <field name="res_model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_energie_gestion_bornes_recharge_ve_1" name="EV Charging" sequence="10"/>
+  <menuitem id="menu_energie_gestion_bornes_recharge_ve_2" name="Connectors" parent="menu_energie_gestion_bornes_recharge_ve_1" action="action_energie_gestion_bornes_recharge_ve_connector" sequence="20"/>
+  <menuitem id="menu_energie_gestion_bornes_recharge_ve_3" name="Charging Sessions" parent="menu_energie_gestion_bornes_recharge_ve_1" action="action_energie_gestion_bornes_recharge_ve_session" sequence="30"/>
+</odoo>

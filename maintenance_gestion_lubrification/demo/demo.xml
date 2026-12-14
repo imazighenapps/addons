@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_maintenance_gestion_lubrification_point_1" model="maintenance_gestion_lubrification_point">
+      <field name="name">New</field>
+      <field name="equipment_name">Demo Equipment 1</field>
+      <field name="point_name">Demo Lubrication Point 1</field>
+      <field name="lubricant">Demo Lubricant 1</field>
+      <field name="method">grease</field>
+      <field name="quantity_ml">10.0</field>
+      <field name="frequency_days">1</field>
+      <field name="last_lubrication_date">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_maintenance_gestion_lubrification_log_1" model="maintenance_gestion_lubrification_log">
+      <field name="point_id" ref="demo_maintenance_gestion_lubrification_point_1"/>
+      <field name="name">New</field>
+      <field name="quantity_ml">10.0</field>
+      <field name="observation">Demo Observation 1</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_qualite_gestion_documents_qualite_document_1" model="qualite_gestion_documents_qualite_document">
+      <field name="name">New</field>
+      <field name="document_type">procedure</field>
+      <field name="process_area">quality</field>
+      <field name="doc_reference">Demo Document Code 1</field>
+      <field name="owner_id" ref="base.user_admin"/>
+      <field name="review_interval_months">12</field>
+      <field name="last_review_date">2026-01-15</field>
+      <field name="next_review_date">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_qualite_gestion_documents_qualite_version_1" model="qualite_gestion_documents_qualite_version">
+      <field name="document_id" ref="demo_qualite_gestion_documents_qualite_document_1"/>
+      <field name="name">New</field>
+      <field name="version_label">Demo Version 1</field>
+      <field name="author_id" ref="base.user_admin"/>
+      <field name="approver_id" ref="base.user_admin"/>
+      <field name="approval_date">2026-01-15</field>
+      <field name="change_summary">Demo Change Summary 1</field>
+      <field name="is_current">True</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_qualite_gestion_documents_qualite_distribution_1" model="qualite_gestion_documents_qualite_distribution">
+      <field name="version_id" ref="demo_qualite_gestion_documents_qualite_version_1"/>
+      <field name="name">New</field>
+      <field name="recipient_type">employee</field>
+      <field name="recipient_id" ref="base.res_partner_1"/>
+      <field name="copies">1</field>
+      <field name="acknowledgment_required">True</field>
+      <field name="acknowledgment_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_qualite_gestion_capa_capa_1" model="qualite_gestion_capa_capa">
+      <field name="name">New</field>
+      <field name="source">internal_audit</field>
+      <field name="capa_type">corrective</field>
+      <field name="problem_statement">Demo Problem Statement 1</field>
+      <field name="root_cause_category">manpower</field>
+      <field name="root_cause_analysis">Demo Root Cause Analysis 1</field>
+      <field name="corrective_action">Demo Retained Action 1</field>
+      <field name="due_date">2026-01-15</field>
+      <field name="effectiveness_check_date">2026-01-15</field>
+      <field name="effectiveness_result">pending</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_qualite_gestion_capa_action_1" model="qualite_gestion_capa_action">
+      <field name="capa_id" ref="demo_qualite_gestion_capa_capa_1"/>
+      <field name="name">New</field>
+      <field name="action_type">corrective</field>
+      <field name="description">Demo Action 1</field>
+      <field name="responsible_id" ref="base.user_admin"/>
+      <field name="planned_date">2026-01-15</field>
+      <field name="completed_date">2026-01-15</field>
+      <field name="progress">0</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_qualite_gestion_capa_verification_1" model="qualite_gestion_capa_verification">
+      <field name="capa_id" ref="demo_qualite_gestion_capa_capa_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="method">data_review</field>
+      <field name="sample_size">30</field>
+      <field name="recurrence_observed">True</field>
+      <field name="result">effective</field>
+      <field name="score_before">0.0</field>
+      <field name="score_after">0.0</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_logistique_gestion_transporteurs_carrier_1" model="logistique_gestion_transporteurs_carrier">
+      <field name="name">New</field>
+      <field name="carrier_name">Demo Carrier Name 1</field>
+      <field name="contact_name">Demo Contact Name 1</field>
+      <field name="phone">Demo Phone 1</field>
+      <field name="email">Demo Email 1</field>
+      <field name="mode">road</field>
+      <field name="active_contract">True</field>
+      <field name="on_time_target_pct">95.0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_logistique_gestion_transporteurs_shipment_1" model="logistique_gestion_transporteurs_shipment">
+      <field name="carrier_id" ref="demo_logistique_gestion_transporteurs_carrier_1"/>
+      <field name="name">New</field>
+      <field name="origin">Demo Origin 1</field>
+      <field name="destination">Demo Destination 1</field>
+      <field name="planned_delivery_date">2026-01-15</field>
+      <field name="actual_delivery_date">2026-01-15</field>
+      <field name="cost">10.0</field>
+      <field name="incident_note">Demo Incident Note 1</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>
