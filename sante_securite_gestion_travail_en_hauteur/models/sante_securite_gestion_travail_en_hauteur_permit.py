@@ -7,7 +7,7 @@ class SanteSecuriteGestionTravailEnHauteurPermit(models.Model):
     _name = 'sante_securite_gestion_travail_en_hauteur_permit'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Height Work Permit'
-    _order = 'work_date desc, name'
+    _order = 'work_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('authorized', 'Authorized'), ('in_progress', 'In Progress'), ('closed', 'Closed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

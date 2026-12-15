@@ -7,7 +7,7 @@ class EnvironnementGestionEfficaciteEnergetiqueMeasure(models.Model):
     _name = 'environnement_gestion_efficacite_energetique_measure'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Energy Measure'
-    _order = 'measure_date desc, name'
+    _order = 'measure_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class QualiteGestionCapaVerification(models.Model):
     _name = 'qualite_gestion_capa_verification'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Effectiveness Verification'
-    _order = 'verification_date desc, name'
+    _order = 'verification_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Planned'), ('done', 'Verified'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

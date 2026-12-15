@@ -7,7 +7,7 @@ class LogistiqueGestionTransporteursShipment(models.Model):
     _name = 'logistique_gestion_transporteurs_shipment'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Carrier Shipment'
-    _order = 'shipment_date desc, name'
+    _order = 'shipment_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('in_transit', 'In Transit'), ('delivered', 'Delivered'), ('incident', 'Incident'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class MaintenanceGestionInterventionsWorklog(models.Model):
     _name = 'maintenance_gestion_interventions_worklog'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Intervention Worklog'
-    _order = 'work_date desc, name'
+    _order = 'work_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('done', 'Done')], string='Status', default='draft', tracking=True, copy=False)
 

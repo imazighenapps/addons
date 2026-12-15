@@ -7,7 +7,7 @@ class EnergieGestionFluidesFrigogenesIntervention(models.Model):
     _name = 'energie_gestion_fluides_frigogenes_intervention'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Refrigerant Intervention'
-    _order = 'intervention_date desc, name'
+    _order = 'intervention_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

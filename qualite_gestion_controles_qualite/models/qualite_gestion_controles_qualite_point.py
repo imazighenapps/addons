@@ -7,7 +7,7 @@ class QualiteGestionControlesQualitePoint(models.Model):
     _name = 'qualite_gestion_controles_qualite_point'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Control Point'
-    _order = 'plan_id, characteristic'
+    _order = 'plan_id,  characteristic'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Active'), ('done', 'Retired'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

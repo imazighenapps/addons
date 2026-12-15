@@ -7,7 +7,7 @@ class QualiteGestionNonConformitesClosure(models.Model):
     _name = 'qualite_gestion_non_conformites_closure'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Non-Conformity Closure'
-    _order = 'closure_date desc, name'
+    _order = 'closure_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Pending Review'), ('done', 'Closed'), ('cancelled', 'Reopened')], string='Status', default='draft', tracking=True, copy=False)
 

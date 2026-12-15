@@ -7,7 +7,7 @@ class QualiteGestionEchantillonnageSample(models.Model):
     _name = 'qualite_gestion_echantillonnage_sample'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Sample Withdrawal'
-    _order = 'withdrawal_datetime desc, name'
+    _order = 'withdrawal_datetime desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Withdrawn'), ('done', 'Analysed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class MaintenanceGestionMaintenancePredictivesReading(models.Model):
     _name = 'maintenance_gestion_maintenance_predictives_reading'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Sensor Reading'
-    _order = 'reading_datetime desc, name'
+    _order = 'reading_datetime desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('normal', 'Normal'), ('warning', 'Warning'), ('critical', 'Critical')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class EnergieGestionAirComprimeLeakSurvey(models.Model):
     _name = 'energie_gestion_air_comprime_leak_survey'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Leak Survey'
-    _order = 'survey_date desc, name'
+    _order = 'survey_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('in_progress', 'In Progress'), ('completed', 'Completed'), ('verified', 'Verified')], string='Status', default='draft', tracking=True, copy=False)
 

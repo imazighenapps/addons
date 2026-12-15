@@ -7,7 +7,7 @@ class SanteSecuriteGestionProduitsChimiquesExposure(models.Model):
     _name = 'sante_securite_gestion_produits_chimiques_exposure'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Exposure Record'
-    _order = 'assessment_date desc, name'
+    _order = 'assessment_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('assessed', 'Assessed'), ('controlled', 'Controlled')], string='Status', default='draft', tracking=True, copy=False)
 

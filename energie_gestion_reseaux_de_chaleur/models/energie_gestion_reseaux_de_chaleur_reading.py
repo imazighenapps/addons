@@ -7,7 +7,7 @@ class EnergieGestionReseauxDeChaleurReading(models.Model):
     _name = 'energie_gestion_reseaux_de_chaleur_reading'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Heat Energy Reading'
-    _order = 'reading_date desc, name'
+    _order = 'reading_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated')], string='Status', default='draft', tracking=True, copy=False)
 

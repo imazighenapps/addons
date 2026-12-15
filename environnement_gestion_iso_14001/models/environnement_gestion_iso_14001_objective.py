@@ -7,7 +7,7 @@ class EnvironnementGestionIso14001Objective(models.Model):
     _name = 'environnement_gestion_iso_14001_objective'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'EMS Objective'
-    _order = 'target_date desc, name'
+    _order = 'target_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('in_progress', 'In Progress'), ('achieved', 'Achieved'), ('missed', 'Missed')], string='Status', default='draft', tracking=True, copy=False)
 

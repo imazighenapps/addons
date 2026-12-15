@@ -7,7 +7,7 @@ class EnergieGestionPanneauxSolairesCleaning(models.Model):
     _name = 'energie_gestion_panneaux_solaires_cleaning'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Panel Cleaning'
-    _order = 'planned_date desc, name'
+    _order = 'planned_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

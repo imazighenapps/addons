@@ -7,7 +7,7 @@ class LogistiqueGestionChaineDuFroidReading(models.Model):
     _name = 'logistique_gestion_chaine_du_froid_reading'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Temperature Reading'
-    _order = 'reading_datetime desc, name'
+    _order = 'reading_datetime desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated'), ('excursion', 'Excursion')], string='Status', default='draft', tracking=True, copy=False)
 

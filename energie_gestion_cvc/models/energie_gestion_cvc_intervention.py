@@ -7,7 +7,7 @@ class EnergieGestionCvcIntervention(models.Model):
     _name = 'energie_gestion_cvc_intervention'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'HVAC Intervention'
-    _order = 'intervention_date desc, name'
+    _order = 'intervention_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

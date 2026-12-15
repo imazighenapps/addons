@@ -7,7 +7,7 @@ class LogistiqueGestionQuaisBooking(models.Model):
     _name = 'logistique_gestion_quais_booking'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Dock Booking'
-    _order = 'start_datetime desc, name'
+    _order = 'start_datetime desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('in_progress', 'In Progress'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

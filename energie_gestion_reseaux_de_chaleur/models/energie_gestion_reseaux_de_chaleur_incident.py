@@ -7,7 +7,7 @@ class EnergieGestionReseauxDeChaleurIncident(models.Model):
     _name = 'energie_gestion_reseaux_de_chaleur_incident'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Network Incident'
-    _order = 'incident_date desc, name'
+    _order = 'incident_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('open', 'Open'), ('resolved', 'Resolved'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

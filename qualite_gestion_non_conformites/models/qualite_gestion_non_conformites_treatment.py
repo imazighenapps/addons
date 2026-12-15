@@ -7,7 +7,7 @@ class QualiteGestionNonConformitesTreatment(models.Model):
     _name = 'qualite_gestion_non_conformites_treatment'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Non-Conformity Treatment'
-    _order = 'decision_date, name'
+    _order = 'decision_date,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Planned'), ('done', 'Applied'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

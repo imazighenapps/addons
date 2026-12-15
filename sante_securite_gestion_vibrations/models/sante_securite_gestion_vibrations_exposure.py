@@ -7,7 +7,7 @@ class SanteSecuriteGestionVibrationsExposure(models.Model):
     _name = 'sante_securite_gestion_vibrations_exposure'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Vibration Exposure'
-    _order = 'assessment_date desc, name'
+    _order = 'assessment_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('assessed', 'Assessed')], string='Status', default='draft', tracking=True, copy=False)
 

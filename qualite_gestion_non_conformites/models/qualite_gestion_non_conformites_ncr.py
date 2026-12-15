@@ -7,7 +7,7 @@ class QualiteGestionNonConformitesNcr(models.Model):
     _name = 'qualite_gestion_non_conformites_ncr'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Non-Conformity'
-    _order = 'detection_date desc, name'
+    _order = 'detection_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Open'), ('done', 'Closed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class SanteSecuriteGestionEpiIssue(models.Model):
     _name = 'sante_securite_gestion_epi_issue'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'PPE Issuance'
-    _order = 'issue_date desc, name'
+    _order = 'issue_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('issued', 'Issued'), ('returned', 'Returned'), ('expired', 'Expired')], string='Status', default='draft', tracking=True, copy=False)
 
