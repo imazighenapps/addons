@@ -29,7 +29,6 @@ All amounts are excl. tax; taxes are completed by accounting before
 posting. Multi-company, role-based access, demo data included.
 ''',
     'author': 'Farid SLIMANI',
-    'website': 'https://apps.odoo.com/apps/modules/browse?author=Farid%20SLIMANI',
     'support': 'imazighenapps@gmail.com',
     'category': 'Services',
     'license': 'OPL-1',

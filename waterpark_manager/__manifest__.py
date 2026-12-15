@@ -23,7 +23,6 @@ No hard-coded safety or water-quality standard: checklists and thresholds
 are fully configurable. Demo thresholds are fictional examples.
 """,
     'author': 'Farid SLIMANI',
-    'website': 'https://apps.odoo.com/apps/modules/browse?author=Farid%20SLIMANI',
     'support': 'imazighenapps@gmail.com',
     'category': 'Services',
     'license': 'OPL-1',
