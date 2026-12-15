@@ -28,17 +28,7 @@ are fully configurable. Demo thresholds are fictional examples.
     'license': 'OPL-1',
     'price': 119.0,
     'currency': 'EUR',
-    'images': [
-        'static/description/screenshot_01_dashboard.png',
-        'static/description/screenshot_02_attractions.png',
-        'static/description/screenshot_03_attraction.png',
-        'static/description/screenshot_04_checklists.png',
-        'static/description/screenshot_05_execution.png',
-        'static/description/screenshot_06_checklist_pdf.png',
-        'static/description/screenshot_07_water_tests.png',
-        'static/description/screenshot_08_daily_closure.png',
-        'static/description/screenshot_09_daily_page_pdf.png',
-    ],
+    'images': ['static/description/banner.png'],
     'depends': [
         'base',
         'mail',
