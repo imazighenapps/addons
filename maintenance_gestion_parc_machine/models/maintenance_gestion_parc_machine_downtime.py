@@ -7,7 +7,7 @@ class MaintenanceGestionParcMachineDowntime(models.Model):
     _name = 'maintenance_gestion_parc_machine_downtime'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Machine Downtime'
-    _order = 'start_datetime desc, name'
+    _order = 'start_datetime desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('open', 'Open'), ('closed', 'Closed')], string='Status', default='draft', tracking=True, copy=False)
 

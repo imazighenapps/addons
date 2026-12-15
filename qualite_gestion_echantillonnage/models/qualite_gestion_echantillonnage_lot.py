@@ -7,7 +7,7 @@ class QualiteGestionEchantillonnageLot(models.Model):
     _name = 'qualite_gestion_echantillonnage_lot'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Received Lot'
-    _order = 'receipt_date desc, name'
+    _order = 'receipt_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'In Inspection'), ('done', 'Released'), ('cancelled', 'Rejected')], string='Status', default='draft', tracking=True, copy=False)
 

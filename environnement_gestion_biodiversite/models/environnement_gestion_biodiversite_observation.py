@@ -7,7 +7,7 @@ class EnvironnementGestionBiodiversiteObservation(models.Model):
     _name = 'environnement_gestion_biodiversite_observation'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Species Observation'
-    _order = 'observation_date desc, name'
+    _order = 'observation_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated')], string='Status', default='draft', tracking=True, copy=False)
 

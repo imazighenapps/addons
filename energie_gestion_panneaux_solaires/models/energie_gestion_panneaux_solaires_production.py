@@ -7,7 +7,7 @@ class EnergieGestionPanneauxSolairesProduction(models.Model):
     _name = 'energie_gestion_panneaux_solaires_production'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Production Reading'
-    _order = 'reading_date desc, name'
+    _order = 'reading_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated'), ('disputed', 'Disputed')], string='Status', default='draft', tracking=True, copy=False)
 

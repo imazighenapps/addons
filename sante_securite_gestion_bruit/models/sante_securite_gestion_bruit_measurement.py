@@ -7,7 +7,7 @@ class SanteSecuriteGestionBruitMeasurement(models.Model):
     _name = 'sante_securite_gestion_bruit_measurement'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Noise Measurement'
-    _order = 'measurement_date desc, name'
+    _order = 'measurement_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated')], string='Status', default='draft', tracking=True, copy=False)
 

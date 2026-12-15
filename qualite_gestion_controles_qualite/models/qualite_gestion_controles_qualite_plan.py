@@ -7,7 +7,7 @@ class QualiteGestionControlesQualitePlan(models.Model):
     _name = 'qualite_gestion_controles_qualite_plan'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Control Plan'
-    _order = 'product_reference, name'
+    _order = 'product_reference,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Active'), ('done', 'Obsolete'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class QualiteGestionEchantillonnagePlan(models.Model):
     _name = 'qualite_gestion_echantillonnage_plan'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Sampling Plan'
-    _order = 'aql, name'
+    _order = 'aql,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Active'), ('done', 'Superseded'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

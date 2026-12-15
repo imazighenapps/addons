@@ -7,7 +7,7 @@ class LogistiqueGestionSlottingRelocation(models.Model):
     _name = 'logistique_gestion_slotting_relocation'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Relocation Task'
-    _order = 'planned_date desc, name'
+    _order = 'planned_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

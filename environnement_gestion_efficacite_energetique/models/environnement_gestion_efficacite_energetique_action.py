@@ -7,7 +7,7 @@ class EnvironnementGestionEfficaciteEnergetiqueAction(models.Model):
     _name = 'environnement_gestion_efficacite_energetique_action'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Efficiency Action'
-    _order = 'planned_date desc, name'
+    _order = 'planned_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('planned', 'Planned'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

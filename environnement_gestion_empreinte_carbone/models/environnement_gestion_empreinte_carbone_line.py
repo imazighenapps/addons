@@ -7,7 +7,7 @@ class EnvironnementGestionEmpreinteCarboneLine(models.Model):
     _name = 'environnement_gestion_empreinte_carbone_line'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Footprint Line'
-    _order = 'sequence, name'
+    _order = 'sequence,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('active', 'Active')], string='Status', default='draft', tracking=True, copy=False)
 

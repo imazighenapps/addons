@@ -7,7 +7,7 @@ class LogistiqueGestionBonsDeLivraisonLine(models.Model):
     _name = 'logistique_gestion_bons_de_livraison_line'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Delivery Line'
-    _order = 'sequence, name'
+    _order = 'sequence,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('ok', 'OK'), ('missing', 'Missing'), ('damaged', 'Damaged')], string='Status', default='draft', tracking=True, copy=False)
 

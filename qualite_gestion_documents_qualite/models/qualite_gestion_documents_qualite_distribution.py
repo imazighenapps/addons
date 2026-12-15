@@ -7,7 +7,7 @@ class QualiteGestionDocumentsQualiteDistribution(models.Model):
     _name = 'qualite_gestion_documents_qualite_distribution'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Document Distribution'
-    _order = 'distributed_on desc, name'
+    _order = 'distributed_on desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Issued'), ('done', 'Acknowledged'), ('cancelled', 'Withdrawn')], string='Status', default='draft', tracking=True, copy=False)
 

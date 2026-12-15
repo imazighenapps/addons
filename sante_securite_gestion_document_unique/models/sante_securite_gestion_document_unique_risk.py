@@ -7,7 +7,7 @@ class SanteSecuriteGestionDocumentUniqueRisk(models.Model):
     _name = 'sante_securite_gestion_document_unique_risk'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Risk Assessment'
-    _order = 'risk_score desc, name'
+    _order = 'risk_score desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('assessed', 'Assessed'), ('action_planned', 'Action Planned'), ('closed', 'Closed')], string='Status', default='draft', tracking=True, copy=False)
 

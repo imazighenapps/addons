@@ -7,7 +7,7 @@ class QualiteGestionIso9001Process(models.Model):
     _name = 'qualite_gestion_iso_9001_process'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'QMS Process'
-    _order = 'process_code, name'
+    _order = 'process_code,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Active'), ('done', 'Reviewed'), ('cancelled', 'Retired')], string='Status', default='draft', tracking=True, copy=False)
 

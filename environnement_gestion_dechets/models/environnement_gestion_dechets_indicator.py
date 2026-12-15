@@ -7,7 +7,7 @@ class EnvironnementGestionDechetsIndicator(models.Model):
     _name = 'environnement_gestion_dechets_indicator'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Waste Indicator'
-    _order = 'period desc, name'
+    _order = 'period desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('validated', 'Validated')], string='Status', default='draft', tracking=True, copy=False)
 

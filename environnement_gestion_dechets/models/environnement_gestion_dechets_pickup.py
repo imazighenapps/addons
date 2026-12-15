@@ -7,7 +7,7 @@ class EnvironnementGestionDechetsPickup(models.Model):
     _name = 'environnement_gestion_dechets_pickup'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Waste Pickup'
-    _order = 'pickup_date desc, name'
+    _order = 'pickup_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('scheduled', 'Scheduled'), ('collected', 'Collected'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

@@ -7,7 +7,7 @@ class MaintenanceGestionPiecesDeRechangeMovement(models.Model):
     _name = 'maintenance_gestion_pieces_de_rechange_movement'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Stock Movement'
-    _order = 'movement_date desc, name'
+    _order = 'movement_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('done', 'Done'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

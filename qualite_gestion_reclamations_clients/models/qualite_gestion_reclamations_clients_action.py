@@ -7,7 +7,7 @@ class QualiteGestionReclamationsClientsAction(models.Model):
     _name = 'qualite_gestion_reclamations_clients_action'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Complaint Action'
-    _order = 'planned_date, name'
+    _order = 'planned_date,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Planned'), ('done', 'Completed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

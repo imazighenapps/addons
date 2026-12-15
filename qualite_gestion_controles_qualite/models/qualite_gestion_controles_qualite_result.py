@@ -7,7 +7,7 @@ class QualiteGestionControlesQualiteResult(models.Model):
     _name = 'qualite_gestion_controles_qualite_result'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Control Result'
-    _order = 'control_date desc, name'
+    _order = 'control_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Recorded'), ('done', 'Validated'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

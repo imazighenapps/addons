@@ -7,7 +7,7 @@ class QualiteGestionReclamationsClientsSatisfaction(models.Model):
     _name = 'qualite_gestion_reclamations_clients_satisfaction'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Complaint Satisfaction Survey'
-    _order = 'survey_date desc, name'
+    _order = 'survey_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Sent'), ('done', 'Received'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 

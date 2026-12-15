@@ -7,7 +7,7 @@ class MaintenanceGestionLubrificationLog(models.Model):
     _name = 'maintenance_gestion_lubrification_log'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'Lubrication Log'
-    _order = 'date desc, name'
+    _order = 'date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('done', 'Done')], string='Status', default='draft', tracking=True, copy=False)
 

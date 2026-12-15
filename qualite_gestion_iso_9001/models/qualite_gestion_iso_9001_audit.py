@@ -7,7 +7,7 @@ class QualiteGestionIso9001Audit(models.Model):
     _name = 'qualite_gestion_iso_9001_audit'
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = 'QMS Internal Audit'
-    _order = 'audit_date desc, name'
+    _order = 'audit_date desc,  name'
 
     state = fields.Selection([('draft', 'Draft'), ('confirmed', 'Planned'), ('done', 'Performed'), ('cancelled', 'Cancelled')], string='Status', default='draft', tracking=True, copy=False)
 
