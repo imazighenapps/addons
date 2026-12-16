@@ -91,11 +91,11 @@ class MotorhomeUnit(models.Model):
 
     _unit_serial_company_unique = models.Constraint(
         'unique(company_id, serial_number)',
-        'Ce n° de série cellule existe déjà dans cette société.',
+        'This body serial number already exists in this company.',
     )
     _unit_vin_company_unique = models.Constraint(
         'unique(company_id, vin)',
-        'Ce VIN existe déjà dans cette société.',
+        'This VIN already exists in this company.',
     )
 
     # ------------------------------------------------------------------
@@ -159,23 +159,23 @@ class MotorhomeUnit(models.Model):
             serial_key = (company_id, serial)
             if serial_key in seen_serials:
                 raise ValidationError(_(
-                    'Ce n° de série cellule existe déjà dans cette '
-                    'société. (%s)', serial))
+                    'This body serial number already exists in this '
+                    'company. (%s)', serial))
             seen_serials.add(serial_key)
             if vin:
                 vin_key = (company_id, vin)
                 if vin_key in seen_vins:
                     raise ValidationError(_(
-                        'Ce VIN existe déjà dans cette société. (%s)', vin))
+                        'This VIN already exists in this company. (%s)', vin))
                 seen_vins.add(vin_key)
             if self._find_duplicate_code(company_id, 'serial_number',
                                          serial):
                 raise ValidationError(_(
-                    'Ce n° de série cellule existe déjà dans cette '
-                    'société. (%s)', serial))
+                    'This body serial number already exists in this '
+                    'company. (%s)', serial))
             if vin and self._find_duplicate_code(company_id, 'vin', vin):
                 raise ValidationError(_(
-                    'Ce VIN existe déjà dans cette société. (%s)', vin))
+                    'This VIN already exists in this company. (%s)', vin))
             # Defaults from the company only when the key is absent:
             # explicit values (even False/0) are never overwritten here;
             # 0 intervals are rejected by the check below.
@@ -220,8 +220,8 @@ class MotorhomeUnit(models.Model):
                 vals['serial_number'] = serial
                 if len(self) > 1:
                     raise ValidationError(_(
-                        'Ce n° de série cellule existe déjà dans cette '
-                        'société. (%s)', serial))
+                        'This body serial number already exists in this '
+                        'company. (%s)', serial))
             if 'vin' in vals:
                 vals['vin'] = self._normalize_code(vals.get('vin'))
             for record in self:
@@ -233,14 +233,14 @@ class MotorhomeUnit(models.Model):
                         company_id, 'serial_number', serial,
                         exclude_ids=self.ids):
                     raise ValidationError(_(
-                        'Ce n° de série cellule existe déjà dans cette '
-                        'société. (%s)', serial))
+                        'This body serial number already exists in this '
+                        'company. (%s)', serial))
                 vin = vals.get('vin', self._normalize_code(record.vin)) \
                     if 'vin' in vals else self._normalize_code(record.vin)
                 if vin and self._find_duplicate_code(
                         company_id, 'vin', vin, exclude_ids=self.ids):
                     raise ValidationError(_(
-                        'Ce VIN existe déjà dans cette société. (%s)', vin))
+                        'This VIN already exists in this company. (%s)', vin))
                 owner_id = vals.get('owner_id', record.owner_id.id)
                 if owner_id:
                     self._check_owner_company(owner_id, company_id)
@@ -275,14 +275,14 @@ class MotorhomeUnit(models.Model):
                     record.company_id.id, 'serial_number', serial,
                     exclude_ids=record.ids):
                 raise ValidationError(_(
-                    'Ce n° de série cellule existe déjà dans cette '
-                    'société. (%s)', serial))
+                    'This body serial number already exists in this '
+                    'company. (%s)', serial))
             vin = self._normalize_code(record.vin)
             if vin and self._find_duplicate_code(
                     record.company_id.id, 'vin', vin,
                     exclude_ids=record.ids):
                 raise ValidationError(_(
-                    'Ce VIN existe déjà dans cette société. (%s)', vin))
+                    'This VIN already exists in this company. (%s)', vin))
             if record.engine_interval_months <= 0:
                 raise ValidationError(_(
                     'The engine interval must be greater than 0.'))
@@ -507,7 +507,7 @@ class MotorhomeUnit(models.Model):
             'activity_type_id': activity_type.id if activity_type else False,
             'res_model_id': model_record.id if model_record else False,
             'res_id': unit.id,
-            'summary': _('Relance révision annuelle'),
+            'summary': _('Annual service reminder'),
             'note': '<br/>'.join(note_lines),
             'date_deadline': today,
             'user_id': user.id if user else env.user.id,

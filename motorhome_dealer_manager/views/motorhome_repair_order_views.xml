@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Action déclarée AVANT les vues, y compris view_id du calendrier
-         référencé en %(xmlid)d (spec §4.3.7). -->
+    <!-- Action declared BEFORE views, including calendar view_id
+         referenced as %(xmlid)d (spec §4.3.7). -->
     <record id="action_motorhome_repair_order" model="ir.actions.act_window">
-        <field name="name">Ordres de réparation</field>
+        <field name="name">Repair Orders</field>
         <field name="res_model">motorhome.repair.order</field>
         <field name="view_mode">list,kanban,calendar,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez un ordre de réparation (révision annuelle, réparation, hivernage…).
+                Create a repair order (annual service, repair, winterization…).
             </p>
             <p>
-                Le devis doit être accepté avant le passage en atelier ; la checklist des zones ouvertes doit être complète pour terminer.
+                The quote must be accepted before workshop entry; the checklist of open zones must be complete to finish.
             </p>
         </field>
     </record>
@@ -20,7 +20,7 @@
         <field name="name">motorhome.repair.order.list</field>
         <field name="model">motorhome.repair.order</field>
         <field name="arch" type="xml">
-            <list string="Ordres de réparation">
+            <list string="Repair Orders">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="partner_id"/>
@@ -63,7 +63,7 @@
                                 </span>
                             </div>
                             <div>
-                                Unité :
+                                Unit :
                                 <field name="unit_id"/>
                             </div>
                             <div class="text-muted small">
@@ -89,7 +89,7 @@
         <field name="name">motorhome.repair.order.calendar</field>
         <field name="model">motorhome.repair.order</field>
         <field name="arch" type="xml">
-            <calendar string="Ordres de réparation" date_start="service_date"
+            <calendar string="Repair Orders" date_start="service_date"
                       date_stop="service_date" color="technician_id" mode="month"
                       quick_create="False"/>
         </field>
@@ -99,11 +99,11 @@
         <field name="name">motorhome.repair.order.form</field>
         <field name="model">motorhome.repair.order</field>
         <field name="arch" type="xml">
-            <form string="Ordre de réparation">
+            <form string="Repair Order">
                 <header>
                     <field name="state" widget="statusbar" options="{'clickable': false}"/>
                     <button name="action_accept_quote" type="object"
-                            string="Devis accepté" class="btn-primary"
+                            string="Quote Accepted" class="btn-primary"
                             invisible="state != 'draft'"/>
                     <button name="action_start_workshop" type="object"
                             string="Passer en atelier" class="btn-primary"
@@ -115,23 +115,23 @@
                             string="Terminer" class="btn-success"
                             invisible="state != 'checklist'"/>
                     <button name="action_create_invoice_draft" type="object"
-                            string="Facture brouillon" class="btn-primary"
+                            string="Facture draft" class="btn-primary"
                             invisible="state != 'done'"/>
                     <button name="action_cancel" type="object"
-                            string="Annuler" class="btn-danger"
-                            confirm="Confirmer l'annulation de cet ordre ?"
+                            string="Cancel" class="btn-danger"
+                            confirm="Confirm cancellation of this order?"
                             invisible="state in ('done', 'invoiced', 'cancelled')"/>
                     <button name="%(report_motorhome_repair_order)d" type="action"
-                            string="Ordre de réparation (PDF)" class="btn-secondary"
+                            string="Repair Order (PDF)" class="btn-secondary"
                             icon="fa-print"/>
                     <button name="%(report_motorhome_annual_attestation)d" type="action"
-                            string="Attestation annuelle (PDF)" class="btn-secondary"
+                            string="Annual Attestation (PDF)" class="btn-secondary"
                             icon="fa-file-text-o"
                             invisible="order_type != 'annual_service'"/>
-                    <!-- Bon gardiennage depuis l'ordre (spec §11.3) : non ajouté ici.
-                         Il exige une méthode backend sur motorhome.repair.order
-                         imprimant le voucher du storage_contract_id lié
-                         (le rapport est sur le contrat) ; à ajouter côté backend. -->
+                    <!-- Storage voucher from order (spec §11.3): not added here.
+                         It requires a backend method on motorhome.repair.order
+                         printing the voucher of the linked storage_contract_id
+                         (the report is on the contract); to be added on backend side. -->
                 </header>
                 <sheet>
                     <field name="currency_id" invisible="1"/>
@@ -142,7 +142,7 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Unité et client">
+                        <group string="Unit &amp; Customer">
                             <field name="unit_id"/>
                             <field name="partner_id" readonly="1"/>
                             <field name="storage_contract_id"
@@ -159,7 +159,7 @@
                         <page string="Zones" name="zones">
                             <group>
                                 <field name="opened_zone_count" readonly="1" string="Zones ouvertes"/>
-                                <field name="completed_zone_count" readonly="1" string="Zones complétées"/>
+                                <field name="completed_zone_count" readonly="1" string="Zones Completed"/>
                             </group>
                             <field name="zone_ids" readonly="state in ('done', 'invoiced', 'cancelled')">
                                 <list string="Zones d'intervention" editable="bottom">
@@ -169,10 +169,10 @@
                                     <field name="checklist_template_id" optional="show"/>
                                     <field name="checklist_completed" readonly="1"/>
                                     <button name="action_generate_from_template" type="object"
-                                            icon="fa-magic" title="Générer la checklist depuis le modèle"
+                                            icon="fa-magic" title="Generate checklist from template"
                                             invisible="checklist_completed"/>
                                     <field name="result_line_ids">
-                                        <list string="Résultats de checklist" editable="bottom">
+                                        <list string="Checklist Results" editable="bottom">
                                             <field name="sequence" widget="handle"/>
                                             <field name="item_name"/>
                                             <field name="is_required"/>
@@ -183,9 +183,9 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Pièces &amp; main-d'œuvre" name="lignes">
+                        <page string="Parts &amp; Labor" name="lignes">
                             <field name="line_ids" readonly="state in ('done', 'invoiced', 'cancelled')">
-                                <list string="Pièces et main-d'œuvre" editable="bottom">
+                                <list string="Parts &amp; Labor" editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="line_type"/>
                                     <field name="product_id" optional="show"/>
@@ -201,12 +201,12 @@
                                 <field name="amount_total" readonly="1"/>
                             </group>
                             <p class="text-muted">
-                                Montants HT — taxes à compléter par la comptabilité avant postage de la facture brouillon.
+                                Untaxed amounts — taxes to be completed by accounting before posting de la facture draft.
                             </p>
                         </page>
-                        <page string="Garanties &amp; facturation" name="garanties_facturation">
+                        <page string="Warranties &amp; facturation" name="garanties_facturation">
                             <group>
-                                <group string="Devis accepté">
+                                <group string="Quote Accepted">
                                     <field name="quote_accepted_by"/>
                                     <field name="quote_accepted_date" readonly="1"/>
                                     <field name="date_done" readonly="1"/>
@@ -217,7 +217,7 @@
                                 </group>
                             </group>
                             <field name="warranty_claim_ids" readonly="1">
-                                <list string="Réclamations garantie liées">
+                                <list string="Linked Warranty Claims">
                                     <field name="name"/>
                                     <field name="manufacturer_ref" optional="hide"/>
                                     <field name="state" widget="badge"/>
@@ -240,7 +240,7 @@
         <field name="name">motorhome.repair.order.search</field>
         <field name="model">motorhome.repair.order</field>
         <field name="arch" type="xml">
-            <search string="Ordres de réparation">
+            <search string="Repair Orders">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="partner_id"/>
@@ -252,15 +252,15 @@
                         domain="[('zone_ids.zone_type', '=', 'engine'), ('zone_ids.is_open', '=', True)]"/>
                 <filter name="f_habitation_zone" string="Zone cellule ouverte"
                         domain="[('zone_ids.zone_type', '=', 'habitation'), ('zone_ids.is_open', '=', True)]"/>
-                <filter name="f_draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
+                <filter name="f_draft" string="Drafts" domain="[('state', '=', 'draft')]"/>
                 <filter name="f_in_workshop" string="En atelier" domain="[('state', '=', 'in_workshop')]"/>
                 <filter name="f_checklist" string="Checklist zones" domain="[('state', '=', 'checklist')]"/>
-                <filter name="f_done" string="Terminés" domain="[('state', '=', 'done')]"/>
-                <filter name="f_annual" string="Révisions annuelles" domain="[('order_type', '=', 'annual_service')]"/>
-                    <filter name="g_state" string="État" context="{'group_by': 'state'}"/>
+                <filter name="f_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="f_annual" string="Annual Services" domain="[('order_type', '=', 'annual_service')]"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="g_type" string="Type" context="{'group_by': 'order_type'}"/>
                     <filter name="g_technician" string="Technicien" context="{'group_by': 'technician_id'}"/>
-                    <filter name="g_unit" string="Unité" context="{'group_by': 'unit_id'}"/>
+                    <filter name="g_unit" string="Unit" context="{'group_by': 'unit_id'}"/>
                 
             </search>
         </field>

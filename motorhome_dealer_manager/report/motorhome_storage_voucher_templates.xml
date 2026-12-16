@@ -27,23 +27,23 @@
                     <!-- (2) Contract -->
                     <h4>Contrat N° <span t-field="o.name"/></h4>
                     <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="width: 25%;"><strong>N° de série cellule</strong></td><td><span t-field="o.unit_id.serial_number"/></td>
+                        <tr><td style="width: 25%;"><strong>Body Serial No.</strong></td><td><span t-field="o.unit_id.serial_number"/></td>
                             <td style="width: 25%;"><strong>VIN</strong></td><td><span t-field="o.unit_id.vin"/></td></tr>
-                        <tr><td><strong>Marque / modèle</strong></td><td><span t-field="o.unit_id.manufacturer"/> <span t-field="o.unit_id.model_name"/></td>
-                            <td><strong>Propriétaire</strong></td><td><span t-field="o.partner_id"/></td></tr>
+                        <tr><td><strong>Make / model</strong></td><td><span t-field="o.unit_id.manufacturer"/> <span t-field="o.unit_id.model_name"/></td>
+                            <td><strong>Owner</strong></td><td><span t-field="o.partner_id"/></td></tr>
                         <tr><td><strong>Emplacement parc</strong></td><td><span t-field="o.yard_location_id"/></td>
-                            <td><strong>État du contrat</strong></td><td><span t-field="o.state"/></td></tr>
-                        <tr><td><strong>Début</strong></td><td><span t-field="o.start_date"/></td>
+                            <td><strong>Status du contrat</strong></td><td><span t-field="o.state"/></td></tr>
+                        <tr><td><strong>Start</strong></td><td><span t-field="o.start_date"/></td>
                             <td><strong>Fin</strong></td><td><span t-field="o.end_date"/></td></tr>
                         <tr><td><strong>Prix mensuel de gardiennage</strong></td><td><span t-field="o.monthly_price"/></td>
-                            <td><strong>Montants HT — taxes à compléter par la comptabilité avant postage</strong></td><td></td></tr>
+                            <td><strong>Untaxed amounts — taxes to be completed by accounting before posting</strong></td><td></td></tr>
                     </table>
 
                     <!-- (3) Tasks of the requested type -->
-                    <h4>Tâches</h4>
+                    <h4>Tasks</h4>
                     <table style="width: 100%; border-collapse: collapse;">
                         <tr style="background-color: #eeeeee;">
-                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Tâche</th>
+                            <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Task</th>
                             <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Type</th>
                             <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Fait</th>
                             <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Date</th>
@@ -70,7 +70,7 @@
                         </t>
                     </t>
                     <t t-if="not month_invoice_found">
-                        <div>aucune facture générée pour ce mois</div>
+                        <div>no invoice generated for this month</div>
                     </t>
 
                     <!-- (5) Signatures -->

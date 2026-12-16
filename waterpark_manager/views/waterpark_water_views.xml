@@ -2,25 +2,25 @@
 <odoo>
     <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
     <record id="action_waterpark_water_parameter" model="ir.actions.act_window">
-        <field name="name">Paramètres d'eau</field>
+        <field name="name">Water Parameters</field>
         <field name="res_model">waterpark.water.parameter</field>
         <field name="view_mode">list,form</field>
         <field name="target">current</field>
     </record>
     <record id="action_waterpark_water_test" model="ir.actions.act_window">
-        <field name="name">Qualité de l'eau</field>
+        <field name="name">Water Quality</field>
         <field name="res_model">waterpark.water.test</field>
         <field name="view_mode">list,form</field>
         <field name="target">current</field>
     </record>
 
-    <!-- ===================== Paramètre d'eau ===================== -->
+    <!-- ===================== Water Parameter ===================== -->
 
     <record id="view_waterpark_water_parameter_list" model="ir.ui.view">
         <field name="name">waterpark.water.parameter.list</field>
         <field name="model">waterpark.water.parameter</field>
         <field name="arch" type="xml">
-            <list string="Paramètres d'eau">
+            <list string="Water Parameters">
                 <field name="sequence"/>
                 <field name="code"/>
                 <field name="name"/>
@@ -36,10 +36,10 @@
         <field name="name">waterpark.water.parameter.form</field>
         <field name="model">waterpark.water.parameter</field>
         <field name="arch" type="xml">
-            <form string="Paramètre d'eau">
+            <form string="Water Parameter">
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" string="Nom"/>
+                        <label for="name" string="Name"/>
                         <h1><field name="name"/></h1>
                     </div>
                     <group col="2">
@@ -53,7 +53,7 @@
                                help="Seuil haut configurable. Vide = pas de seuil haut."/>
                         <field name="company_id" groups="base.group_multi_company"/>
                     </group>
-                    <field name="description" placeholder="Méthode de mesure libre"/>
+                    <field name="description" placeholder="Free measurement method"/>
                 </sheet>
             </form>
         </field>
@@ -63,7 +63,7 @@
         <field name="name">waterpark.water.parameter.search</field>
         <field name="model">waterpark.water.parameter</field>
         <field name="arch" type="xml">
-            <search string="Paramètres d'eau">
+            <search string="Water Parameters">
                 <field name="name"/>
                 <field name="code"/>
                 <filter string="Actifs" name="filter_active" domain="[('is_active','=',True)]"/>
@@ -78,7 +78,7 @@
         <field name="name">waterpark.water.test.list</field>
         <field name="model">waterpark.water.test</field>
         <field name="arch" type="xml">
-            <list string="Tests d'eau" decoration-danger="is_out_of_range">
+            <list string="Water Tests" decoration-danger="is_out_of_range">
                 <field name="test_date"/>
                 <field name="name"/>
                 <field name="attraction_id"/>
@@ -97,9 +97,9 @@
         <field name="arch" type="xml">
             <form string="Test d'eau">
                 <header>
-                    <button name="action_confirm_test" type="object" string="Confirmer le test"
+                    <button name="action_confirm_test" type="object" string="Confirm Test"
                             class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_reopen_to_draft" type="object" string="Rouvrir en brouillon"
+                    <button name="action_reopen_to_draft" type="object" string="Rouvrir en draft"
                             groups="waterpark_manager.group_waterpark_manager"
                             invisible="state != 'confirmed'"/>
                     <field name="state" widget="statusbar" readonly="1"
@@ -118,10 +118,10 @@
                         <field name="is_out_of_range" readonly="1"/>
                         <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                     </group>
-                    <field name="notes" placeholder="Observations éventuelles"/>
+                    <field name="notes" placeholder="Optional observations"/>
                     <div class="text-muted mt-2">
-                        Les seuils affichés sont figés à la saisie de chaque ligne.
-                        Un résultat hors seuil reste visible en brouillon comme confirmé :
+                        Thresholds shown are frozen at each line entry.
+                        An out-of-threshold result remains visible in draft as confirmed:
                         le re-test se fait par un nouveau test.
                     </div>
                     <field name="line_ids" nolabel="1" readonly="state != 'draft'">
@@ -144,11 +144,11 @@
         <field name="name">waterpark.water.test.search</field>
         <field name="model">waterpark.water.test</field>
         <field name="arch" type="xml">
-            <search string="Tests d'eau">
+            <search string="Water Tests">
                 <field name="name"/>
                 <field name="attraction_id"/>
-                <filter string="Brouillons" name="filter_draft" domain="[('state','=','draft')]"/>
-                <filter string="Confirmés" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
+                <filter string="Drafts" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Confirmed" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
                 <separator/>
                 <filter string="Hors seuil" name="filter_out_of_range" domain="[('line_ids.result','=','out_of_range')]"/>
                     <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>

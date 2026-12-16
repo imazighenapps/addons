@@ -595,10 +595,10 @@ class TestMotorhomeDealerManager(TransactionCase):
         self.assertIn('AT17 seal', html)
         attestation_html = self._render_html(
             actions[report_names[1]], order.ids)
-        self.assertIn('Attestation de révision annuelle',
+        self.assertIn('Annual Service Attestation',
                       attestation_html)
         self.assertIn('MH check item', attestation_html)
-        self.assertIn('Prochaines échéances', attestation_html)
+        self.assertIn('Next Due Dates', attestation_html)
         self.assertIn('AT17-UNIT', attestation_html)
         yard = self._make_yard('MH-AT17-01')
         contract = self._make_contract(unit, yard=yard)

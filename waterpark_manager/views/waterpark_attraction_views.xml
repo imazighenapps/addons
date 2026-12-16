@@ -10,7 +10,7 @@
 
     <!-- ===================== Attraction / bassin ===================== -->
 
-    <!-- Kanban groupé par statut opérationnel -->
+    <!-- Kanban grouped by operational status -->
     <record id="view_waterpark_attraction_kanban" model="ir.ui.view">
         <field name="name">waterpark.attraction.kanban</field>
         <field name="model">waterpark.attraction</field>
@@ -78,20 +78,20 @@
                         </button>
                         <button name="action_open_water_tests" type="object"
                                 class="oe_stat_button" icon="fa-tint">
-                            <field name="water_test_count" widget="statinfo" string="Tests d'eau"/>
+                            <field name="water_test_count" widget="statinfo" string="Water Tests"/>
                         </button>
                         <button name="action_open_incidents" type="object"
                                 class="oe_stat_button" icon="fa-exclamation-triangle">
-                            <field name="open_incident_count" widget="statinfo" string="Incidents ouverts"/>
+                            <field name="open_incident_count" widget="statinfo" string="Open Incidents"/>
                         </button>
                         <button name="action_open_maintenance_orders" type="object"
                                 class="oe_stat_button" icon="fa-wrench">
-                            <field name="open_maintenance_count" widget="statinfo" string="Maintenances ouvertes"/>
+                            <field name="open_maintenance_count" widget="statinfo" string="Open Maintenance"/>
                         </button>
                     </div>
                     <widget name="web_ribbon" title="Inactif" bg_color="bg-danger" invisible="is_active"/>
                     <div class="oe_title">
-                        <label for="name" string="Nom"/>
+                        <label for="name" string="Name"/>
                         <h1><field name="name"/></h1>
                     </div>
                     <group col="2">
@@ -101,7 +101,7 @@
                             <field name="zone"/>
                             <field name="responsible_id"/>
                         </group>
-                        <group string="Exploitation">
+                        <group string="Operation">
                             <field name="operational_status"/>
                             <field name="is_active"/>
                             <field name="expected_open_time" widget="float_time"/>
@@ -109,8 +109,8 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Informations" name="informations">
-                            <field name="description" nolabel="1" placeholder="Fiche technique libre (dimensions, équipement, consignes particulières)"/>
+                        <page string="Information" name="informations">
+                            <field name="description" nolabel="1" placeholder="Free technical sheet (dimensions, equipment, special instructions)"/>
                         </page>
                         <page string="Checklists" name="checklists">
                             <field name="execution_ids" nolabel="1" readonly="1">

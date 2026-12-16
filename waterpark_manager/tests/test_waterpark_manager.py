@@ -701,7 +701,7 @@ class TestWaterparkManager(TransactionCase):
             "waterpark.checklist.execution"
         ].action_alert_missing_checklists()
         self.assertGreaterEqual(created, 1)
-        summary = "Checklist d'ouverture non exécutée — %s" % attraction.name
+        summary = "Opening checklist not executed — %s" % attraction.name
         activity = self.env["mail.activity"].search(
             [
                 ("res_model", "=", "waterpark.checklist.execution"),
@@ -725,7 +725,7 @@ class TestWaterparkManager(TransactionCase):
         )
         created = self.env["waterpark.water.test"].action_alert_water_retests()
         self.assertGreaterEqual(created, 1)
-        summary = "Eau hors seuil non re-testée — %s — %s" % (
+        summary = "Out-of-threshold water not re-tested — %s — %s" % (
             basin.name,
             parameter.name,
         )

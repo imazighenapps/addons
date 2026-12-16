@@ -228,7 +228,7 @@ class WaterparkWaterTest(models.Model):
             )
             test = self.browse(group["test_id"])
             summary = _(
-                "Eau hors seuil non re-testée — %s — %s"
+                "Out-of-threshold water not re-tested — %s — %s"
             ) % (attraction.name, parameter.name)
             existing = self.env["mail.activity"].search_count(
                 [

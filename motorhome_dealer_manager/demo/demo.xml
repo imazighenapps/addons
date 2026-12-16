@@ -21,34 +21,34 @@
         <field name="company_id" eval="ref('base.main_company')"/>
     </record>
     <record id="demo_partner_karim_lefevre" model="res.partner">
-        <field name="name">Karim Lefèvre</field>
+        <field name="name">Karim Lefevre</field>
         <field name="company_id" eval="ref('base.main_company')"/>
     </record>
 
     <!-- Checklist templates -->
     <record id="demo_checklist_engine" model="motorhome.checklist.template">
-        <field name="name">Révision moteur</field>
+        <field name="name">Engine Service</field>
         <field name="scope">engine</field>
         <field name="company_id" eval="ref('base.main_company')"/>
-        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Vidange moteur et filtres', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Contrôle freins', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Contrôle pneus', 'is_required': True})]"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Vidange moteur et filtres', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Check freins', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Check pneus', 'is_required': True})]"/>
     </record>
     <record id="demo_checklist_habitation" model="motorhome.checklist.template">
-        <field name="name">Révision cellule</field>
+        <field name="name">Body Service</field>
         <field name="scope">habitation</field>
         <field name="company_id" eval="ref('base.main_company')"/>
-        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Étanchéité toit et baies', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Circuit eau potable', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Installation gaz', 'is_required': True}), (0, 0, {'sequence': 40, 'name': 'Électricité 12/230 V', 'is_required': True})]"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Roof and window sealing', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Fresh water circuit', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Installation gaz', 'is_required': True}), (0, 0, {'sequence': 40, 'name': 'Électricité 12/230 V', 'is_required': True})]"/>
     </record>
     <record id="demo_checklist_winterization" model="motorhome.checklist.template">
         <field name="name">Hivernage</field>
         <field name="scope">winterization</field>
         <field name="company_id" eval="ref('base.main_company')"/>
-        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Vidange eaux usées et propres', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Chauffe-eau vidé', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Batterie débranchée et chargée', 'is_required': True})]"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Drain grey and fresh water', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Water heater drained', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Batterie débranchée et chargée', 'is_required': True})]"/>
     </record>
     <record id="demo_checklist_recommissioning" model="motorhome.checklist.template">
         <field name="name">Remise en route</field>
         <field name="scope">recommissioning</field>
         <field name="company_id" eval="ref('base.main_company')"/>
-        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Circuit d’eau rempli et purgé', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Gaz rouvert et contrôlé', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Batterie rebranchée', 'is_required': True})]"/>
+        <field name="item_ids" eval="[(0, 0, {'sequence': 10, 'name': 'Water circuit filled and purged', 'is_required': True}), (0, 0, {'sequence': 20, 'name': 'Gas reopened and checked', 'is_required': True}), (0, 0, {'sequence': 30, 'name': 'Batterie rebranchée', 'is_required': True})]"/>
     </record>
 
     <!-- U1: sold 340 days ago; next habitation due in ~25-26 days, so it
@@ -116,8 +116,8 @@
         <field name="quote_accepted_by">Sophie Bernard</field>
         <field name="quote_accepted_date" eval="datetime.now() - timedelta(days=5)"/>
         <field name="date_done" eval="datetime.now() - timedelta(days=5)"/>
-        <field name="zone_ids" eval="[(0, 0, {'zone_type': 'engine', 'sequence': 10, 'is_open': True, 'checklist_template_id': ref('demo_checklist_engine'), 'result_line_ids': [(0, 0, {'sequence': 10, 'item_name': 'Vidange moteur et filtres', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': 'Contrôle freins', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': 'Contrôle pneus', 'is_required': True, 'result': 'ok'})]}), (0, 0, {'zone_type': 'habitation', 'sequence': 20, 'is_open': True, 'checklist_template_id': ref('demo_checklist_habitation'), 'result_line_ids': [(0, 0, {'sequence': 10, 'item_name': 'Étanchéité toit et baies', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': 'Circuit eau potable', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': 'Installation gaz', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 40, 'item_name': 'Électricité 12/230 V', 'is_required': True, 'result': 'ok'})]})]"/>
-        <field name="line_ids" eval="[(0, 0, {'line_type': 'part', 'sequence': 10, 'description': 'Joint d’étanchéité', 'quantity': 1, 'price_unit': 45.0}), (0, 0, {'line_type': 'labor', 'sequence': 20, 'description': 'Main-d’œuvre révision annuelle', 'quantity': 2, 'price_unit': 60.0})]"/>
+        <field name="zone_ids" eval="[(0, 0, {'zone_type': 'engine', 'sequence': 10, 'is_open': True, 'checklist_template_id': ref('demo_checklist_engine'), 'result_line_ids': [(0, 0, {'sequence': 10, 'item_name': 'Vidange moteur et filtres', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': 'Check freins', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': 'Check pneus', 'is_required': True, 'result': 'ok'})]}), (0, 0, {'zone_type': 'habitation', 'sequence': 20, 'is_open': True, 'checklist_template_id': ref('demo_checklist_habitation'), 'result_line_ids': [(0, 0, {'sequence': 10, 'item_name': 'Roof and window sealing', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 20, 'item_name': 'Fresh water circuit', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 30, 'item_name': 'Installation gaz', 'is_required': True, 'result': 'ok'}), (0, 0, {'sequence': 40, 'item_name': 'Électricité 12/230 V', 'is_required': True, 'result': 'ok'})]})]"/>
+        <field name="line_ids" eval="[(0, 0, {'line_type': 'part', 'sequence': 10, 'description': 'Seal gasket', 'quantity': 1, 'price_unit': 45.0}), (0, 0, {'line_type': 'labor', 'sequence': 20, 'description': 'Labor révision annuelle', 'quantity': 2, 'price_unit': 60.0})]"/>
     </record>
 
     <!-- Demo warranty claim on U2 / its annual order -->
@@ -142,6 +142,6 @@
         <field name="start_date" eval="(datetime.now().replace(day=1)).date().isoformat()"/>
         <field name="monthly_price">85.0</field>
         <field name="service_product_id" ref="demo_product_storage_service"/>
-        <field name="task_line_ids" eval="[(0, 0, {'task_type': 'winterization', 'sequence': 10, 'name': 'Vidange eaux usées et propres', 'is_done': True, 'done_date': datetime.now().date().isoformat()}), (0, 0, {'task_type': 'winterization', 'sequence': 20, 'name': 'Chauffe-eau vidé', 'is_done': True, 'done_date': datetime.now().date().isoformat()}), (0, 0, {'task_type': 'winterization', 'sequence': 30, 'name': 'Batterie débranchée et chargée', 'is_done': True, 'done_date': datetime.now().date().isoformat()})]"/>
+        <field name="task_line_ids" eval="[(0, 0, {'task_type': 'winterization', 'sequence': 10, 'name': 'Drain grey and fresh water', 'is_done': True, 'done_date': datetime.now().date().isoformat()}), (0, 0, {'task_type': 'winterization', 'sequence': 20, 'name': 'Water heater drained', 'is_done': True, 'done_date': datetime.now().date().isoformat()}), (0, 0, {'task_type': 'winterization', 'sequence': 30, 'name': 'Batterie débranchée et chargée', 'is_done': True, 'done_date': datetime.now().date().isoformat()})]"/>
     </record>
 </odoo>
