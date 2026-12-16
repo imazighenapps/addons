@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Les actions sont déclarées AVANT les vues qu'elles référencent
+    <!-- Actions are declared BEFORE the views they reference
          en %(xmlid)d (spec §4.3.7). -->
     <record id="action_motorhome_unit" model="ir.actions.act_window">
-        <field name="name">Unités</field>
+        <field name="name">Units</field>
         <field name="res_model">motorhome.unit</field>
         <field name="view_mode">list,kanban,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez une unité suivie (camping-car ou caravane).
+                Create a tracked unit (motorhome or caravan).
             </p>
             <p>
-                Le n° de série cellule est la clé de suivi ; le VIN est unique par société lorsqu'il est renseigné.
+                The body serial number is the tracking key; the VIN is unique per company when provided.
             </p>
         </field>
     </record>
@@ -20,7 +20,7 @@
         <field name="name">motorhome.unit.list</field>
         <field name="model">motorhome.unit</field>
         <field name="arch" type="xml">
-            <list string="Unités">
+            <list string="Units">
                 <field name="serial_number"/>
                 <field name="vin" optional="show"/>
                 <field name="manufacturer"/>
@@ -75,7 +75,7 @@
                                 <field name="owner_id"/>
                             </div>
                             <div class="small text-muted">
-                                Prochaine révision cellule :
+                                Next body service:
                                 <field name="next_habitation_due_date"/>
                             </div>
                         </div>
@@ -89,32 +89,32 @@
         <field name="name">motorhome.unit.form</field>
         <field name="model">motorhome.unit</field>
         <field name="arch" type="xml">
-            <form string="Unité">
+            <form string="Unit">
                 <header>
                     <button name="action_print_annual_attestation" type="object"
-                            string="Attestation annuelle" class="btn-secondary"
+                            string="Annual Attestation" class="btn-secondary"
                             icon="fa-file-text-o"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_repair_orders" type="object"
                                 class="oe_stat_button" icon="fa-wrench"
-                                string="Ordres de réparation"/>
+                                string="Repair Orders"/>
                         <button name="action_view_storage_contracts" type="object"
                                 class="oe_stat_button" icon="fa-archive"
-                                string="Contrats de stockage"/>
+                                string="Storage Contracts"/>
                         <button name="action_view_warranty_claims" type="object"
                                 class="oe_stat_button" icon="fa-shield"
-                                string="Garanties"/>
+                                string="Warranties"/>
                     </div>
                     <div class="oe_title">
                         <label for="serial_number" class="oe_edit_only"/>
                         <h1>
-                            <field name="serial_number" placeholder="N° de série cellule"/>
+                            <field name="serial_number" placeholder="Body Serial No."/>
                         </h1>
                     </div>
                     <group>
-                        <group string="Identité">
+                        <group string="Identity">
                             <field name="vin"/>
                             <field name="manufacturer"/>
                             <field name="model_name"/>
@@ -122,7 +122,7 @@
                             <field name="registration_plate"/>
                             <field name="sale_date"/>
                         </group>
-                        <group string="Propriétaire et suivi">
+                        <group string="Owner &amp; Follow-up">
                             <field name="owner_id"/>
                             <field name="owner_email" readonly="1"/>
                             <field name="user_id"/>
@@ -130,9 +130,9 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Échéances" name="echeances">
+                        <page string="Due Dates" name="echeances">
                             <group>
-                                <group string="Moteur">
+                                <group string="Engine">
                                     <field name="engine_interval_months"/>
                                     <field name="last_engine_service_date"/>
                                     <field name="next_engine_due_date" readonly="1"/>
@@ -158,7 +158,7 @@
                         </page>
                         <page string="Ordres" name="ordres">
                             <field name="repair_order_ids" readonly="1">
-                                <list string="Ordres de réparation">
+                                <list string="Repair Orders">
                                     <field name="name"/>
                                     <field name="service_date"/>
                                     <field name="order_type"/>
@@ -170,7 +170,7 @@
                         </page>
                         <page string="Stockage" name="stockage">
                             <field name="storage_contract_ids" readonly="1">
-                                <list string="Contrats de stockage">
+                                <list string="Storage Contracts">
                                     <field name="name"/>
                                     <field name="partner_id"/>
                                     <field name="yard_location_id" optional="hide"/>
@@ -181,9 +181,9 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Garanties" name="garanties">
+                        <page string="Warranties" name="garanties">
                             <field name="warranty_claim_ids" readonly="1">
-                                <list string="Réclamations garantie">
+                                <list string="Warranty Claims">
                                     <field name="name"/>
                                     <field name="manufacturer_ref" optional="hide"/>
                                     <field name="state" widget="badge"/>
@@ -194,7 +194,7 @@
                             </field>
                         </page>
                         <page string="Notes" name="notes">
-                            <field name="notes" placeholder="Historique, particularités de l'unité…"/>
+                            <field name="notes" placeholder="History, unit specifics…"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -207,7 +207,7 @@
         <field name="name">motorhome.unit.search</field>
         <field name="model">motorhome.unit</field>
         <field name="arch" type="xml">
-            <search string="Unités">
+            <search string="Units">
                 <field name="serial_number" filter_domain="[('serial_number','ilike',self)]"/>
                 <field name="vin"/>
                 <field name="manufacturer"/>
@@ -215,21 +215,21 @@
                 <field name="engine_due_status"/>
                 <field name="habitation_due_status"/>
                 <separator/>
-                <filter name="f_engine_overdue" string="Moteur en retard"
+                <filter name="f_engine_overdue" string="Engine en retard"
                         domain="[('engine_due_status','=','overdue')]"/>
-                <filter name="f_engine_soon" string="Moteur bientôt dû"
+                <filter name="f_engine_soon" string="Engine Due Soon"
                         domain="[('engine_due_status','=','soon')]"/>
                 <filter name="f_habitation_overdue" string="Cellule en retard"
                         domain="[('habitation_due_status','=','overdue')]"/>
-                <filter name="f_habitation_soon" string="Cellule bientôt due"
+                <filter name="f_habitation_soon" string="Cell Due Soon"
                         domain="[('habitation_due_status','=','soon')]"/>
-                <filter name="f_due_unknown" string="Échéance inconnue"
+                <filter name="f_due_unknown" string="Unknown Due Date"
                         domain="['|',('engine_due_status','=','unknown'),('habitation_due_status','=','unknown')]"/>
                     <filter name="g_engine_status" string="Statut moteur"
                             context="{'group_by': 'engine_due_status'}"/>
                     <filter name="g_habitation_status" string="Statut cellule"
                             context="{'group_by': 'habitation_due_status'}"/>
-                    <filter name="g_owner" string="Propriétaire"
+                    <filter name="g_owner" string="Owner"
                             context="{'group_by': 'owner_id'}"/>
                     <filter name="g_manufacturer" string="Marque"
                             context="{'group_by': 'manufacturer'}"/>

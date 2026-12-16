@@ -59,7 +59,7 @@
                                 <field name="attraction_id"/>
                             </div>
                             <div class="text-muted">
-                                Prévue le : <field name="planned_date"/>
+                                Planned on: <field name="planned_date"/>
                             </div>
                         </div>
                     </t>
@@ -76,10 +76,10 @@
                 <header>
                     <button name="action_plan_maintenance" type="object" string="Planifier"
                             invisible="state != 'requested'"
-                            help="Renseignez la date planifiée puis enregistrez avant de cliquer"/>
+                            help="Enter the planned date then save before clicking"/>
                     <button name="action_mark_done" type="object" string="Marquer comme fait"
                             class="btn-primary" invisible="state != 'planned'"/>
-                    <button name="action_cancel_maintenance" type="object" string="Annuler l'ordre"
+                    <button name="action_cancel_maintenance" type="object" string="Cancel Order"
                             groups="waterpark_manager.group_waterpark_manager"
                             invisible="state == 'done' or state == 'cancelled'"
                             help="Renseignez le motif d'annulation puis enregistrez avant de cliquer"/>
@@ -109,11 +109,11 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
-                    <field name="description" required="1" placeholder="Travail demandé"/>
+                    <field name="description" required="1" placeholder="Requested work"/>
                     <field name="cancellation_reason"
                            required="state == 'cancelled'"
-                           help="Renseignez puis enregistrez avant de cliquer sur « Annuler l'ordre »"
-                           placeholder="Motif d'annulation"/>
+                           help="Fill in then save before clicking &quot;Cancel Order&quot;"
+                           placeholder="Reason d'annulation"/>
                     <group col="2">
                         <field name="cancelled_by" readonly="1"/>
                         <field name="cancelled_at" readonly="1"/>
@@ -141,13 +141,13 @@
                 <filter string="Haute" name="filter_priority_high" domain="[('priority','=','high')]"/>
                 <filter string="Urgente" name="filter_priority_urgent" domain="[('priority','=','urgent')]"/>
                 <separator/>
-                <filter string="Demandés" name="filter_requested" domain="[('state','=','requested')]"/>
-                <filter string="Planifiés" name="filter_planned" domain="[('state','=','planned')]"/>
+                <filter string="Requested" name="filter_requested" domain="[('state','=','requested')]"/>
+                <filter string="Planned" name="filter_planned" domain="[('state','=','planned')]"/>
                 <filter string="Faits" name="filter_done" domain="[('state','=','done')]"/>
-                <filter string="Annulés" name="filter_cancelled" domain="[('state','=','cancelled')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state','=','cancelled')]"/>
                     <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
-                    <filter string="État" name="group_state" context="{'group_by':'state'}"/>
-                    <filter string="Priorité" name="group_priority" context="{'group_by':'priority'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Priority" name="group_priority" context="{'group_by':'priority'}"/>
                 
             </search>
         </field>

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Action déclarée AVANT les vues, y compris view_id du calendrier
-         référencé en %(xmlid)d (spec §4.3.7). -->
+    <!-- Action declared BEFORE views, including calendar view_id
+         referenced as %(xmlid)d (spec §4.3.7). -->
     <record id="action_motorhome_storage_contract" model="ir.actions.act_window">
-        <field name="name">Contrats de stockage</field>
+        <field name="name">Storage Contracts</field>
         <field name="res_model">motorhome.storage.contract</field>
         <field name="view_mode">list,calendar,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez un contrat de gardiennage pour une unité.
+                Create a storage contract for a unit.
             </p>
             <p>
-                L'activation exige un emplacement libre et un prix mensuel ; la facture du mois est toujours créée en brouillon.
+                Activation requires a free location and a monthly price; the monthly invoice is always created as draft.
             </p>
         </field>
     </record>
@@ -20,7 +20,7 @@
         <field name="name">motorhome.storage.contract.list</field>
         <field name="model">motorhome.storage.contract</field>
         <field name="arch" type="xml">
-            <list string="Contrats de stockage">
+            <list string="Storage Contracts">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="partner_id"/>
@@ -42,7 +42,7 @@
         <field name="name">motorhome.storage.contract.calendar</field>
         <field name="model">motorhome.storage.contract</field>
         <field name="arch" type="xml">
-            <calendar string="Contrats de stockage" date_start="start_date"
+            <calendar string="Storage Contracts" date_start="start_date"
                       date_stop="end_date" color="yard_location_id" mode="month"
                       quick_create="False"/>
         </field>
@@ -65,18 +65,18 @@
                             string="Suspendre" class="btn-secondary"
                             invisible="state != 'active'"/>
                     <button name="action_terminate" type="object"
-                            string="Résilier" class="btn-danger"
-                            confirm="Confirmer la résiliation de ce contrat ?"
+                            string="Terminate" class="btn-danger"
+                            confirm="Confirm termination of this contract?"
                             invisible="state not in ('active', 'suspended')"/>
                     <button name="action_generate_invoice" type="object"
-                            string="Générer la facture du mois" class="btn-primary"
+                            string="Generate Monthly Invoice" class="btn-primary"
                             icon="fa-file-text-o"
                             invisible="state != 'active'"/>
                     <button name="action_apply_winterization_tasks" type="object"
-                            string="Tâches d'hivernage" class="btn-secondary"
+                            string="Winterization Tasks" class="btn-secondary"
                             invisible="state == 'terminated'"/>
                     <button name="action_apply_recommissioning_tasks" type="object"
-                            string="Tâches de remise en route" class="btn-secondary"
+                            string="De-winterization Tasks" class="btn-secondary"
                             invisible="state == 'terminated'"/>
                     <button name="action_print_winterization" type="object"
                             string="Bon d'hivernage (PDF)" class="btn-secondary"
@@ -97,7 +97,7 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Unité et emplacement">
+                        <group string="Unit &amp; Location">
                             <field name="unit_id"/>
                             <field name="partner_id" readonly="1"/>
                             <field name="yard_location_id"/>
@@ -111,9 +111,9 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Tâches" name="taches">
+                        <page string="Tasks" name="taches">
                             <field name="task_line_ids">
-                                <list string="Tâches d'hivernage / remise en route" editable="bottom">
+                                <list string="Winterization / De-winterization Tasks" editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="task_type"/>
                                     <field name="name"/>
@@ -133,11 +133,11 @@
                                 </list>
                             </field>
                             <p class="text-muted">
-                                Factures toujours créées en brouillon : les taxes et le compte sont à compléter par la comptabilité avant postage.
+                                Invoices always created as draft: taxes and account must be completed by accounting before posting.
                             </p>
                         </page>
                         <page string="Notes" name="notes">
-                            <field name="notes" placeholder="Consignes de gardiennage, accès au parc…"/>
+                            <field name="notes" placeholder="Storage instructions, yard access…"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -150,7 +150,7 @@
         <field name="name">motorhome.storage.contract.search</field>
         <field name="model">motorhome.storage.contract</field>
         <field name="arch" type="xml">
-            <search string="Contrats de stockage">
+            <search string="Storage Contracts">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="partner_id"/>
@@ -158,10 +158,10 @@
                 <separator/>
                 <filter name="f_active" string="Actifs" domain="[('state', '=', 'active')]"/>
                 <filter name="f_suspended" string="Suspendus" domain="[('state', '=', 'suspended')]"/>
-                <filter name="f_draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
-                    <filter name="g_state" string="État" context="{'group_by': 'state'}"/>
+                <filter name="f_draft" string="Drafts" domain="[('state', '=', 'draft')]"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="g_location" string="Emplacement" context="{'group_by': 'yard_location_id'}"/>
-                    <filter name="g_unit" string="Unité" context="{'group_by': 'unit_id'}"/>
+                    <filter name="g_unit" string="Unit" context="{'group_by': 'unit_id'}"/>
                 
             </search>
         </field>

@@ -567,7 +567,7 @@ class WaterparkChecklistExecution(models.Model):
             if current_minutes < int(attraction.expected_open_time * 60):
                 continue
             summary = _(
-                "Checklist d'ouverture non exécutée — %s"
+                "Opening checklist not executed — %s"
             ) % attraction.name
             existing = self.env["mail.activity"].search_count(
                 [

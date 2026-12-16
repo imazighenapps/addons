@@ -58,11 +58,11 @@
                         <field name="shift_end"/>
                         <field name="role"/>
                         <field name="attraction_id"
-                               help="Vide = affectation à l'ensemble du parc"/>
+                               help="Empty = assigned to the whole park"/>
                         <field name="state"/>
                         <field name="company_id" groups="base.group_multi_company"/>
                     </group>
-                    <field name="notes" placeholder="Précisions sur le créneau"/>
+                    <field name="notes" placeholder="Slot details"/>
                 </sheet>
             </form>
         </field>
@@ -75,18 +75,18 @@
             <search string="Planning">
                 <field name="name"/>
                 <field name="user_id"/>
-                <filter string="Opérateurs" name="filter_role_operator" domain="[('role','=','operator')]"/>
-                <filter string="Maîtres-nageurs" name="filter_role_lifeguard" domain="[('role','=','lifeguard')]"/>
+                <filter string="Operators" name="filter_role_operator" domain="[('role','=','operator')]"/>
+                <filter string="Lifeguards" name="filter_role_lifeguard" domain="[('role','=','lifeguard')]"/>
                 <filter string="Responsables" name="filter_role_supervisor" domain="[('role','=','supervisor')]"/>
                 <filter string="Maintenance" name="filter_role_maintenance" domain="[('role','=','maintenance')]"/>
                 <filter string="Agents d'accueil" name="filter_role_attendant" domain="[('role','=','attendant')]"/>
                 <separator/>
-                <filter string="Planifiées" name="filter_planned" domain="[('state','=','planned')]"/>
-                <filter string="Confirmées" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
-                <filter string="Annulées" name="filter_cancelled" domain="[('state','=','cancelled')]"/>
+                <filter string="Planned" name="filter_planned" domain="[('state','=','planned')]"/>
+                <filter string="Confirmed" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state','=','cancelled')]"/>
                     <filter string="Utilisateur" name="group_user" context="{'group_by':'user_id'}"/>
                     <filter string="Date" name="group_date" context="{'group_by':'assignment_date'}"/>
-                    <filter string="Rôle" name="group_role" context="{'group_by':'role'}"/>
+                    <filter string="Role" name="group_role" context="{'group_by':'role'}"/>
                 
             </search>
         </field>

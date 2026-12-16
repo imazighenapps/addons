@@ -36,7 +36,7 @@ class MotorhomeYardLocation(models.Model):
     _sql_constraints = [
         ('yard_location_company_name_unique',
          'unique(company_id, name)',
-         'Cet emplacement existe déjà dans cette société.'),
+         'This location already exists in this company.'),
     ]
 
     # ------------------------------------------------------------------
@@ -53,7 +53,7 @@ class MotorhomeYardLocation(models.Model):
             key = (company_id, name)
             if key in seen:
                 raise ValidationError(_(
-                    'Cet emplacement existe déjà dans cette société. (%s)',
+                    'This location already exists in this company. (%s)',
                     name))
             seen[key] = True
             existing = self.env['motorhome.yard.location'].search([
@@ -63,7 +63,7 @@ class MotorhomeYardLocation(models.Model):
             ], limit=1)
             if existing:
                 raise ValidationError(_(
-                    'Cet emplacement existe déjà dans cette société. (%s)',
+                    'This location already exists in this company. (%s)',
                     name))
 
     @api.model_create_multi
@@ -94,7 +94,7 @@ class MotorhomeYardLocation(models.Model):
             ], limit=1)
             if duplicate:
                 raise ValidationError(_(
-                    'Cet emplacement existe déjà dans cette société. (%s)',
+                    'This location already exists in this company. (%s)',
                     record.name))
 
     # ------------------------------------------------------------------
