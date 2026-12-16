@@ -33,7 +33,7 @@ class MotorhomeChecklistTemplate(models.Model):
 
     _checklist_template_unique = models.Constraint(
         'unique(company_id, name, scope)',
-        'Un modèle de checklist porte déjà ce nom pour ce périmètre.',
+        'A checklist template with this name already exists for this scope.',
     )
 
     @api.constrains('name', 'company_id', 'scope')
@@ -47,8 +47,8 @@ class MotorhomeChecklistTemplate(models.Model):
             ], limit=1)
             if duplicate:
                 raise ValidationError(_(
-                    'Un modèle de checklist porte déjà ce nom pour ce '
-                    'périmètre. (%s)', record.name))
+                    'A checklist template with this name already exists for this '
+                    'scope. (%s)', record.name))
 
 class MotorhomeChecklistItem(models.Model):
     _name = 'motorhome.checklist.item'

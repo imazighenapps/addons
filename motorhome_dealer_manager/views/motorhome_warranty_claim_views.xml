@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Action déclarée AVANT les vues (spec §4.3.7). -->
+    <!-- Action declared BEFORE views (spec §4.3.7). -->
     <record id="action_motorhome_warranty_claim" model="ir.actions.act_window">
-        <field name="name">Réclamations garantie</field>
+        <field name="name">Warranty Claims</field>
         <field name="res_model">motorhome.warranty.claim</field>
         <field name="view_mode">list,kanban,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez une réclamation garantie constructeur.
+                Create a manufacturer warranty claim.
             </p>
             <p>
-                Les montants sont informatifs : aucun lien comptable n'est créé.
+                Amounts are informational: no accounting link is created.
             </p>
         </field>
     </record>
@@ -19,7 +19,7 @@
         <field name="name">motorhome.warranty.claim.list</field>
         <field name="model">motorhome.warranty.claim</field>
         <field name="arch" type="xml">
-            <list string="Réclamations garantie">
+            <list string="Warranty Claims">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="repair_order_id" optional="show"/>
@@ -62,7 +62,7 @@
                                 </span>
                             </div>
                             <div>
-                                Unité :
+                                Unit :
                                 <field name="unit_id"/>
                             </div>
                             <div class="d-flex justify-content-between small">
@@ -85,7 +85,7 @@
         <field name="name">motorhome.warranty.claim.form</field>
         <field name="model">motorhome.warranty.claim</field>
         <field name="arch" type="xml">
-            <form string="Réclamation garantie">
+            <form string="Warranty Claim">
                 <header>
                     <field name="state" widget="statusbar" options="{'clickable': false}"/>
                     <button name="action_submit" type="object"
@@ -101,8 +101,8 @@
                             string="Rembourser" class="btn-success"
                             invisible="state != 'accepted'"/>
                     <button name="action_cancel" type="object"
-                            string="Annuler" class="btn-secondary"
-                            confirm="Confirmer l'annulation de cette réclamation ?"
+                            string="Cancel" class="btn-secondary"
+                            confirm="Confirm cancellation of this claim?"
                             invisible="state in ('refused', 'reimbursed', 'cancelled')"/>
                 </header>
                 <sheet>
@@ -114,7 +114,7 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Réclamation">
+                        <group string="Claim">
                             <field name="unit_id"/>
                             <field name="repair_order_id"/>
                             <field name="manufacturer_ref"/>
@@ -129,9 +129,9 @@
                     </group>
                     <notebook>
                         <page string="Notes" name="notes">
-                            <field name="notes" placeholder="Échanges avec le constructeur, pièces concernées…"/>
+                            <field name="notes" placeholder="Exchanges with manufacturer, parts involved…"/>
                             <p class="text-muted">
-                                Montants purement informatifs : aucune écriture comptable n'est générée depuis une réclamation garantie.
+                                Amounts are purely informational: no accounting entry is generated from a warranty claim.
                             </p>
                         </page>
                     </notebook>
@@ -145,19 +145,19 @@
         <field name="name">motorhome.warranty.claim.search</field>
         <field name="model">motorhome.warranty.claim</field>
         <field name="arch" type="xml">
-            <search string="Réclamations garantie">
+            <search string="Warranty Claims">
                 <field name="name"/>
                 <field name="unit_id"/>
                 <field name="manufacturer_ref"/>
                 <separator/>
                 <filter name="f_open" string="Ouvertes" domain="[('state', '=', 'open')]"/>
                 <filter name="f_submitted" string="Soumises" domain="[('state', '=', 'submitted')]"/>
-                <filter name="f_accepted" string="Acceptées" domain="[('state', '=', 'accepted')]"/>
-                <filter name="f_reimbursed" string="Remboursées" domain="[('state', '=', 'reimbursed')]"/>
-                <filter name="f_closed" string="Clôturées"
+                <filter name="f_accepted" string="Accepted" domain="[('state', '=', 'accepted')]"/>
+                <filter name="f_reimbursed" string="Refunded" domain="[('state', '=', 'reimbursed')]"/>
+                <filter name="f_closed" string="Closed"
                         domain="[('state', 'in', ['refused', 'reimbursed', 'cancelled'])]"/>
-                    <filter name="g_state" string="État" context="{'group_by': 'state'}"/>
-                    <filter name="g_unit" string="Unité" context="{'group_by': 'unit_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_unit" string="Unit" context="{'group_by': 'unit_id'}"/>
                 
             </search>
         </field>

@@ -2,19 +2,19 @@
 <odoo>
     <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
     <record id="action_waterpark_checklist_template" model="ir.actions.act_window">
-        <field name="name">Modèles de checklist</field>
+        <field name="name">Checklist Templates</field>
         <field name="res_model">waterpark.checklist.template</field>
         <field name="view_mode">list,form</field>
         <field name="target">current</field>
     </record>
 
-    <!-- ===================== Modèle de checklist ===================== -->
+    <!-- ===================== Checklist Template ===================== -->
 
     <record id="view_waterpark_checklist_template_list" model="ir.ui.view">
         <field name="name">waterpark.checklist.template.list</field>
         <field name="model">waterpark.checklist.template</field>
         <field name="arch" type="xml">
-            <list string="Modèles de checklist">
+            <list string="Checklist Templates">
                 <field name="code"/>
                 <field name="name"/>
                 <field name="attraction_id"/>
@@ -29,10 +29,10 @@
         <field name="name">waterpark.checklist.template.form</field>
         <field name="model">waterpark.checklist.template</field>
         <field name="arch" type="xml">
-            <form string="Modèle de checklist">
+            <form string="Checklist Template">
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" string="Nom"/>
+                        <label for="name" string="Name"/>
                         <h1><field name="name"/></h1>
                     </div>
                     <group col="2">
@@ -43,7 +43,7 @@
                         <field name="company_id" groups="base.group_multi_company"/>
                         <field name="line_count" readonly="1"/>
                     </group>
-                    <field name="description" placeholder="Description du modèle (usage, périmètre)"/>
+                    <field name="description" placeholder="Template description (usage, scope)"/>
                     <field name="line_ids" nolabel="1">
                         <list editable="bottom">
                             <field name="sequence"/>
@@ -62,14 +62,14 @@
         <field name="name">waterpark.checklist.template.search</field>
         <field name="model">waterpark.checklist.template</field>
         <field name="arch" type="xml">
-            <search string="Modèles de checklist">
+            <search string="Checklist Templates">
                 <field name="name"/>
                 <field name="code"/>
                 <filter string="Actifs" name="filter_active" domain="[('is_active','=',True)]"/>
                 <filter string="Inactifs" name="filter_inactive" domain="[('is_active','=',False)]"/>
                 <separator/>
-                <filter string="Spécifiques à une attraction" name="filter_specific" domain="[('attraction_id','!=',False)]"/>
-                <filter string="Génériques" name="filter_generic" domain="[('attraction_id','=',False)]"/>
+                <filter string="Specific to an Attraction" name="filter_specific" domain="[('attraction_id','!=',False)]"/>
+                <filter string="Generic" name="filter_generic" domain="[('attraction_id','=',False)]"/>
                 <separator/>
                 <filter string="Toboggans" name="filter_type_slide" domain="[('attraction_type','=','slide')]"/>
                 <filter string="Piscines" name="filter_type_pool" domain="[('attraction_type','=','pool')]"/>

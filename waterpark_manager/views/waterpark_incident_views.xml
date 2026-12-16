@@ -64,7 +64,7 @@
         <field name="arch" type="xml">
             <form string="Incident">
                 <header>
-                    <button name="action_start_progress" type="object" string="Démarrer"
+                    <button name="action_start_progress" type="object" string="Start"
                             invisible="state != 'open'"/>
                     <button name="action_close_incident" type="object" string="Clore l'incident"
                             class="btn-primary"
@@ -74,7 +74,7 @@
                             groups="waterpark_manager.group_waterpark_manager"
                             invisible="state != 'closed'"/>
                     <button name="action_create_maintenance_order" type="object"
-                            string="Créer un ordre de maintenance" icon="fa-wrench"
+                            string="Create Maintenance Order" icon="fa-wrench"
                             invisible="state == 'closed'"/>
                     <field name="state" widget="statusbar" readonly="1"
                            statusbar_visible="open,in_progress,closed"/>
@@ -91,7 +91,7 @@
                             <field name="severity" readonly="state == 'closed'"/>
                             <field name="reported_by" readonly="state == 'closed'"/>
                         </group>
-                        <group string="Clôture">
+                        <group string="Closure">
                             <field name="closed_by" readonly="1"/>
                             <field name="closed_at" readonly="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -101,13 +101,13 @@
                            readonly="state == 'closed'"
                            placeholder="Description factuelle de l'incident"/>
                     <field name="immediate_action" readonly="state == 'closed'"
-                           placeholder="Mesure immédiate prise"/>
+                           placeholder="Immediate action taken"/>
                     <field name="root_cause" readonly="state == 'closed'"
-                           placeholder="Cause établie a posteriori"/>
+                           placeholder="Cause established afterwards"/>
                     <field name="closure_notes" readonly="state == 'closed'"
                            required="state == 'closed'"
                            help="Renseignez puis enregistrez avant de cliquer sur « Clore l'incident »"
-                           placeholder="Comment l'incident a été résolu"/>
+                           placeholder="How the incident was resolved"/>
                     <notebook>
                         <page string="Ordres de maintenance" name="maintenance">
                             <field name="maintenance_ids" nolabel="1" readonly="1">
@@ -145,13 +145,13 @@
                 <filter string="Critique" name="filter_severity_critical" domain="[('severity','=','critical')]"/>
                 <separator/>
                 <filter string="Ouverts" name="filter_open" domain="[('state','=','open')]"/>
-                <filter string="En cours" name="filter_in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state','=','in_progress')]"/>
                 <filter string="Clos" name="filter_closed" domain="[('state','=','closed')]"/>
                 <separator/>
                 <filter string="Critiques ouverts" name="filter_critical_open"
                         domain="['&amp;', ('severity','in',('high','critical')), ('state','!=','closed')]"/>
-                    <filter string="Gravité" name="group_severity" context="{'group_by':'severity'}"/>
-                    <filter string="État" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Severity" name="group_severity" context="{'group_by':'severity'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
                     <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
                 
             </search>

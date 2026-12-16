@@ -11,38 +11,38 @@
                         <div><span t-field="o.company_id.street"/></div>
                         <div><span t-field="o.company_id.zip"/> <span t-field="o.company_id.city"/></div>
                     </div>
-                    <h2>Attestation de révision annuelle</h2>
+                    <h2>Annual Service Attestation</h2>
                     <t t-if="o.state not in ('done', 'invoiced')">
                         <div style="background-color: #f8d7da; border: 1px solid #f5c2c7; padding: 8px; margin-bottom: 12px;">
-                            <strong>BROUILLON — révision non terminée</strong>
+                            <strong>DRAFT — service not completed</strong>
                         </div>
                     </t>
 
                     <!-- (2) Attestation text -->
                     <p>Nous attestons que le camping-car / la caravane
-                        N° de série cellule <span t-field="o.unit_id.serial_number"/>
-                        a fait l’objet d’une révision annuelle le
+                        Body Serial No. <span t-field="o.unit_id.serial_number"/>
+                        underwent an annual service on
                         <span t-field="o.service_date"/>.</p>
 
                     <!-- (3) Unit -->
-                    <h4>Unité</h4>
+                    <h4>Unit</h4>
                     <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="width: 25%;"><strong>N° de série cellule</strong></td><td><span t-field="o.unit_id.serial_number"/></td>
+                        <tr><td style="width: 25%;"><strong>Body Serial No.</strong></td><td><span t-field="o.unit_id.serial_number"/></td>
                             <td style="width: 25%;"><strong>VIN</strong></td><td><span t-field="o.unit_id.vin"/></td></tr>
                         <tr><td><strong>Marque</strong></td><td><span t-field="o.unit_id.manufacturer"/></td>
-                            <td><strong>Modèle</strong></td><td><span t-field="o.unit_id.model_name"/> <span t-field="o.unit_id.model_year"/></td></tr>
+                            <td><strong>Model</strong></td><td><span t-field="o.unit_id.model_name"/> <span t-field="o.unit_id.model_year"/></td></tr>
                         <tr><td><strong>Immatriculation</strong></td><td><span t-field="o.unit_id.registration_plate"/></td>
-                            <td><strong>Propriétaire</strong></td><td><span t-field="o.partner_id"/></td></tr>
+                            <td><strong>Owner</strong></td><td><span t-field="o.partner_id"/></td></tr>
                     </table>
 
                     <!-- (4) Open zones and complete checklist results -->
                     <t t-foreach="o.zone_ids" t-as="zone">
                         <t t-if="zone.is_open">
-                            <h4><t t-out="{'engine': 'Moteur', 'habitation': 'Cellule', 'accessories': 'Accessoires'}.get(zone.zone_type, zone.zone_type)"/></h4>
+                            <h4><t t-out="{'engine': 'Engine', 'habitation': 'Cellule', 'accessories': 'Accessoires'}.get(zone.zone_type, zone.zone_type)"/></h4>
                             <table style="width: 100%; border-collapse: collapse;">
                                 <tr style="background-color: #eeeeee;">
-                                    <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Contrôle</th>
-                                    <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Résultat</th>
+                                    <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Check</th>
+                                    <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Result</th>
                                     <th style="text-align: left; border: 1px solid #cccccc; padding: 4px;">Note</th>
                                 </tr>
                                 <t t-foreach="zone.result_line_ids" t-as="line">
@@ -57,9 +57,9 @@
                     </t>
 
                     <!-- (5) Next due dates from the unit -->
-                    <h4>Prochaines échéances</h4>
+                    <h4>Next Due Dates</h4>
                     <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="width: 35%;"><strong>Moteur</strong></td>
+                        <tr><td style="width: 35%;"><strong>Engine</strong></td>
                             <td><span t-field="o.unit_id.next_engine_due_date"/></td>
                             <td>(tous les <span t-field="o.unit_id.engine_interval_months"/> mois)</td></tr>
                         <tr><td><strong>Cellule</strong></td>
@@ -70,7 +70,7 @@
                     <!-- (6) Technician and completion date -->
                     <div style="margin-top: 12px;">
                         <div>Technicien : <span t-field="o.technician_id"/></div>
-                        <div>Date d’achèvement : <span t-field="o.date_done"/></div>
+                        <div>Completion Date : <span t-field="o.date_done"/></div>
                     </div>
 
                     <!-- (7) Signatures -->

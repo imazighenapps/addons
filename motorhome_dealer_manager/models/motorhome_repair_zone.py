@@ -34,7 +34,7 @@ class MotorhomeRepairZone(models.Model):
 
     _repair_zone_order_type_unique = models.Constraint(
         'unique(order_id, zone_type)',
-        'Cette zone existe déjà sur l’ordre.',
+        'This zone already exists on the order.',
     )
 
     @api.depends('result_line_ids', 'result_line_ids.result',
@@ -58,7 +58,7 @@ class MotorhomeRepairZone(models.Model):
             key = (order_id, zone_type)
             if key in seen:
                 raise ValidationError(_(
-                    'Cette zone existe déjà sur l’ordre.'))
+                    'This zone already exists on the order.'))
             seen.add(key)
             existing = self.env['motorhome.repair.zone'].search([
                 ('order_id', '=', order_id),
@@ -67,7 +67,7 @@ class MotorhomeRepairZone(models.Model):
             ], limit=1)
             if existing:
                 raise ValidationError(_(
-                    'Cette zone existe déjà sur l’ordre.'))
+                    'This zone already exists on the order.'))
             template_id = vals.get('checklist_template_id')
             if template_id:
                 template = self.env['motorhome.checklist.template'].browse(
@@ -88,7 +88,7 @@ class MotorhomeRepairZone(models.Model):
             if len(self) > 1 and ('zone_type' in vals or
                                   'order_id' in vals):
                 raise ValidationError(_(
-                    'Cette zone existe déjà sur l’ordre.'))
+                    'This zone already exists on the order.'))
             effective_list = []
             for record in self:
                 effective_list.append({
@@ -111,7 +111,7 @@ class MotorhomeRepairZone(models.Model):
             ], limit=1)
             if duplicate:
                 raise ValidationError(_(
-                    'Cette zone existe déjà sur l’ordre.'))
+                    'This zone already exists on the order.'))
             template = record.checklist_template_id
             if template and template.scope != record.zone_type:
                 raise ValidationError(_(

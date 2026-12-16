@@ -74,7 +74,7 @@ class MotorhomeStorageContract(models.Model):
 
     _storage_contract_company_name_unique = models.Constraint(
         'unique(company_id, name)',
-        'Ce contrat existe déjà dans cette société.',
+        'This contract already exists in this company.',
     )
 
     # ------------------------------------------------------------------
@@ -173,7 +173,7 @@ class MotorhomeStorageContract(models.Model):
             yard = self.env['motorhome.yard.location'].browse(
                 yard_location_id)
             raise ValidationError(_(
-                'Emplacement %s déjà occupé par l’unité %s (contrat %s).',
+                'Location %s already occupied by unit %s (contract %s).',
                 yard.name or yard_location_id,
                 occupant.unit_id.serial_number or occupant.unit_id.id,
                 occupant.name))

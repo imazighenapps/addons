@@ -26,7 +26,7 @@ class AccountMove(models.Model):
 
     _storage_contract_month_unique = models.Constraint(
         'unique(storage_contract_id, storage_billing_month)',
-        'Une facture de gardiennage existe déjà pour ce contrat et ce mois.',
+        'A storage invoice already exists for this contract and this month.',
     )
 
     @api.constrains('storage_contract_id', 'storage_billing_month')
@@ -73,4 +73,4 @@ class AccountMove(models.Model):
         if company.motorhome_income_account_id:
             return company.motorhome_income_account_id
         raise ValidationError(_(
-            'Configurez un compte de revenu sur le produit ou dans la société'))
+            'Configure an income account on the product or on the company'))

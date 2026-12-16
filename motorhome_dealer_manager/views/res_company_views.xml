@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Héritage du formulaire société (spec §5.1) : onglet « Camping-cars ».
+    <!-- Company form inheritance (spec §5.1): "Motorhomes" tab.
          XPath stable sur le notebook de base.view_company_form (pattern vies_guard). -->
     <record id="view_company_form_motorhome" model="ir.ui.view">
         <field name="name">res.company.form.motorhome</field>
@@ -10,7 +10,7 @@
             <xpath expr="//notebook" position="inside">
                 <page string="Camping-cars" name="motorhome">
                     <group>
-                        <group string="Délais de révision par défaut">
+                        <group string="Default Service Lead Times">
                             <field name="motorhome_default_engine_interval_months"/>
                             <field name="motorhome_default_habitation_interval_months"/>
                         </group>
@@ -21,8 +21,8 @@
                         </group>
                     </group>
                     <p class="text-muted">
-                        Le délai de campagne déclenche les relances de révision annuelle (échéances dues et en retard).
-                        Le compte de revenu sert de repli pour les brouillons de factures atelier et gardiennage lorsque ni le produit ni sa catégorie n'en portent un.
+                        The campaign lead time triggers annual service reminders (due and overdue).
+                        The income account is used as fallback for workshop and storage draft invoices when neither the product nor its category has one.
                     </p>
                 </page>
             </xpath>

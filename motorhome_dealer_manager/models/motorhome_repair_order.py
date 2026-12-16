@@ -186,7 +186,7 @@ class MotorhomeRepairOrder(models.Model):
                     'The quote can only be accepted from Draft state.'))
             if not order.quote_accepted_by:
                 raise ValidationError(_(
-                    'Saisissez le nom du client ayant accepté le devis'))
+                    'Enter the name of the customer who accepted the quote'))
             order.write({
                 'state': 'quote_accepted',
                 'quote_accepted_date': fields.Datetime.now(),
@@ -294,7 +294,7 @@ class MotorhomeRepairOrder(models.Model):
             except ValidationError:
                 raise ValidationError(_(
                     'Configurez un compte de revenu sur le produit ou '
-                    'dans la société (ligne : %s)', line.description))
+                    'in the company (line: %s)', line.description))
             line_vals = {
                 'product_id': line.product_id.id or False,
                 'name': line.description,

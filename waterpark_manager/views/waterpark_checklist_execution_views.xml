@@ -2,18 +2,18 @@
 <odoo>
     <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
     <record id="action_waterpark_checklist_execution" model="ir.actions.act_window">
-        <field name="name">Contrôles du jour</field>
+        <field name="name">Today's Checks</field>
         <field name="res_model">waterpark.checklist.execution</field>
         <field name="view_mode">list,form</field>
         <field name="target">current</field>
     </record>
-<!-- ===================== Checklist du jour (exécution) ===================== -->
+<!-- ===================== Daily checklist (execution) ===================== -->
 
     <record id="view_waterpark_checklist_execution_list" model="ir.ui.view">
         <field name="name">waterpark.checklist.execution.list</field>
         <field name="model">waterpark.checklist.execution</field>
         <field name="arch" type="xml">
-            <list string="Contrôles du jour">
+            <list string="Today's Checks">
                 <field name="execution_date"/>
                 <field name="name"/>
                 <field name="attraction_id"/>
@@ -35,11 +35,11 @@
         <field name="arch" type="xml">
             <form string="Checklist du jour">
                 <header>
-                    <button name="action_complete_checklist" type="object" string="Terminer le contrôle"
+                    <button name="action_complete_checklist" type="object" string="Finish Check"
                             class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_mark_closed_motivated" type="object" string="Fermer l'attraction (motivée)"
+                    <button name="action_mark_closed_motivated" type="object" string="Close Attraction (with reason)"
                             invisible="state == 'done' or state == 'closed'"/>
-                    <button name="action_reopen_to_draft" type="object" string="Rouvrir le contrôle"
+                    <button name="action_reopen_to_draft" type="object" string="Reopen Check"
                             groups="waterpark_manager.group_waterpark_manager"
                             invisible="state != 'blocked'"/>
                     <button name="%(waterpark_manager.report_checklist_sheet)d" type="action"
@@ -49,18 +49,18 @@
                 </header>
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" string="Contrôle"/>
+                        <label for="name" string="Check"/>
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
                     <group col="2">
-                        <group string="Contrôle">
+                        <group string="Check">
                             <field name="attraction_id" readonly="state != 'draft'"/>
                             <field name="template_id" readonly="state != 'draft'"/>
                             <field name="template_name_snapshot" readonly="1"/>
                             <field name="execution_date" readonly="state != 'draft'"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                         </group>
-                        <group string="Résultat">
+                        <group string="Result">
                             <field name="executor_id" readonly="1"/>
                             <field name="completed_at" readonly="1"/>
                             <field name="conforming_count" readonly="1"/>
@@ -69,19 +69,19 @@
                             <field name="blocking_nonconforming_count" readonly="1"/>
                         </group>
                     </group>
-                    <group string="Fermeture motivée">
+                    <group string="Closure with Reason">
                         <field name="closure_reason_code"
                                readonly="state == 'done' or state == 'closed'"
                                required="state == 'closed'"
-                               help="Renseignez le motif puis enregistrez avant de cliquer sur « Fermer l'attraction (motivée) »"/>
+                               help="Enter the reason then save before clicking &quot;Close Attraction (with reason)&quot;"/>
                         <field name="closure_reason"
                                readonly="state == 'done' or state == 'closed'"
                                required="state == 'closed'"
-                               help="Renseignez puis enregistrez avant de cliquer sur « Fermer l'attraction (motivée) »"/>
+                               help="Fill in then save before clicking &quot;Close Attraction (with reason)&quot;"/>
                     </group>
-                    <field name="notes" placeholder="Note générale de la journée pour cette attraction"/>
+                    <field name="notes" placeholder="General note for the day for this attraction"/>
                     <div class="text-muted mt-2">
-                        Les lignes sont modifiables uniquement tant que le contrôle est « À faire ».
+                        Lines are editable only while the check is "To Do".
                         Un item bloquant non conforme bloque l'ouverture de l'attraction.
                     </div>
                     <field name="line_ids" nolabel="1" readonly="state != 'draft'">
@@ -106,15 +106,15 @@
         <field name="name">waterpark.checklist.execution.search</field>
         <field name="model">waterpark.checklist.execution</field>
         <field name="arch" type="xml">
-            <search string="Contrôles du jour">
+            <search string="Today's Checks">
                 <field name="name"/>
                 <field name="attraction_id"/>
-                <filter string="À faire" name="filter_draft" domain="[('state','=','draft')]"/>
-                <filter string="Terminée conforme" name="filter_done" domain="[('state','=','done')]"/>
-                <filter string="Bloquée" name="filter_blocked" domain="[('state','=','blocked')]"/>
-                <filter string="Fermée motivée" name="filter_closed" domain="[('state','=','closed')]"/>
+                <filter string="To Do" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Completed Compliant" name="filter_done" domain="[('state','=','done')]"/>
+                <filter string="Blocked" name="filter_blocked" domain="[('state','=','blocked')]"/>
+                <filter string="Closed with Reason" name="filter_closed" domain="[('state','=','closed')]"/>
                     <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
-                    <filter string="État" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
                     <filter string="Date" name="group_date" context="{'group_by':'execution_date'}"/>
                 
             </search>
