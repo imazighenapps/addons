@@ -77,13 +77,55 @@
         <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Reviewed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_process_type" string="Process Type" context="{'group_by': 'process_type'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_iso_9001_process" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_iso_9001_process_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_process.kanban</field>
+    <field name="model">qualite_gestion_iso_9001_process</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="process_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="process_type"/>
+        <field name="objective_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Process Type:</span> <field name="process_type"/></div>
+              <div><span class="text-muted">Objectives:</span> <field name="objective_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_process_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_process.graph</field>
+    <field name="model">qualite_gestion_iso_9001_process</field>
+    <field name="arch" type="xml">
+      <graph string="QMS Process" type="bar">
+        <field name="process_type"/>
+        <field name="objective_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_process_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_process.pivot</field>
+    <field name="model">qualite_gestion_iso_9001_process</field>
+    <field name="arch" type="xml">
+      <pivot string="QMS Process">
+        <field name="process_type" type="row"/>
+        <field name="objective_count" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_iso_9001_process" model="ir.actions.act_window">
     <field name="name">QMS Process</field>
     <field name="res_model">qualite_gestion_iso_9001_process</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_iso_9001_objective_list" model="ir.ui.view">
     <field name="name">qualite_gestion_iso_9001_objective.list</field>
@@ -156,13 +198,62 @@
         <filter name="state_confirmed" string="Active" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Achieved" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_unit" string="Unit" context="{'group_by': 'unit'}"/>
+        <filter name="group_by_due_date" string="Review Deadline" context="{'group_by': 'due_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_iso_9001_objective" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_iso_9001_objective_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_objective.kanban</field>
+    <field name="model">qualite_gestion_iso_9001_objective</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="unit" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="unit"/>
+        <field name="achievement_rate"/>
+        <field name="target_value"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Unit:</span> <field name="unit"/></div>
+              <div><span class="text-muted">Achievement Rate (%):</span> <field name="achievement_rate"/></div>
+              <div><span class="text-muted">Target Value:</span> <field name="target_value"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_objective_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_objective.graph</field>
+    <field name="model">qualite_gestion_iso_9001_objective</field>
+    <field name="arch" type="xml">
+      <graph string="Quality Objective" type="bar">
+        <field name="unit"/>
+        <field name="achievement_rate" type="measure"/>
+        <field name="target_value" type="measure"/>
+        <field name="actual_value" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_objective_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_objective.pivot</field>
+    <field name="model">qualite_gestion_iso_9001_objective</field>
+    <field name="arch" type="xml">
+      <pivot string="Quality Objective">
+        <field name="unit" type="row"/>
+        <field name="achievement_rate" type="measure"/>
+        <field name="target_value" type="measure"/>
+        <field name="actual_value" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_iso_9001_objective" model="ir.actions.act_window">
     <field name="name">Quality Objective</field>
     <field name="res_model">qualite_gestion_iso_9001_objective</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_iso_9001_audit_list" model="ir.ui.view">
     <field name="name">qualite_gestion_iso_9001_audit.list</field>
@@ -234,13 +325,62 @@
         <filter name="state_confirmed" string="Planned" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Performed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_audit_kind" string="Audit Kind" context="{'group_by': 'audit_kind'}"/>
+        <filter name="group_by_audit_date" string="Audit Date" context="{'group_by': 'audit_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_iso_9001_audit" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_iso_9001_audit_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_audit.kanban</field>
+    <field name="model">qualite_gestion_iso_9001_audit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="audit_kind" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="audit_kind"/>
+        <field name="minor_findings"/>
+        <field name="major_findings"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Audit Kind:</span> <field name="audit_kind"/></div>
+              <div><span class="text-muted">Minor Non-Conformities:</span> <field name="minor_findings"/></div>
+              <div><span class="text-muted">Major Non-Conformities:</span> <field name="major_findings"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_audit_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_audit.graph</field>
+    <field name="model">qualite_gestion_iso_9001_audit</field>
+    <field name="arch" type="xml">
+      <graph string="QMS Internal Audit" type="bar">
+        <field name="audit_kind"/>
+        <field name="minor_findings" type="measure"/>
+        <field name="major_findings" type="measure"/>
+        <field name="conformity_score" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_iso_9001_audit_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_iso_9001_audit.pivot</field>
+    <field name="model">qualite_gestion_iso_9001_audit</field>
+    <field name="arch" type="xml">
+      <pivot string="QMS Internal Audit">
+        <field name="audit_kind" type="row"/>
+        <field name="minor_findings" type="measure"/>
+        <field name="major_findings" type="measure"/>
+        <field name="conformity_score" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_iso_9001_audit" model="ir.actions.act_window">
     <field name="name">QMS Internal Audit</field>
     <field name="res_model">qualite_gestion_iso_9001_audit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_qualite_gestion_iso_9001_1" name="QMS Processes" sequence="10"/>
   <menuitem id="menu_qualite_gestion_iso_9001_2" name="Quality Objectives" parent="menu_qualite_gestion_iso_9001_1" action="action_qualite_gestion_iso_9001_objective" sequence="20"/>

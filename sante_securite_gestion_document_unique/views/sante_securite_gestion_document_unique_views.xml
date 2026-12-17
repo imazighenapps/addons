@@ -64,13 +64,55 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_manager_id" string="Manager" context="{'group_by': 'manager_id'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_document_unique_unit" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_document_unique_unit_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_document_unique_unit.kanban</field>
+    <field name="model">sante_securite_gestion_document_unique_unit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="manager_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="manager_id"/>
+        <field name="employee_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Manager:</span> <field name="manager_id"/></div>
+              <div><span class="text-muted">Employee Count:</span> <field name="employee_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_document_unique_unit_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_document_unique_unit.graph</field>
+    <field name="model">sante_securite_gestion_document_unique_unit</field>
+    <field name="arch" type="xml">
+      <graph string="Work Unit" type="bar">
+        <field name="manager_id"/>
+        <field name="employee_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_document_unique_unit_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_document_unique_unit.pivot</field>
+    <field name="model">sante_securite_gestion_document_unique_unit</field>
+    <field name="arch" type="xml">
+      <pivot string="Work Unit">
+        <field name="manager_id" type="row"/>
+        <field name="employee_count" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_document_unique_unit" model="ir.actions.act_window">
     <field name="name">Work Unit</field>
     <field name="res_model">sante_securite_gestion_document_unique_unit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_sante_securite_gestion_document_unique_risk_list" model="ir.ui.view">
     <field name="name">sante_securite_gestion_document_unique_risk.list</field>
@@ -149,13 +191,62 @@
         <filter name="state_assessed" string="Assessed" domain="[('state', '=', 'assessed')]"/>
         <filter name="state_action_planned" string="Action Planned" domain="[('state', '=', 'action_planned')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_risk_family" string="Risk Family" context="{'group_by': 'risk_family'}"/>
+        <filter name="group_by_review_date" string="Next Review Date" context="{'group_by': 'review_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_document_unique_risk" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_document_unique_risk_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_document_unique_risk.kanban</field>
+    <field name="model">sante_securite_gestion_document_unique_risk</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="risk_family" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="risk_family"/>
+        <field name="severity"/>
+        <field name="risk_score"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Risk Family:</span> <field name="risk_family"/></div>
+              <div><span class="text-muted">Severity (1-4):</span> <field name="severity"/></div>
+              <div><span class="text-muted">Risk Score:</span> <field name="risk_score"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_document_unique_risk_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_document_unique_risk.graph</field>
+    <field name="model">sante_securite_gestion_document_unique_risk</field>
+    <field name="arch" type="xml">
+      <graph string="Risk Assessment" type="bar">
+        <field name="risk_family"/>
+        <field name="severity" type="measure"/>
+        <field name="risk_score" type="measure"/>
+        <field name="frequency" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_document_unique_risk_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_document_unique_risk.pivot</field>
+    <field name="model">sante_securite_gestion_document_unique_risk</field>
+    <field name="arch" type="xml">
+      <pivot string="Risk Assessment">
+        <field name="risk_family" type="row"/>
+        <field name="severity" type="measure"/>
+        <field name="risk_score" type="measure"/>
+        <field name="frequency" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_document_unique_risk" model="ir.actions.act_window">
     <field name="name">Risk Assessment</field>
     <field name="res_model">sante_securite_gestion_document_unique_risk</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_sante_securite_gestion_document_unique_1" name="Risk Assessment" sequence="10"/>
   <menuitem id="menu_sante_securite_gestion_document_unique_2" name="Work Units" parent="menu_sante_securite_gestion_document_unique_1" action="action_sante_securite_gestion_document_unique_unit" sequence="10"/>

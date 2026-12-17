@@ -73,13 +73,62 @@
         <filter name="state_operating" string="Operating" domain="[('state', '=', 'operating')]"/>
         <filter name="state_standby" string="Standby" domain="[('state', '=', 'standby')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_unit_type" string="Unit Type" context="{'group_by': 'unit_type'}"/>
+        <filter name="group_by_last_maintenance_date" string="Last Maintenance" context="{'group_by': 'last_maintenance_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_energie_gestion_cvc_unit" model="ir.actions.act_window">
+  
+  <record id="view_energie_gestion_cvc_unit_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_unit.kanban</field>
+    <field name="model">energie_gestion_cvc_unit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="unit_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="unit_type"/>
+        <field name="setpoint_heating_c"/>
+        <field name="setpoint_cooling_c"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Unit Type:</span> <field name="unit_type"/></div>
+              <div><span class="text-muted">Heating Setpoint (°C):</span> <field name="setpoint_heating_c"/></div>
+              <div><span class="text-muted">Cooling Setpoint (°C):</span> <field name="setpoint_cooling_c"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_unit_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_unit.graph</field>
+    <field name="model">energie_gestion_cvc_unit</field>
+    <field name="arch" type="xml">
+      <graph string="HVAC Unit" type="bar">
+        <field name="unit_type"/>
+        <field name="setpoint_heating_c" type="measure"/>
+        <field name="setpoint_cooling_c" type="measure"/>
+        <field name="seer" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_unit_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_unit.pivot</field>
+    <field name="model">energie_gestion_cvc_unit</field>
+    <field name="arch" type="xml">
+      <pivot string="HVAC Unit">
+        <field name="unit_type" type="row"/>
+        <field name="setpoint_heating_c" type="measure"/>
+        <field name="setpoint_cooling_c" type="measure"/>
+        <field name="seer" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_cvc_unit" model="ir.actions.act_window">
     <field name="name">HVAC Unit</field>
     <field name="res_model">energie_gestion_cvc_unit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_energie_gestion_cvc_circuit_list" model="ir.ui.view">
     <field name="name">energie_gestion_cvc_circuit.list</field>
@@ -150,13 +199,61 @@
         <filter name="state_balanced" string="Balanced" domain="[('state', '=', 'balanced')]"/>
         <filter name="state_unbalanced" string="Unbalanced" domain="[('state', '=', 'unbalanced')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_circuit_type" string="Circuit Type" context="{'group_by': 'circuit_type'}"/>
       </search>
     </field>
   </record>
-  <record id="action_energie_gestion_cvc_circuit" model="ir.actions.act_window">
+  
+  <record id="view_energie_gestion_cvc_circuit_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_circuit.kanban</field>
+    <field name="model">energie_gestion_cvc_circuit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="circuit_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="circuit_type"/>
+        <field name="flow_rate_m3_h"/>
+        <field name="thermal_power_kw"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Circuit Type:</span> <field name="circuit_type"/></div>
+              <div><span class="text-muted">Flow Rate (m³/h):</span> <field name="flow_rate_m3_h"/></div>
+              <div><span class="text-muted">Thermal Power (kW):</span> <field name="thermal_power_kw"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_circuit_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_circuit.graph</field>
+    <field name="model">energie_gestion_cvc_circuit</field>
+    <field name="arch" type="xml">
+      <graph string="HVAC Circuit" type="bar">
+        <field name="circuit_type"/>
+        <field name="flow_rate_m3_h" type="measure"/>
+        <field name="thermal_power_kw" type="measure"/>
+        <field name="supply_temp_c" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_circuit_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_circuit.pivot</field>
+    <field name="model">energie_gestion_cvc_circuit</field>
+    <field name="arch" type="xml">
+      <pivot string="HVAC Circuit">
+        <field name="circuit_type" type="row"/>
+        <field name="flow_rate_m3_h" type="measure"/>
+        <field name="thermal_power_kw" type="measure"/>
+        <field name="supply_temp_c" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_cvc_circuit" model="ir.actions.act_window">
     <field name="name">HVAC Circuit</field>
     <field name="res_model">energie_gestion_cvc_circuit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_energie_gestion_cvc_intervention_list" model="ir.ui.view">
     <field name="name">energie_gestion_cvc_intervention.list</field>
@@ -230,13 +327,62 @@
         <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
         <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_intervention_type" string="Intervention Type" context="{'group_by': 'intervention_type'}"/>
+        <filter name="group_by_intervention_date" string="Intervention Date" context="{'group_by': 'intervention_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_energie_gestion_cvc_intervention" model="ir.actions.act_window">
+  
+  <record id="view_energie_gestion_cvc_intervention_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_intervention.kanban</field>
+    <field name="model">energie_gestion_cvc_intervention</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="intervention_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="intervention_type"/>
+        <field name="duration_hours"/>
+        <field name="refrigerant_added_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Intervention Type:</span> <field name="intervention_type"/></div>
+              <div><span class="text-muted">Duration (hours):</span> <field name="duration_hours"/></div>
+              <div><span class="text-muted">Refrigerant Added (kg):</span> <field name="refrigerant_added_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_intervention_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_intervention.graph</field>
+    <field name="model">energie_gestion_cvc_intervention</field>
+    <field name="arch" type="xml">
+      <graph string="HVAC Intervention" type="bar">
+        <field name="intervention_type"/>
+        <field name="duration_hours" type="measure"/>
+        <field name="refrigerant_added_kg" type="measure"/>
+        <field name="measured_supply_temp_c" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_cvc_intervention_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_cvc_intervention.pivot</field>
+    <field name="model">energie_gestion_cvc_intervention</field>
+    <field name="arch" type="xml">
+      <pivot string="HVAC Intervention">
+        <field name="intervention_type" type="row"/>
+        <field name="duration_hours" type="measure"/>
+        <field name="refrigerant_added_kg" type="measure"/>
+        <field name="measured_supply_temp_c" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_cvc_intervention" model="ir.actions.act_window">
     <field name="name">HVAC Intervention</field>
     <field name="res_model">energie_gestion_cvc_intervention</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_energie_gestion_cvc_1" name="HVAC Units" sequence="10"/>
   <menuitem id="menu_energie_gestion_cvc_2" name="Circuits" parent="menu_energie_gestion_cvc_1" action="action_energie_gestion_cvc_circuit" sequence="20"/>

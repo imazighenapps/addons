@@ -63,13 +63,55 @@
         <filter name="state_available" string="Available" domain="[('state', '=', 'available')]"/>
         <filter name="state_occupied" string="Occupied" domain="[('state', '=', 'occupied')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_dock_type" string="Dock Type" context="{'group_by': 'dock_type'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_cross_docking_dock" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_cross_docking_dock_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_dock.kanban</field>
+    <field name="model">logistique_gestion_cross_docking_dock</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="dock_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="dock_type"/>
+        <field name="capacity_pallets"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Dock Type:</span> <field name="dock_type"/></div>
+              <div><span class="text-muted">Capacity (pallets):</span> <field name="capacity_pallets"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_dock_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_dock.graph</field>
+    <field name="model">logistique_gestion_cross_docking_dock</field>
+    <field name="arch" type="xml">
+      <graph string="Dock" type="bar">
+        <field name="dock_type"/>
+        <field name="capacity_pallets" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_dock_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_dock.pivot</field>
+    <field name="model">logistique_gestion_cross_docking_dock</field>
+    <field name="arch" type="xml">
+      <pivot string="Dock">
+        <field name="dock_type" type="row"/>
+        <field name="capacity_pallets" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_cross_docking_dock" model="ir.actions.act_window">
     <field name="name">Dock</field>
     <field name="res_model">logistique_gestion_cross_docking_dock</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_logistique_gestion_cross_docking_operation_list" model="ir.ui.view">
     <field name="name">logistique_gestion_cross_docking_operation.list</field>
@@ -145,13 +187,60 @@
         <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
         <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_dock_id" string="Dock" context="{'group_by': 'dock_id'}"/>
+        <filter name="group_by_scheduled_date" string="Scheduled Date/Time" context="{'group_by': 'scheduled_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_cross_docking_operation" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_cross_docking_operation_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_operation.kanban</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="dock_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="dock_id"/>
+        <field name="pallet_count"/>
+        <field name="duration_minutes"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Dock:</span> <field name="dock_id"/></div>
+              <div><span class="text-muted">Pallet Count:</span> <field name="pallet_count"/></div>
+              <div><span class="text-muted">Duration (minutes):</span> <field name="duration_minutes"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_operation_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_operation.graph</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="arch" type="xml">
+      <graph string="Cross-Dock Operation" type="bar">
+        <field name="dock_id"/>
+        <field name="pallet_count" type="measure"/>
+        <field name="duration_minutes" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_cross_docking_operation_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_cross_docking_operation.pivot</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="arch" type="xml">
+      <pivot string="Cross-Dock Operation">
+        <field name="dock_id" type="row"/>
+        <field name="pallet_count" type="measure"/>
+        <field name="duration_minutes" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_cross_docking_operation" model="ir.actions.act_window">
     <field name="name">Cross-Dock Operation</field>
     <field name="res_model">logistique_gestion_cross_docking_operation</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_logistique_gestion_cross_docking_1" name="Cross-Docking" sequence="10"/>
   <menuitem id="menu_logistique_gestion_cross_docking_2" name="Docks" parent="menu_logistique_gestion_cross_docking_1" action="action_logistique_gestion_cross_docking_dock" sequence="10"/>

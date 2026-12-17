@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_sante_securite_gestion_espace_confine_permit" model="ir.actions.report">
+    <field name="name">Confined Space Entry Permit Report</field>
+    <field name="model">sante_securite_gestion_espace_confine_permit</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">sante_securite_gestion_espace_confine.report_sante_securite_gestion_espace_confine_permit_document</field>
+    <field name="report_file">sante_securite_gestion_espace_confine.report_sante_securite_gestion_espace_confine_permit_document</field>
+    <field name="print_report_name">'Confined Space Entry Permit - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_sante_securite_gestion_espace_confine_permit"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_sante_securite_gestion_espace_confine_permit_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Confined Space Entry Permit</h2>
+            <p class="text-muted">Confined Space Entry Permit Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Confined Space:</strong> <span t-field="o.space_id"/><br/>                <strong>Exit Time:</strong> <span t-field="o.exit_datetime"/><br/>                <strong>Attendant:</strong> <span t-field="o.attendant_name"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Planned Entry:</strong> <span t-field="o.entry_datetime"/><br/>                <strong>Supervisor:</strong> <span t-field="o.supervisor_id"/><br/>                <strong>O2 (%):</strong> <span t-field="o.o2_pct"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>O2 (%)</th><th>LEL (%)</th><th>H2S (ppm)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.o2_pct"/></td><td><span t-field="o.lel_pct"/></td><td><span t-field="o.h2s_ppm"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Confined Space Entry Permit Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

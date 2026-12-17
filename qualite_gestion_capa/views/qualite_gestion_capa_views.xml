@@ -79,13 +79,52 @@
         <filter name="state_confirmed" string="In Progress" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Closed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_source" string="Trigger Source" context="{'group_by': 'source'}"/>
+        <filter name="group_by_due_date" string="Action Due Date" context="{'group_by': 'due_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_capa_capa" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_capa_capa_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_capa.kanban</field>
+    <field name="model">qualite_gestion_capa_capa</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="source" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="source"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Trigger Source:</span> <field name="source"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_capa_capa_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_capa.graph</field>
+    <field name="model">qualite_gestion_capa_capa</field>
+    <field name="arch" type="xml">
+      <graph string="CAPA Record" type="bar">
+        <field name="source"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_capa_capa_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_capa.pivot</field>
+    <field name="model">qualite_gestion_capa_capa</field>
+    <field name="arch" type="xml">
+      <pivot string="CAPA Record">
+        <field name="source" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_capa_capa" model="ir.actions.act_window">
     <field name="name">CAPA Record</field>
     <field name="res_model">qualite_gestion_capa_capa</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_capa_action_list" model="ir.ui.view">
     <field name="name">qualite_gestion_capa_action.list</field>
@@ -156,13 +195,56 @@
         <filter name="state_confirmed" string="In Progress" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Completed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_action_type" string="Action Type" context="{'group_by': 'action_type'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_capa_action" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_capa_action_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_action.kanban</field>
+    <field name="model">qualite_gestion_capa_action</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="action_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="action_type"/>
+        <field name="progress"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Action Type:</span> <field name="action_type"/></div>
+              <div><span class="text-muted">Progress (%):</span> <field name="progress"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_capa_action_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_action.graph</field>
+    <field name="model">qualite_gestion_capa_action</field>
+    <field name="arch" type="xml">
+      <graph string="CAPA Action" type="bar">
+        <field name="action_type"/>
+        <field name="progress" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_capa_action_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_action.pivot</field>
+    <field name="model">qualite_gestion_capa_action</field>
+    <field name="arch" type="xml">
+      <pivot string="CAPA Action">
+        <field name="action_type" type="row"/>
+        <field name="progress" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_capa_action" model="ir.actions.act_window">
     <field name="name">CAPA Action</field>
     <field name="res_model">qualite_gestion_capa_action</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_capa_verification_list" model="ir.ui.view">
     <field name="name">qualite_gestion_capa_verification.list</field>
@@ -235,13 +317,62 @@
         <filter name="state_confirmed" string="Planned" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Verified" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_method" string="Verification Method" context="{'group_by': 'method'}"/>
+        <filter name="group_by_verification_date" string="Verification Date" context="{'group_by': 'verification_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_capa_verification" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_capa_verification_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_verification.kanban</field>
+    <field name="model">qualite_gestion_capa_verification</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="method" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="method"/>
+        <field name="score_before"/>
+        <field name="score_after"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Verification Method:</span> <field name="method"/></div>
+              <div><span class="text-muted">Defect Rate Before (%):</span> <field name="score_before"/></div>
+              <div><span class="text-muted">Defect Rate After (%):</span> <field name="score_after"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_capa_verification_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_verification.graph</field>
+    <field name="model">qualite_gestion_capa_verification</field>
+    <field name="arch" type="xml">
+      <graph string="Effectiveness Verification" type="bar">
+        <field name="method"/>
+        <field name="score_before" type="measure"/>
+        <field name="score_after" type="measure"/>
+        <field name="sample_size" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_capa_verification_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_capa_verification.pivot</field>
+    <field name="model">qualite_gestion_capa_verification</field>
+    <field name="arch" type="xml">
+      <pivot string="Effectiveness Verification">
+        <field name="method" type="row"/>
+        <field name="score_before" type="measure"/>
+        <field name="score_after" type="measure"/>
+        <field name="sample_size" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_capa_verification" model="ir.actions.act_window">
     <field name="name">Effectiveness Verification</field>
     <field name="res_model">qualite_gestion_capa_verification</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_qualite_gestion_capa_1" name="CAPA" sequence="10"/>
   <menuitem id="menu_qualite_gestion_capa_2" name="Actions" parent="menu_qualite_gestion_capa_1" action="action_qualite_gestion_capa_action" sequence="20"/>

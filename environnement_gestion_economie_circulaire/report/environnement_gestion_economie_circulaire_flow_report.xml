@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_environnement_gestion_economie_circulaire_flow" model="ir.actions.report">
+    <field name="name">Material Flow Report</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">environnement_gestion_economie_circulaire.report_environnement_gestion_economie_circulaire_flow_document</field>
+    <field name="report_file">environnement_gestion_economie_circulaire.report_environnement_gestion_economie_circulaire_flow_document</field>
+    <field name="print_report_name">'Material Flow - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_environnement_gestion_economie_circulaire_flow"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_environnement_gestion_economie_circulaire_flow_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Material Flow</h2>
+            <p class="text-muted">Circular Economy Flow Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Flow Name:</strong> <span t-field="o.flow_name"/><br/>                <strong>Material:</strong> <span t-field="o.material"/><br/>                <strong>Recycled Content (%):</strong> <span t-field="o.recycled_content_pct"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Flow Type:</strong> <span t-field="o.flow_type"/><br/>                <strong>Quantity (t):</strong> <span t-field="o.quantity_t"/><br/>                <strong>Period (YYYY-MM):</strong> <span t-field="o.period"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Recycled Content (%)</th><th>Quantity (t)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.recycled_content_pct"/></td><td><span t-field="o.quantity_t"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Circular Economy Flow Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

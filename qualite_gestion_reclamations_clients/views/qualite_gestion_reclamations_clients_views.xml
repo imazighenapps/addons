@@ -71,13 +71,56 @@
         <filter name="state_confirmed" string="Acknowledged" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Resolved" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_complaint_type" string="Complaint Type" context="{'group_by': 'complaint_type'}"/>
+        <filter name="group_by_complaint_date" string="Complaint Date" context="{'group_by': 'complaint_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_reclamations_clients_complaint" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_reclamations_clients_complaint_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_complaint.kanban</field>
+    <field name="model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="complaint_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="complaint_type"/>
+        <field name="response_time_days"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Complaint Type:</span> <field name="complaint_type"/></div>
+              <div><span class="text-muted">Response Time (Days):</span> <field name="response_time_days"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_complaint_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_complaint.graph</field>
+    <field name="model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="arch" type="xml">
+      <graph string="Customer Complaint" type="bar">
+        <field name="complaint_type"/>
+        <field name="response_time_days" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_complaint_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_complaint.pivot</field>
+    <field name="model">qualite_gestion_reclamations_clients_complaint</field>
+    <field name="arch" type="xml">
+      <pivot string="Customer Complaint">
+        <field name="complaint_type" type="row"/>
+        <field name="response_time_days" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_reclamations_clients_complaint" model="ir.actions.act_window">
     <field name="name">Customer Complaint</field>
     <field name="res_model">qualite_gestion_reclamations_clients_complaint</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_reclamations_clients_action_list" model="ir.ui.view">
     <field name="name">qualite_gestion_reclamations_clients_action.list</field>
@@ -148,13 +191,56 @@
         <filter name="state_confirmed" string="Planned" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Completed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_action_type" string="Action Type" context="{'group_by': 'action_type'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_reclamations_clients_action" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_reclamations_clients_action_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_action.kanban</field>
+    <field name="model">qualite_gestion_reclamations_clients_action</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="action_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="action_type"/>
+        <field name="cost_amount"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Action Type:</span> <field name="action_type"/></div>
+              <div><span class="text-muted">Action Cost:</span> <field name="cost_amount"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_action_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_action.graph</field>
+    <field name="model">qualite_gestion_reclamations_clients_action</field>
+    <field name="arch" type="xml">
+      <graph string="Complaint Action" type="bar">
+        <field name="action_type"/>
+        <field name="cost_amount" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_action_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_action.pivot</field>
+    <field name="model">qualite_gestion_reclamations_clients_action</field>
+    <field name="arch" type="xml">
+      <pivot string="Complaint Action">
+        <field name="action_type" type="row"/>
+        <field name="cost_amount" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_reclamations_clients_action" model="ir.actions.act_window">
     <field name="name">Complaint Action</field>
     <field name="res_model">qualite_gestion_reclamations_clients_action</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_reclamations_clients_satisfaction_list" model="ir.ui.view">
     <field name="name">qualite_gestion_reclamations_clients_satisfaction.list</field>
@@ -229,13 +315,62 @@
         <filter name="state_confirmed" string="Sent" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Received" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_complaint_id" string="Complaint" context="{'group_by': 'complaint_id'}"/>
+        <filter name="group_by_survey_date" string="Survey Date" context="{'group_by': 'survey_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_reclamations_clients_satisfaction" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_reclamations_clients_satisfaction_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_satisfaction.kanban</field>
+    <field name="model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="complaint_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="complaint_id"/>
+        <field name="response_speed_rating"/>
+        <field name="resolution_quality_rating"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Complaint:</span> <field name="complaint_id"/></div>
+              <div><span class="text-muted">Response Speed Rating (1-5):</span> <field name="response_speed_rating"/></div>
+              <div><span class="text-muted">Resolution Quality Rating (1-5):</span> <field name="resolution_quality_rating"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_satisfaction_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_satisfaction.graph</field>
+    <field name="model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="arch" type="xml">
+      <graph string="Complaint Satisfaction Survey" type="bar">
+        <field name="complaint_id"/>
+        <field name="response_speed_rating" type="measure"/>
+        <field name="resolution_quality_rating" type="measure"/>
+        <field name="rating" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_reclamations_clients_satisfaction_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_reclamations_clients_satisfaction.pivot</field>
+    <field name="model">qualite_gestion_reclamations_clients_satisfaction</field>
+    <field name="arch" type="xml">
+      <pivot string="Complaint Satisfaction Survey">
+        <field name="complaint_id" type="row"/>
+        <field name="response_speed_rating" type="measure"/>
+        <field name="resolution_quality_rating" type="measure"/>
+        <field name="rating" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_reclamations_clients_satisfaction" model="ir.actions.act_window">
     <field name="name">Complaint Satisfaction Survey</field>
     <field name="res_model">qualite_gestion_reclamations_clients_satisfaction</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_qualite_gestion_reclamations_clients_1" name="Customer Complaints" sequence="10"/>
   <menuitem id="menu_qualite_gestion_reclamations_clients_2" name="Complaint Actions" parent="menu_qualite_gestion_reclamations_clients_1" action="action_qualite_gestion_reclamations_clients_action" sequence="20"/>

@@ -69,13 +69,60 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_inactive" string="Inactive" domain="[('state', '=', 'inactive')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_method" string="Method" context="{'group_by': 'method'}"/>
+        <filter name="group_by_last_lubrication_date" string="Last Lubrication Date" context="{'group_by': 'last_lubrication_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_maintenance_gestion_lubrification_point" model="ir.actions.act_window">
+  
+  <record id="view_maintenance_gestion_lubrification_point_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_lubrification_point.kanban</field>
+    <field name="model">maintenance_gestion_lubrification_point</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="method" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="method"/>
+        <field name="quantity_ml"/>
+        <field name="frequency_days"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Method:</span> <field name="method"/></div>
+              <div><span class="text-muted">Quantity (ml):</span> <field name="quantity_ml"/></div>
+              <div><span class="text-muted">Frequency (days):</span> <field name="frequency_days"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_lubrification_point_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_lubrification_point.graph</field>
+    <field name="model">maintenance_gestion_lubrification_point</field>
+    <field name="arch" type="xml">
+      <graph string="Lubrication Point" type="bar">
+        <field name="method"/>
+        <field name="quantity_ml" type="measure"/>
+        <field name="frequency_days" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_lubrification_point_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_lubrification_point.pivot</field>
+    <field name="model">maintenance_gestion_lubrification_point</field>
+    <field name="arch" type="xml">
+      <pivot string="Lubrication Point">
+        <field name="method" type="row"/>
+        <field name="quantity_ml" type="measure"/>
+        <field name="frequency_days" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_lubrification_point" model="ir.actions.act_window">
     <field name="name">Lubrication Point</field>
     <field name="res_model">maintenance_gestion_lubrification_point</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_maintenance_gestion_lubrification_log_list" model="ir.ui.view">
     <field name="name">maintenance_gestion_lubrification_log.list</field>
@@ -143,13 +190,56 @@
         <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
         <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_point_id" string="Lubrication Point" context="{'group_by': 'point_id'}"/>
+        <filter name="group_by_date" string="Date" context="{'group_by': 'date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_maintenance_gestion_lubrification_log" model="ir.actions.act_window">
+  
+  <record id="view_maintenance_gestion_lubrification_log_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_lubrification_log.kanban</field>
+    <field name="model">maintenance_gestion_lubrification_log</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="point_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="point_id"/>
+        <field name="quantity_ml"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Lubrication Point:</span> <field name="point_id"/></div>
+              <div><span class="text-muted">Quantity Applied (ml):</span> <field name="quantity_ml"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_lubrification_log_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_lubrification_log.graph</field>
+    <field name="model">maintenance_gestion_lubrification_log</field>
+    <field name="arch" type="xml">
+      <graph string="Lubrication Log" type="bar">
+        <field name="point_id"/>
+        <field name="quantity_ml" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_lubrification_log_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_lubrification_log.pivot</field>
+    <field name="model">maintenance_gestion_lubrification_log</field>
+    <field name="arch" type="xml">
+      <pivot string="Lubrication Log">
+        <field name="point_id" type="row"/>
+        <field name="quantity_ml" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_lubrification_log" model="ir.actions.act_window">
     <field name="name">Lubrication Log</field>
     <field name="res_model">maintenance_gestion_lubrification_log</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_maintenance_gestion_lubrification_1" name="Lubrication" sequence="10"/>
   <menuitem id="menu_maintenance_gestion_lubrification_2" name="Points" parent="menu_maintenance_gestion_lubrification_1" action="action_maintenance_gestion_lubrification_point" sequence="10"/>

@@ -70,13 +70,62 @@
         <filter name="state_in_service" string="In Service" domain="[('state', '=', 'in_service')]"/>
         <filter name="state_quarantined" string="Quarantined" domain="[('state', '=', 'quarantined')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_instrument_type" string="Instrument Type" context="{'group_by': 'instrument_type'}"/>
+        <filter name="group_by_last_calibration_date" string="Last Calibration" context="{'group_by': 'last_calibration_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_maintenance_gestion_etalonnage_instrument" model="ir.actions.act_window">
+  
+  <record id="view_maintenance_gestion_etalonnage_instrument_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_instrument.kanban</field>
+    <field name="model">maintenance_gestion_etalonnage_instrument</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="instrument_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="instrument_type"/>
+        <field name="tolerance_pct_of_span"/>
+        <field name="tolerance"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Instrument Type:</span> <field name="instrument_type"/></div>
+              <div><span class="text-muted">Tolerance (% of Span):</span> <field name="tolerance_pct_of_span"/></div>
+              <div><span class="text-muted">Tolerance (MPE):</span> <field name="tolerance"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_etalonnage_instrument_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_instrument.graph</field>
+    <field name="model">maintenance_gestion_etalonnage_instrument</field>
+    <field name="arch" type="xml">
+      <graph string="Measuring Instrument" type="bar">
+        <field name="instrument_type"/>
+        <field name="tolerance_pct_of_span" type="measure"/>
+        <field name="tolerance" type="measure"/>
+        <field name="resolution" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_etalonnage_instrument_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_instrument.pivot</field>
+    <field name="model">maintenance_gestion_etalonnage_instrument</field>
+    <field name="arch" type="xml">
+      <pivot string="Measuring Instrument">
+        <field name="instrument_type" type="row"/>
+        <field name="tolerance_pct_of_span" type="measure"/>
+        <field name="tolerance" type="measure"/>
+        <field name="resolution" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_etalonnage_instrument" model="ir.actions.act_window">
     <field name="name">Measuring Instrument</field>
     <field name="res_model">maintenance_gestion_etalonnage_instrument</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_maintenance_gestion_etalonnage_calibration_list" model="ir.ui.view">
     <field name="name">maintenance_gestion_etalonnage_calibration.list</field>
@@ -149,13 +198,62 @@
         <filter name="state_performed" string="Performed" domain="[('state', '=', 'performed')]"/>
         <filter name="state_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_result" string="Result" context="{'group_by': 'result'}"/>
+        <filter name="group_by_calibration_date" string="Calibration Date" context="{'group_by': 'calibration_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_maintenance_gestion_etalonnage_calibration" model="ir.actions.act_window">
+  
+  <record id="view_maintenance_gestion_etalonnage_calibration_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_calibration.kanban</field>
+    <field name="model">maintenance_gestion_etalonnage_calibration</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="result" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="result"/>
+        <field name="uncertainty"/>
+        <field name="max_deviation"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Result:</span> <field name="result"/></div>
+              <div><span class="text-muted">Expanded Uncertainty:</span> <field name="uncertainty"/></div>
+              <div><span class="text-muted">Maximum Deviation:</span> <field name="max_deviation"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_etalonnage_calibration_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_calibration.graph</field>
+    <field name="model">maintenance_gestion_etalonnage_calibration</field>
+    <field name="arch" type="xml">
+      <graph string="Calibration Certificate" type="bar">
+        <field name="result"/>
+        <field name="uncertainty" type="measure"/>
+        <field name="max_deviation" type="measure"/>
+        <field name="drift_ratio" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_etalonnage_calibration_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_calibration.pivot</field>
+    <field name="model">maintenance_gestion_etalonnage_calibration</field>
+    <field name="arch" type="xml">
+      <pivot string="Calibration Certificate">
+        <field name="result" type="row"/>
+        <field name="uncertainty" type="measure"/>
+        <field name="max_deviation" type="measure"/>
+        <field name="drift_ratio" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_etalonnage_calibration" model="ir.actions.act_window">
     <field name="name">Calibration Certificate</field>
     <field name="res_model">maintenance_gestion_etalonnage_calibration</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_maintenance_gestion_etalonnage_standard_list" model="ir.ui.view">
     <field name="name">maintenance_gestion_etalonnage_standard.list</field>
@@ -226,13 +324,60 @@
         <filter name="state_valid" string="Valid" domain="[('state', '=', 'valid')]"/>
         <filter name="state_expired" string="Expired" domain="[('state', '=', 'expired')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_standard_type" string="Standard Type" context="{'group_by': 'standard_type'}"/>
+        <filter name="group_by_calibration_date" string="Calibration Date" context="{'group_by': 'calibration_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_maintenance_gestion_etalonnage_standard" model="ir.actions.act_window">
+  
+  <record id="view_maintenance_gestion_etalonnage_standard_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_standard.kanban</field>
+    <field name="model">maintenance_gestion_etalonnage_standard</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="standard_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="standard_type"/>
+        <field name="validity_years"/>
+        <field name="uncertainty"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Standard Type:</span> <field name="standard_type"/></div>
+              <div><span class="text-muted">Validity (years):</span> <field name="validity_years"/></div>
+              <div><span class="text-muted">Expanded Uncertainty:</span> <field name="uncertainty"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_etalonnage_standard_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_standard.graph</field>
+    <field name="model">maintenance_gestion_etalonnage_standard</field>
+    <field name="arch" type="xml">
+      <graph string="Reference Standard" type="bar">
+        <field name="standard_type"/>
+        <field name="validity_years" type="measure"/>
+        <field name="uncertainty" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_etalonnage_standard_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_etalonnage_standard.pivot</field>
+    <field name="model">maintenance_gestion_etalonnage_standard</field>
+    <field name="arch" type="xml">
+      <pivot string="Reference Standard">
+        <field name="standard_type" type="row"/>
+        <field name="validity_years" type="measure"/>
+        <field name="uncertainty" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_etalonnage_standard" model="ir.actions.act_window">
     <field name="name">Reference Standard</field>
     <field name="res_model">maintenance_gestion_etalonnage_standard</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_maintenance_gestion_etalonnage_1" name="Calibration" sequence="10"/>
   <menuitem id="menu_maintenance_gestion_etalonnage_2" name="Calibration Certificates" parent="menu_maintenance_gestion_etalonnage_1" action="action_maintenance_gestion_etalonnage_calibration" sequence="20"/>

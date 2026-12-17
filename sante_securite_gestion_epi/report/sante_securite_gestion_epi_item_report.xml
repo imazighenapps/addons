@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_sante_securite_gestion_epi_item" model="ir.actions.report">
+    <field name="name">PPE Item Report</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">sante_securite_gestion_epi.report_sante_securite_gestion_epi_item_document</field>
+    <field name="report_file">sante_securite_gestion_epi.report_sante_securite_gestion_epi_item_document</field>
+    <field name="print_report_name">'PPE Item - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_sante_securite_gestion_epi_item"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_sante_securite_gestion_epi_item_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>PPE Item</h2>
+            <p class="text-muted">Personal Protective Equipment Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>PPE Name:</strong> <span t-field="o.ppe_name"/><br/>                <strong>Standard (EN/ISO):</strong> <span t-field="o.standard"/><br/>                <strong>Minimum Quantity:</strong> <span t-field="o.min_qty"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Category:</strong> <span t-field="o.category"/><br/>                <strong>Stock Quantity:</strong> <span t-field="o.stock_qty"/><br/>                <strong>Company:</strong> <span t-field="o.company_id"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Stock Quantity</th><th>Minimum Quantity</th></tr></thead>
+              <tbody><tr><td><span t-field="o.stock_qty"/></td><td><span t-field="o.min_qty"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Personal Protective Equipment Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

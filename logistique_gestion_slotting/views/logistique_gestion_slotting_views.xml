@@ -68,13 +68,59 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_rotation_class" string="Rotation Class" context="{'group_by': 'rotation_class'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_slotting_item" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_slotting_item_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.kanban</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="rotation_class" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="rotation_class"/>
+        <field name="weight_kg"/>
+        <field name="picks_per_month"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Rotation Class:</span> <field name="rotation_class"/></div>
+              <div><span class="text-muted">Weight (kg):</span> <field name="weight_kg"/></div>
+              <div><span class="text-muted">Picks per Month:</span> <field name="picks_per_month"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_item_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.graph</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <graph string="Slotted Item" type="bar">
+        <field name="rotation_class"/>
+        <field name="weight_kg" type="measure"/>
+        <field name="picks_per_month" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_item_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.pivot</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <pivot string="Slotted Item">
+        <field name="rotation_class" type="row"/>
+        <field name="weight_kg" type="measure"/>
+        <field name="picks_per_month" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_slotting_item" model="ir.actions.act_window">
     <field name="name">Slotted Item</field>
     <field name="res_model">logistique_gestion_slotting_item</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_logistique_gestion_slotting_relocation_list" model="ir.ui.view">
     <field name="name">logistique_gestion_slotting_relocation.list</field>
@@ -143,13 +189,52 @@
         <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
         <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_reason" string="Reason" context="{'group_by': 'reason'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_slotting_relocation" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_slotting_relocation_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.kanban</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="reason" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="reason"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Reason:</span> <field name="reason"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.graph</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <graph string="Relocation Task" type="bar">
+        <field name="reason"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.pivot</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <pivot string="Relocation Task">
+        <field name="reason" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_slotting_relocation" model="ir.actions.act_window">
     <field name="name">Relocation Task</field>
     <field name="res_model">logistique_gestion_slotting_relocation</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_logistique_gestion_slotting_1" name="Slotting" sequence="10"/>
   <menuitem id="menu_logistique_gestion_slotting_2" name="Items" parent="menu_logistique_gestion_slotting_1" action="action_logistique_gestion_slotting_item" sequence="10"/>
