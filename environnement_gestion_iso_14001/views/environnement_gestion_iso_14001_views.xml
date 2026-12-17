@@ -74,13 +74,61 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_situation" string="Situation" context="{'group_by': 'situation'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_iso_14001_aspect" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_iso_14001_aspect_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_aspect.kanban</field>
+    <field name="model">environnement_gestion_iso_14001_aspect</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="situation" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="situation"/>
+        <field name="significance"/>
+        <field name="severity"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Situation:</span> <field name="situation"/></div>
+              <div><span class="text-muted">Significance Score:</span> <field name="significance"/></div>
+              <div><span class="text-muted">Severity (1-5):</span> <field name="severity"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_aspect_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_aspect.graph</field>
+    <field name="model">environnement_gestion_iso_14001_aspect</field>
+    <field name="arch" type="xml">
+      <graph string="Environmental Aspect" type="bar">
+        <field name="situation"/>
+        <field name="significance" type="measure"/>
+        <field name="severity" type="measure"/>
+        <field name="likelihood" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_aspect_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_aspect.pivot</field>
+    <field name="model">environnement_gestion_iso_14001_aspect</field>
+    <field name="arch" type="xml">
+      <pivot string="Environmental Aspect">
+        <field name="situation" type="row"/>
+        <field name="significance" type="measure"/>
+        <field name="severity" type="measure"/>
+        <field name="likelihood" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_iso_14001_aspect" model="ir.actions.act_window">
     <field name="name">Environmental Aspect</field>
     <field name="res_model">environnement_gestion_iso_14001_aspect</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_environnement_gestion_iso_14001_objective_list" model="ir.ui.view">
     <field name="name">environnement_gestion_iso_14001_objective.list</field>
@@ -155,13 +203,62 @@
         <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
         <filter name="state_achieved" string="Achieved" domain="[('state', '=', 'achieved')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_aspect_id" string="Related Aspect" context="{'group_by': 'aspect_id'}"/>
+        <filter name="group_by_target_date" string="Target Date" context="{'group_by': 'target_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_iso_14001_objective" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_iso_14001_objective_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_objective.kanban</field>
+    <field name="model">environnement_gestion_iso_14001_objective</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="aspect_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="aspect_id"/>
+        <field name="target_value"/>
+        <field name="actual_value"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Related Aspect:</span> <field name="aspect_id"/></div>
+              <div><span class="text-muted">Target Value:</span> <field name="target_value"/></div>
+              <div><span class="text-muted">Actual Value:</span> <field name="actual_value"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_objective_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_objective.graph</field>
+    <field name="model">environnement_gestion_iso_14001_objective</field>
+    <field name="arch" type="xml">
+      <graph string="EMS Objective" type="bar">
+        <field name="aspect_id"/>
+        <field name="target_value" type="measure"/>
+        <field name="actual_value" type="measure"/>
+        <field name="achievement_pct" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_iso_14001_objective_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_iso_14001_objective.pivot</field>
+    <field name="model">environnement_gestion_iso_14001_objective</field>
+    <field name="arch" type="xml">
+      <pivot string="EMS Objective">
+        <field name="aspect_id" type="row"/>
+        <field name="target_value" type="measure"/>
+        <field name="actual_value" type="measure"/>
+        <field name="achievement_pct" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_iso_14001_objective" model="ir.actions.act_window">
     <field name="name">EMS Objective</field>
     <field name="res_model">environnement_gestion_iso_14001_objective</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_environnement_gestion_iso_14001_1" name="ISO 14001" sequence="10"/>
   <menuitem id="menu_environnement_gestion_iso_14001_2" name="Aspects &amp; Impacts" parent="menu_environnement_gestion_iso_14001_1" action="action_environnement_gestion_iso_14001_aspect" sequence="10"/>

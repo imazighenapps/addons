@@ -1,203 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Personal Protective Equipment Management | Odoo Module</title>
-  <meta name="description" content="Manage PPE stock, issuance, expiry and reorder needs.">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Protective Equipment Management | ImazighenApps</title>
+  <meta name="description" content="Manage PPE stock, issuance, expiry and reorder needs." />
   <style>
-    :root { --ink:#2c2c2c; --muted:#5a5a5a; --purple:#714B67; --purple2:#875A7B; --bg:#f6f7f9; --card:#ffffff; --line:#e6e2e8; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
-    .hero { background: linear-gradient(135deg, var(--purple), var(--purple2)); color:#fff; padding: 44px 24px 36px; }
-    .hero .wrap { padding-top:0; padding-bottom:0; }
-    .eyebrow { display:inline-block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.9; margin-bottom:10px; }
-    h1 { margin:0 0 12px; font-size: 36px; line-height:1.2; }
-    .summary { margin:0; font-size:18px; max-width: 900px; opacity:.96; }
-    .badges { margin-top:18px; display:flex; flex-wrap:wrap; gap:8px; }
-    .badge { display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); color:#fff; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:600; }
-    .price-banner { margin-top:18px; font-size:15px; font-weight:600; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin:18px 0; box-shadow:0 2px 6px rgba(0,0,0,.04); }
-    h2 { margin:0 0 14px; font-size:24px; color:var(--purple); }
-    h3 { margin:0 0 8px; font-size:16px; color:var(--ink); }
-    p { margin:0 0 12px; }
-    p:last-child { margin-bottom:0; }
-    ul { margin:0; padding-left:20px; }
-    li { margin:6px 0; }
-    .grid-2 { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:18px; }
-    .grid-4 { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:16px; }
-    .shot { margin:0; }
-    .shot-placeholder { background:linear-gradient(180deg,#faf8fb,#f0eaef); border:1px dashed #c9b8c5; border-radius:10px; min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; text-align:center; }
-    .shot-filename { font-weight:700; color:var(--purple); font-size:14px; word-break:break-word; }
-    .shot-hint { margin-top:8px; font-size:12px; color:var(--muted); }
-    figcaption { margin-top:10px; font-size:13px; color:var(--muted); }
-    .note { margin-top:16px; padding:12px 14px; background:#fbf7fa; border:1px solid #eadfe7; border-radius:8px; font-size:13px; color:#5a3f52; }
-    .faq-item { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:10px 0; background:#fff; }
-    .faq-item summary { cursor:pointer; font-weight:600; color:var(--ink); }
-    .faq-item p { margin-top:10px; color:var(--muted); }
-    table { width:100%; border-collapse:collapse; font-size:14px; }
-    th, td { border:1px solid var(--line); padding:10px; vertical-align:top; text-align:left; }
-    th { background:#faf8fb; color:#4a3443; }
-    code { background:#f5f1f4; padding:1px 5px; border-radius:4px; font-size:.92em; }
-    .muted { color:var(--muted); }
-    .footer { padding:18px 24px 32px; text-align:center; color:#666; font-size:13px; }
-    .cta { display:inline-block; background:var(--purple); color:#fff; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:600; }
-    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-    @media (max-width: 700px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } h1 { font-size:30px; } .summary { font-size:16px; } }
+    :root{--bg:#f5f1f4;--ink:#1f1f1f;--muted:#5f6368;--card:#ffffff;--line:#e5dce5;--accent:#6A1B5D;--accent2:#C05A3C;}
+    *{box-sizing:border-box} body{margin:0;font-family:Georgia,"Times New Roman",serif;background:linear-gradient(180deg,#f3ece6 0%,var(--bg) 100%);color:var(--ink);line-height:1.6}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 20px} .hero{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+    .brand{display:inline-block;margin-bottom:18px;color:var(--accent);font-size:13px;letter-spacing:1.8px;text-transform:uppercase;font-weight:700}
+    h1{margin:0 0 14px;font-size:42px;line-height:1.15;color:#2a1130} h2{margin:0 0 14px;font-size:24px;color:#2a1130}
+    .lead{max-width:860px;font-size:18px;color:#3f3a3f;margin:0 0 18px}
+    .pill{display:inline-block;background:#efe3ea;color:#5a184f;border:1px solid #e1cddd;padding:6px 12px;border-radius:999px;font-size:13px;margin:4px 8px 4px 0}
+    .cta{display:inline-block;margin-top:18px;margin-right:10px;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-family:Arial,sans-serif;font-size:14px}
+    .cta-primary{background:var(--accent);color:#fff} .cta-secondary{background:#fff;color:var(--accent);border:1px solid #d8c6d3}
+    .section{padding:30px 0;border-bottom:1px solid var(--line)} .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 6px 20px rgba(31,31,31,.04)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px} ul{margin:0;padding-left:20px} li{margin-bottom:8px}
+    .note{background:#fff8f4;border-left:4px solid var(--accent2);padding:14px 16px;border-radius:6px} .muted{color:var(--muted)}
+    footer{padding:28px 0 44px;color:var(--muted);font-size:14px} @media (max-width:700px){h1{font-size:32px} .lead{font-size:17px}}
   </style>
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <div class="eyebrow">Odoo Apps Store module</div>
-      <h1>Personal Protective Equipment Management</h1>
-      <p class="summary">Manage PPE stock, issuance, expiry and reorder needs.</p>
-      <div class="badges">
-        <span class="badge">Odoo 18.0</span><span class="badge">Odoo 19.0</span><span class="badge">Odoo 20.0</span>
-        <span class="badge">Community compatible (base/mail only)</span>
-        <span class="badge">License: OPL-1</span>
-        <span class="badge">79 EUR / major version (18.0, 19.0, 20.0)</span>
-        <span class="badge">Author: FARID SLIMANI</span>
-      </div>
-      <p class="price-banner">Built for Odoo 18 / 19 / 20 &middot; Category: Health &amp; Safety</p>
-    </div>
-  </header>
-
+  <header class="hero"><div class="wrap">
+    <div class="brand">ImazighenApps</div>
+    <h1>Personal Protective Equipment Management</h1>
+    <p class="lead">Manage PPE stock, issuance, expiry and reorder needs..<br/>Built for Odoo 18, 19 and 20 — clear, actionable, and ready for real operations.</p>
+    <div><span class="pill">Odoo 18 / 19 / 20</span><span class="pill">Odoo Apps</span><span class="pill">Professional module</span><span class="pill">EN / FR / ES / PT / DE</span></div>
+    <div><a class="cta cta-primary" href="mailto:imazighenapps@gmail.com?subject=Personal Protective Equipment Management%20-%20Demo%20request">Request a demo</a>
+    <a class="cta cta-secondary" href="mailto:imazighenapps@gmail.com?subject=Personal Protective Equipment Management%20-%20Quote%20request">Get a quote</a></div>
+  </div></header>
   <main class="wrap">
-    <section class="card">
-      <h2>Overview</h2>
+    <section class="section"><div class="card">
+      <h2>The business problem</h2>
       <p>Register PPE items by category and standard.<br/>Track issuance to employees with size and expiry date.<br/>Compute reorder needs and expired equipment automatically.</p>
       <p class="muted"><strong>Technical name:</strong> <code>sante_securite_gestion_epi</code></p>
-    </section>
-
-    <section class="card">
-      <h2>The problem</h2>
-      <ul>
-        <li>Teams handling personal protective equipment management often rely on spreadsheets or emails, making follow-up inconsistent.</li><li>Key information about ppe item can be hard to track over time without a dedicated health &amp; safety record.</li><li>Without clear statuses and ownership, it is harder to know what needs attention and what is already handled.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>What this module does</h2>
-      <ul>
-        <li>Dedicated business objects: PPE Item, PPE Issuance.</li><li>Status-driven workflow with action buttons: PPE Item: Draft / Active / Closed / Cancelled; PPE Issuance: Draft / Issued / Returned / Expired.</li><li>Computed indicators: Reorder Needed (PPE Item), Expired (PPE Issuance).</li><li>Business validations: Stock Quantity (PPE Item), Minimum Quantity (PPE Item), Quantity (PPE Issuance).</li><li>Traceability: chatter messages, activities, responsible users, and company assignment on records.</li><li>Automatic reference numbering via Odoo sequences (e.g. PPE/%(year)s/, PPI/%(year)s/).</li><li>Access control and multi-company record rules included (company-scoped domain).</li><li>Demo data and automated tests included in the module package.</li>
-      </ul>
-    </section>
-
-    <section class="card">
+    </div></section>
+    <section class="section"><div class="card">
+      <h2>Who is it for &amp; how they work</h2>
+      <p><strong>Who uses it:</strong> HSE managers, site supervisors, HR/compliance teams.</p>
+      <p><strong>Operating mode:</strong> They assess risks, plan preventive measures, track controls/incidents, and produce compliance evidence. Without a dedicated tool this is handled in spreadsheets and emails, leading to missed actions, weak traceability and unreliable KPIs.</p>
+      <p><strong>How this module helps:</strong> it centralizes the data in Odoo, makes risks/costs visible, drives actions to closure, and provides evidence for decisions and compliance.</p>
+    </div></section>
+    <section class="section"><div class="card">
       <h2>Key features</h2>
-      <ul>
-        <li>PPE Item (6 business fields) - workflow: Draft -&gt; Active -&gt; Closed -&gt; Cancelled - automatic reference sequence (sante_securite_gestion_epi_item)</li><li>PPE Issuance (7 business fields) - workflow: Draft -&gt; Issued -&gt; Returned -&gt; Expired - automatic reference sequence (sante_securite_gestion_epi_issue)</li>
-      </ul>
-    </section>
-
-    <section class="card">
+      <ul><li>Manage PPE Item with a structured workflow and full traceability.</li>
+<li>Manage PPE Issuance with a structured workflow and full traceability.</li>
+<li>Automatic KPIs (cost/impact/rates/payback where applicable) computed from your data.</li>
+<li>Kanban, Graph, Pivot and PDF reporting for operational and management use.</li>
+<li>Chatter, activities, responsible users and attachments for team collaboration.</li></ul>
+    </div></section>
+    <section class="section"><div class="card">
       <h2>Screenshots</h2>
-      <p class="muted">Real Odoo screenshots (demo data, nominal case, no access error / no traceback).</p>
-      <div class="grid-2">
-      <figure class="shot">
-        <div class="shot-frame">
+      <p class="muted">Real Odoo screenshots (demo data, nominal case, no error / no traceback).</p>
+      <div class="grid">
+        <figure style="margin:0 0 16px 0;">
           <img src="screenshot_01_list.png" alt="List view" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
-        </div>
-        <figcaption><strong>List view</strong><br/>See records at a glance and spot what needs action.</figcaption>
-      </figure>
-      <figure class="shot">
-        <div class="shot-frame">
-          <img src="screenshot_02_form.png" alt="Form view" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
-        </div>
-        <figcaption><strong>Form view</strong><br/>Capture key information and follow the workflow on one screen.</figcaption>
-      </figure>
+          <figcaption style="padding:10px 4px 0 4px;color:#5f6368;font-size:14px;"><strong>List view</strong> — Operational list with key indicators and status for fast daily follow-up.</figcaption>
+        </figure>
+        <figure style="margin:0 0 16px 0;">
+          <img src="screenshot_02_kanban.png" alt="Kanban view" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
+          <figcaption style="padding:10px 4px 0 4px;color:#5f6368;font-size:14px;"><strong>Kanban view</strong> — Visual workflow by status to move records forward and spot bottlenecks.</figcaption>
+        </figure>
+        <figure style="margin:0 0 16px 0;">
+          <img src="screenshot_03_form.png" alt="Form view" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
+          <figcaption style="padding:10px 4px 0 4px;color:#5f6368;font-size:14px;"><strong>Form view</strong> — Complete business record with computed KPIs, workflow actions and traceability.</figcaption>
+        </figure>
+        <figure style="margin:0 0 16px 0;">
+          <img src="screenshot_04_graph.png" alt="Graph analysis" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
+          <figcaption style="padding:10px 4px 0 4px;color:#5f6368;font-size:14px;"><strong>Graph analysis</strong> — Visual analysis of impact/cost/performance by area, type or period.</figcaption>
+        </figure>
+        <figure style="margin:0 0 16px 0;">
+          <img src="screenshot_05_pivot.png" alt="Pivot analysis" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
+          <figcaption style="padding:10px 4px 0 4px;color:#5f6368;font-size:14px;"><strong>Pivot analysis</strong> — Multi-dimensional reporting for management decisions and audits.</figcaption>
+        </figure>
+        <figure style="margin:0 0 16px 0;">
+          <img src="screenshot_06_report.png" alt="Printable PDF report" loading="lazy" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #d8cfd8;"/>
+          <figcaption style="padding:10px 4px 0 4px;color:#5f6368;font-size:14px;"><strong>Printable PDF report</strong> — Professional report to share with management, customers or auditors.</figcaption>
+        </figure>
       </div>
       <p class="note"><strong>Nominal screenshots only:</strong> realistic demo data, no error messages, no access-rights popups, no tracebacks.</p>
-    </section>
-
-    <section class="card">
-      <h2>Use cases</h2>
-      <ul>
-        <li>Create and track ppe item with structured fields and status updates.</li><li>Manage related ppe issuance and keep the full history in one place.</li><li>Use Personal Protective Equipment Management as a focused Odoo app for day-to-day operational follow-up in the health &amp; safety domain.</li>
-      </ul>
-    </section>
-
-    <section class="grid-2">
-      <section class="card">
-        <h2>Prerequisites</h2>
-        
-      <ul>
-        <li>Odoo 18.0 / 19.0 / 20.0 (one package per major version).</li>
-        <li>Edition: Community compatible (depends only on <code>base</code>, <code>mail</code>).</li>
-        <li>Declared dependencies: <code>base</code> <code>mail</code>.</li>
-        <li>No external Python dependency declared in the manifest.</li>
-        <li>Standard Odoo module installation (no external service required).</li>
-      </ul>
-      </section>
-      <section class="card">
-        <h2>Support &amp; updates</h2>
-        <ul>
-          <li><strong>Support email:</strong> <a class="cta" style="padding:4px 10px;font-size:13px;" href="mailto:imazighenapps@gmail.com">imazighenapps@gmail.com</a></li>
-          <li><strong>Scope:</strong> best-effort support by email for installation and usage questions.</li>
-          <li><strong>No SLA guaranteed:</strong> response times are not contractually guaranteed unless agreed separately.</li>
-          <li><strong>Updates:</strong> corrective updates for supported Odoo series 18.0 / 19.0 / 20.0 (best effort).</li>
-        </ul>
-      </section>
-    </section>
-
-    <section class="card">
-      <h2>Pricing &amp; license</h2>
-      <ul>
-        <li><strong>Price:</strong> 79 EUR / major version (18.0, 19.0, 20.0).</li>
-        <li><strong>License:</strong> OPL-1 (Odoo Proprietary License v1.0).</li>
-        <li><strong>What the price covers:</strong> the module package for the purchased major Odoo version (18.0, 19.0, or 20.0), including source code, views, security files, demo data, tests, and translations shipped in the package.</li>
-        <li><strong>Support:</strong> best-effort email support; no SLA guaranteed.</li>
-        <li><strong>Edition:</strong> Community (base/mail only).</li>
-      </ul>
-      <p class="muted">Prices are shown in EUR. Taxes, implementation services, and custom adaptations are not included unless explicitly agreed.</p>
-    </section>
-
-    <section class="card">
-      <h2>FAQ</h2>
-    <details class="faq-item"><summary>Is this module compatible with Odoo Community?</summary><p>Yes, the module depends only on <code>base</code> and <code>mail</code>, which are available in Community. It can also be installed on Enterprise databases where these standard apps are present.</p></details>
-    <details class="faq-item"><summary>Is it compatible with Odoo Enterprise?</summary><p>It should install on an Enterprise database when the listed dependencies are available. Final validation should be done on your target Enterprise environment before production use.</p></details>
-    <details class="faq-item"><summary>What is included in the price?</summary><p>The listed price (79 EUR, per major Odoo version 18/19/20) covers the module source package for the purchased version, including views, security, demo data, tests, and translations included in this package.</p></details>
-    <details class="faq-item"><summary>Can it be adapted to my needs?</summary><p>Yes. Customization is possible as a separate service. Contact support with your requirements and Odoo version for a quote.</p></details>
-    <details class="faq-item"><summary>Where is my data stored?</summary><p>Data is stored in your Odoo database (standard Odoo models). This module does not declare external Python dependencies and does not declare outgoing network calls.</p></details>
-    </section>
-
-    <section class="card">
-      <h2>Technical details</h2>
-      <p><strong>Technical name:</strong> <code>sante_securite_gestion_epi</code></p>
-      <p><strong>Dependencies:</strong> <code>base</code>, <code>mail</code></p>
-      <p><strong>Category:</strong> Health &amp; Safety</p>
-      <h3>Models</h3>
-      <table>
-        <thead><tr><th>Model</th><th>Description</th><th>Fields</th><th>Workflow states</th></tr></thead>
-        <tbody>
-          <tr><td><code>sante_securite_gestion_epi_item</code></td><td>PPE Item</td><td>9</td><td>draft, active, closed, cancelled</td></tr>
-<tr><td><code>sante_securite_gestion_epi_issue</code></td><td>PPE Issuance</td><td>10</td><td>draft, issued, returned, expired</td></tr>
-        </tbody>
-      </table>
-      <h3 style="margin-top:16px;">Security</h3>
-      <ul>
-        <li>Access rights: <code>security/ir.model.access.csv</code> (per model, base.group_user).</li><li>Record rule: company-scoped domain <code>[('company_id', 'in', company_ids)]</code> (see <code>security/security.xml</code> where applicable).</li><li>Models include <code>company_id</code> and <code>active</code> fields for multi-company and archiving support.</li>
-      </ul>
-      <h3 style="margin-top:16px;">Package includes</h3>
-      <ul>
-        <li><code>__manifest__.py</code></li>
-        <li><code>models/</code> (business models and logic)</li>
-        <li><code>views/</code> (list, form, search, actions, menus)</li>
-        <li><code>security/</code> (access CSV, record rules where applicable)</li>
-        <li><code>data/</code> (sequences when declared)</li>
-        <li><code>demo/</code> (demo records)</li>
-        <li><code>tests/</code> (automated tests)</li>
-        <li><code>i18n/</code> (translations: en, fr, es, pt, de)</li>
-        <li><code>static/description/</code> (icon, banner, index)</li>
-      </ul>
-    </section>
+    </div></section>
   </main>
-
-  <footer class="footer">
-    <p><strong>FARID SLIMANI</strong> &middot; Personal Protective Equipment Management &middot; License OPL-1 &middot; <a href="mailto:imazighenapps@gmail.com">imazighenapps@gmail.com</a></p>
-    <p class="muted">For Odoo 18.0 / 19.0 / 20.0. This page is static documentation shipped with the module.</p>
-  </footer>
+  <footer><div class="wrap">© ImazighenApps — FARID SLIMANI. All rights reserved. · <a href="mailto:imazighenapps@gmail.com">imazighenapps@gmail.com</a></div></footer>
 </body>
 </html>

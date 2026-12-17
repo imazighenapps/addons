@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_maintenance_gestion_pieces_de_rechange_part" model="ir.actions.report">
+    <field name="name">Spare Part Report</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">maintenance_gestion_pieces_de_rechange.report_maintenance_gestion_pieces_de_rechange_part_document</field>
+    <field name="report_file">maintenance_gestion_pieces_de_rechange.report_maintenance_gestion_pieces_de_rechange_part_document</field>
+    <field name="print_report_name">'Spare Part - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_maintenance_gestion_pieces_de_rechange_part"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_maintenance_gestion_pieces_de_rechange_part_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Spare Part</h2>
+            <p class="text-muted">Spare Parts Inventory Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Part Name:</strong> <span t-field="o.part_name"/><br/>                <strong>Compatible Equipment:</strong> <span t-field="o.equipment_name"/><br/>                <strong>Stock Quantity:</strong> <span t-field="o.stock_qty"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Part Number:</strong> <span t-field="o.part_number"/><br/>                <strong>Storage Location:</strong> <span t-field="o.location"/><br/>                <strong>Minimum Quantity:</strong> <span t-field="o.min_qty"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Unit Cost</th><th>Stock Quantity</th><th>Minimum Quantity</th></tr></thead>
+              <tbody><tr><td><span t-field="o.unit_cost"/></td><td><span t-field="o.stock_qty"/></td><td><span t-field="o.min_qty"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Spare Parts Inventory Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

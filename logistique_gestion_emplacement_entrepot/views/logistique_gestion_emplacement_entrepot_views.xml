@@ -69,13 +69,61 @@
         <filter name="state_available" string="Available" domain="[('state', '=', 'available')]"/>
         <filter name="state_full" string="Full" domain="[('state', '=', 'full')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_location_type" string="Location Type" context="{'group_by': 'location_type'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_emplacement_entrepot_location" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_emplacement_entrepot_location_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_emplacement_entrepot_location.kanban</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_location</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="location_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="location_type"/>
+        <field name="occupancy_pct"/>
+        <field name="max_pallets"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Location Type:</span> <field name="location_type"/></div>
+              <div><span class="text-muted">Occupancy (%):</span> <field name="occupancy_pct"/></div>
+              <div><span class="text-muted">Max Pallets:</span> <field name="max_pallets"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_emplacement_entrepot_location_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_emplacement_entrepot_location.graph</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_location</field>
+    <field name="arch" type="xml">
+      <graph string="Warehouse Location" type="bar">
+        <field name="location_type"/>
+        <field name="occupancy_pct" type="measure"/>
+        <field name="max_pallets" type="measure"/>
+        <field name="current_pallets" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_emplacement_entrepot_location_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_emplacement_entrepot_location.pivot</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_location</field>
+    <field name="arch" type="xml">
+      <pivot string="Warehouse Location">
+        <field name="location_type" type="row"/>
+        <field name="occupancy_pct" type="measure"/>
+        <field name="max_pallets" type="measure"/>
+        <field name="current_pallets" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_emplacement_entrepot_location" model="ir.actions.act_window">
     <field name="name">Warehouse Location</field>
     <field name="res_model">logistique_gestion_emplacement_entrepot_location</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_logistique_gestion_emplacement_entrepot_audit_list" model="ir.ui.view">
     <field name="name">logistique_gestion_emplacement_entrepot_audit.list</field>
@@ -146,13 +194,60 @@
         <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
         <filter name="state_cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_location_id" string="Location" context="{'group_by': 'location_id'}"/>
+        <filter name="group_by_audit_date" string="Audit Date" context="{'group_by': 'audit_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_emplacement_entrepot_audit" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_emplacement_entrepot_audit_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_emplacement_entrepot_audit.kanban</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_audit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="location_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="location_id"/>
+        <field name="counted_pallets"/>
+        <field name="discrepancy"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Location:</span> <field name="location_id"/></div>
+              <div><span class="text-muted">Counted Pallets:</span> <field name="counted_pallets"/></div>
+              <div><span class="text-muted">Discrepancy:</span> <field name="discrepancy"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_emplacement_entrepot_audit_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_emplacement_entrepot_audit.graph</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_audit</field>
+    <field name="arch" type="xml">
+      <graph string="Location Audit" type="bar">
+        <field name="location_id"/>
+        <field name="counted_pallets" type="measure"/>
+        <field name="discrepancy" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_emplacement_entrepot_audit_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_emplacement_entrepot_audit.pivot</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_audit</field>
+    <field name="arch" type="xml">
+      <pivot string="Location Audit">
+        <field name="location_id" type="row"/>
+        <field name="counted_pallets" type="measure"/>
+        <field name="discrepancy" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_emplacement_entrepot_audit" model="ir.actions.act_window">
     <field name="name">Location Audit</field>
     <field name="res_model">logistique_gestion_emplacement_entrepot_audit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_logistique_gestion_emplacement_entrepot_1" name="Warehouse Locations" sequence="10"/>
   <menuitem id="menu_logistique_gestion_emplacement_entrepot_2" name="Locations" parent="menu_logistique_gestion_emplacement_entrepot_1" action="action_logistique_gestion_emplacement_entrepot_location" sequence="10"/>

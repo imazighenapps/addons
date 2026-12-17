@@ -68,13 +68,59 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_responsible_id" string="Responsible" context="{'group_by': 'responsible_id'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_rejets_atmospheriques_stack" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_rejets_atmospheriques_stack_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_stack.kanban</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="responsible_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="responsible_id"/>
+        <field name="flow_nm3_h"/>
+        <field name="height_m"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Responsible:</span> <field name="responsible_id"/></div>
+              <div><span class="text-muted">Flow Rate (Nm3/h):</span> <field name="flow_nm3_h"/></div>
+              <div><span class="text-muted">Height (m):</span> <field name="height_m"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_stack_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_stack.graph</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="arch" type="xml">
+      <graph string="Emission Stack" type="bar">
+        <field name="responsible_id"/>
+        <field name="flow_nm3_h" type="measure"/>
+        <field name="height_m" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_stack_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_stack.pivot</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_stack</field>
+    <field name="arch" type="xml">
+      <pivot string="Emission Stack">
+        <field name="responsible_id" type="row"/>
+        <field name="flow_nm3_h" type="measure"/>
+        <field name="height_m" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_rejets_atmospheriques_stack" model="ir.actions.act_window">
     <field name="name">Emission Stack</field>
     <field name="res_model">environnement_gestion_rejets_atmospheriques_stack</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_environnement_gestion_rejets_atmospheriques_measurement_list" model="ir.ui.view">
     <field name="name">environnement_gestion_rejets_atmospheriques_measurement.list</field>
@@ -147,13 +193,60 @@
         <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
         <filter name="state_non_compliant" string="Non-Compliant" domain="[('state', '=', 'non_compliant')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_pollutant" string="Pollutant" context="{'group_by': 'pollutant'}"/>
+        <filter name="group_by_measurement_date" string="Measurement Date" context="{'group_by': 'measurement_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_rejets_atmospheriques_measurement" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_rejets_atmospheriques_measurement_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_measurement.kanban</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="pollutant" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="pollutant"/>
+        <field name="limit_mg_nm3"/>
+        <field name="concentration_mg_nm3"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Pollutant:</span> <field name="pollutant"/></div>
+              <div><span class="text-muted">Regulatory Limit (mg/Nm3):</span> <field name="limit_mg_nm3"/></div>
+              <div><span class="text-muted">Concentration (mg/Nm3):</span> <field name="concentration_mg_nm3"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_measurement_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_measurement.graph</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="arch" type="xml">
+      <graph string="Emission Measurement" type="bar">
+        <field name="pollutant"/>
+        <field name="limit_mg_nm3" type="measure"/>
+        <field name="concentration_mg_nm3" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_rejets_atmospheriques_measurement_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_rejets_atmospheriques_measurement.pivot</field>
+    <field name="model">environnement_gestion_rejets_atmospheriques_measurement</field>
+    <field name="arch" type="xml">
+      <pivot string="Emission Measurement">
+        <field name="pollutant" type="row"/>
+        <field name="limit_mg_nm3" type="measure"/>
+        <field name="concentration_mg_nm3" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_rejets_atmospheriques_measurement" model="ir.actions.act_window">
     <field name="name">Emission Measurement</field>
     <field name="res_model">environnement_gestion_rejets_atmospheriques_measurement</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_environnement_gestion_rejets_atmospheriques_1" name="Atmospheric Emissions" sequence="10"/>
   <menuitem id="menu_environnement_gestion_rejets_atmospheriques_2" name="Stacks" parent="menu_environnement_gestion_rejets_atmospheriques_1" action="action_environnement_gestion_rejets_atmospheriques_stack" sequence="10"/>

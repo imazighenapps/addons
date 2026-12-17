@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_maintenance_gestion_climatisation_ac_unit" model="ir.actions.report">
+    <field name="name">Air Conditioning Unit Report</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">maintenance_gestion_climatisation.report_maintenance_gestion_climatisation_ac_unit_document</field>
+    <field name="report_file">maintenance_gestion_climatisation.report_maintenance_gestion_climatisation_ac_unit_document</field>
+    <field name="print_report_name">'Air Conditioning Unit - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_maintenance_gestion_climatisation_ac_unit"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_maintenance_gestion_climatisation_ac_unit_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Air Conditioning Unit</h2>
+            <p class="text-muted">Air Conditioning Units and Refrigerant Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Serial Number:</strong> <span t-field="o.serial_number"/><br/>                <strong>Site Location:</strong> <span t-field="o.site_location"/><br/>                <strong>Refrigerant:</strong> <span t-field="o.refrigerant_type"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Unit Type:</strong> <span t-field="o.unit_type"/><br/>                <strong>Cooling Capacity (kW):</strong> <span t-field="o.cooling_capacity_kw"/><br/>                <strong>Refrigerant Charge (kg):</strong> <span t-field="o.refrigerant_charge_kg"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>CO2 Equivalent (t)</th><th>Refrigerant Charge (kg)</th><th>Cooling Capacity (kW)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.co2_equivalent_t"/></td><td><span t-field="o.refrigerant_charge_kg"/></td><td><span t-field="o.cooling_capacity_kw"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Air Conditioning Units and Refrigerant Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_environnement_gestion_empreinte_carbone_line" model="ir.actions.report">
+    <field name="name">Footprint Line Report</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">environnement_gestion_empreinte_carbone.report_environnement_gestion_empreinte_carbone_line_document</field>
+    <field name="report_file">environnement_gestion_empreinte_carbone.report_environnement_gestion_empreinte_carbone_line_document</field>
+    <field name="print_report_name">'Footprint Line - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_environnement_gestion_empreinte_carbone_line"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_environnement_gestion_empreinte_carbone_line_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Footprint Line</h2>
+            <p class="text-muted">Product Carbon Footprint Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Product Footprint:</strong> <span t-field="o.product_id"/><br/>                <strong>Lifecycle Stage:</strong> <span t-field="o.stage"/><br/>                <strong>Unit:</strong> <span t-field="o.unit"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Sequence:</strong> <span t-field="o.sequence"/><br/>                <strong>Quantity:</strong> <span t-field="o.quantity"/><br/>                <strong>Emission Factor (kgCO2e/unit):</strong> <span t-field="o.emission_factor"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Emission Factor (kgCO2e/unit)</th><th>CO2e (kg)</th><th>Quantity</th></tr></thead>
+              <tbody><tr><td><span t-field="o.emission_factor"/></td><td><span t-field="o.co2e_kg"/></td><td><span t-field="o.quantity"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Product Carbon Footprint Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

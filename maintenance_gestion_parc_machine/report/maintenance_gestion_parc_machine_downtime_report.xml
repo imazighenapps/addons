@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_maintenance_gestion_parc_machine_downtime" model="ir.actions.report">
+    <field name="name">Machine Downtime Report</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">maintenance_gestion_parc_machine.report_maintenance_gestion_parc_machine_downtime_document</field>
+    <field name="report_file">maintenance_gestion_parc_machine.report_maintenance_gestion_parc_machine_downtime_document</field>
+    <field name="print_report_name">'Machine Downtime - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_maintenance_gestion_parc_machine_downtime"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_maintenance_gestion_parc_machine_downtime_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Machine Downtime</h2>
+            <p class="text-muted">Machine Fleet and Downtime Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Machine:</strong> <span t-field="o.machine_id"/><br/>                <strong>End:</strong> <span t-field="o.end_datetime"/><br/>                <strong>Cause:</strong> <span t-field="o.cause"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Start:</strong> <span t-field="o.start_datetime"/><br/>                <strong>Duration (hours):</strong> <span t-field="o.duration_hours"/><br/>                <strong>Impact:</strong> <span t-field="o.impact"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Duration (hours)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.duration_hours"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Machine Fleet and Downtime Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

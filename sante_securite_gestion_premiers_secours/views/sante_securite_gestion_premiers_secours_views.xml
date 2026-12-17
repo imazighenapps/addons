@@ -66,13 +66,52 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+        <filter name="group_by_certification_date" string="Certification Date" context="{'group_by': 'certification_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_premiers_secours_rescuer" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.kanban</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="company_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="company_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Company:</span> <field name="company_id"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.graph</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <graph string="First Aider" type="bar">
+        <field name="company_id"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.pivot</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <pivot string="First Aider">
+        <field name="company_id" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_premiers_secours_rescuer" model="ir.actions.act_window">
     <field name="name">First Aider</field>
     <field name="res_model">sante_securite_gestion_premiers_secours_rescuer</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_sante_securite_gestion_premiers_secours_kit_list" model="ir.ui.view">
     <field name="name">sante_securite_gestion_premiers_secours_kit.list</field>
@@ -146,13 +185,52 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+        <filter name="group_by_last_check_date" string="Last Check Date" context="{'group_by': 'last_check_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_premiers_secours_kit" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_premiers_secours_kit_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.kanban</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="status" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="status"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Status:</span> <field name="status"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.graph</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <graph string="First Aid Kit" type="bar">
+        <field name="status"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.pivot</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <pivot string="First Aid Kit">
+        <field name="status" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_premiers_secours_kit" model="ir.actions.act_window">
     <field name="name">First Aid Kit</field>
     <field name="res_model">sante_securite_gestion_premiers_secours_kit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_sante_securite_gestion_premiers_secours_1" name="First Aid" sequence="10"/>
   <menuitem id="menu_sante_securite_gestion_premiers_secours_2" name="First Aiders" parent="menu_sante_securite_gestion_premiers_secours_1" action="action_sante_securite_gestion_premiers_secours_rescuer" sequence="10"/>

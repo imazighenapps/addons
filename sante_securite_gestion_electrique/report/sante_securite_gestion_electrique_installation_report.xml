@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_sante_securite_gestion_electrique_installation" model="ir.actions.report">
+    <field name="name">Electrical Installation Report</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">sante_securite_gestion_electrique.report_sante_securite_gestion_electrique_installation_document</field>
+    <field name="report_file">sante_securite_gestion_electrique.report_sante_securite_gestion_electrique_installation_document</field>
+    <field name="print_report_name">'Electrical Installation - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_sante_securite_gestion_electrique_installation"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_sante_securite_gestion_electrique_installation_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Electrical Installation</h2>
+            <p class="text-muted">Electrical Safety and Permit Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Installation Name:</strong> <span t-field="o.installation_name"/><br/>                <strong>Voltage Level:</strong> <span t-field="o.voltage_level"/><br/>                <strong>Last Verification Date:</strong> <span t-field="o.last_verification_date"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Location:</strong> <span t-field="o.location"/><br/>                <strong>Nominal Voltage (V):</strong> <span t-field="o.nominal_voltage_v"/><br/>                <strong>Next Verification Date:</strong> <span t-field="o.next_verification_date"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Nominal Voltage (V)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.nominal_voltage_v"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Electrical Safety and Permit Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

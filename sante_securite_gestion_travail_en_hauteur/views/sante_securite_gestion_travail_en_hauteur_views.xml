@@ -69,13 +69,55 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_access_type" string="Access Type" context="{'group_by': 'access_type'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_travail_en_hauteur_site" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_travail_en_hauteur_site_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_site.kanban</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="access_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="access_type"/>
+        <field name="height_m"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Access Type:</span> <field name="access_type"/></div>
+              <div><span class="text-muted">Height (m):</span> <field name="height_m"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_site_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_site.graph</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="arch" type="xml">
+      <graph string="Work at Height Site" type="bar">
+        <field name="access_type"/>
+        <field name="height_m" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_site_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_site.pivot</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_site</field>
+    <field name="arch" type="xml">
+      <pivot string="Work at Height Site">
+        <field name="access_type" type="row"/>
+        <field name="height_m" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_travail_en_hauteur_site" model="ir.actions.act_window">
     <field name="name">Work at Height Site</field>
     <field name="res_model">sante_securite_gestion_travail_en_hauteur_site</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_sante_securite_gestion_travail_en_hauteur_permit_list" model="ir.ui.view">
     <field name="name">sante_securite_gestion_travail_en_hauteur_permit.list</field>
@@ -150,13 +192,52 @@
         <filter name="state_authorized" string="Authorized" domain="[('state', '=', 'authorized')]"/>
         <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_site_id" string="Site" context="{'group_by': 'site_id'}"/>
+        <filter name="group_by_work_date" string="Work Date" context="{'group_by': 'work_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_travail_en_hauteur_permit" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_travail_en_hauteur_permit_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_permit.kanban</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="site_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="site_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Site:</span> <field name="site_id"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_permit_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_permit.graph</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="arch" type="xml">
+      <graph string="Height Work Permit" type="bar">
+        <field name="site_id"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_travail_en_hauteur_permit_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_travail_en_hauteur_permit.pivot</field>
+    <field name="model">sante_securite_gestion_travail_en_hauteur_permit</field>
+    <field name="arch" type="xml">
+      <pivot string="Height Work Permit">
+        <field name="site_id" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_travail_en_hauteur_permit" model="ir.actions.act_window">
     <field name="name">Height Work Permit</field>
     <field name="res_model">sante_securite_gestion_travail_en_hauteur_permit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_sante_securite_gestion_travail_en_hauteur_1" name="Work at Height" sequence="10"/>
   <menuitem id="menu_sante_securite_gestion_travail_en_hauteur_2" name="Sites" parent="menu_sante_securite_gestion_travail_en_hauteur_1" action="action_sante_securite_gestion_travail_en_hauteur_site" sequence="10"/>
