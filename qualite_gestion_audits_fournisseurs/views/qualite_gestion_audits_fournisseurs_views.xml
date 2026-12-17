@@ -74,13 +74,60 @@
         <filter name="state_confirmed" string="Under Review" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Homologated" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_partner_id" string="Contact" context="{'group_by': 'partner_id'}"/>
+        <filter name="group_by_last_audit_date" string="Last Audit Date" context="{'group_by': 'last_audit_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_audits_fournisseurs_supplier" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_audits_fournisseurs_supplier_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_supplier.kanban</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_supplier</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="partner_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="last_score"/>
+        <field name="audit_frequency_months"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Contact:</span> <field name="partner_id"/></div>
+              <div><span class="text-muted">Last Audit Score (/100):</span> <field name="last_score"/></div>
+              <div><span class="text-muted">Audit Cycle (Months):</span> <field name="audit_frequency_months"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_audits_fournisseurs_supplier_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_supplier.graph</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_supplier</field>
+    <field name="arch" type="xml">
+      <graph string="Audited Supplier" type="bar">
+        <field name="partner_id"/>
+        <field name="last_score" type="measure"/>
+        <field name="audit_frequency_months" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_audits_fournisseurs_supplier_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_supplier.pivot</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_supplier</field>
+    <field name="arch" type="xml">
+      <pivot string="Audited Supplier">
+        <field name="partner_id" type="row"/>
+        <field name="last_score" type="measure"/>
+        <field name="audit_frequency_months" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_audits_fournisseurs_supplier" model="ir.actions.act_window">
     <field name="name">Audited Supplier</field>
     <field name="res_model">qualite_gestion_audits_fournisseurs_supplier</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_audits_fournisseurs_audit_list" model="ir.ui.view">
     <field name="name">qualite_gestion_audits_fournisseurs_audit.list</field>
@@ -159,13 +206,56 @@
         <filter name="state_confirmed" string="Scheduled" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Completed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_audit_type" string="Audit Type" context="{'group_by': 'audit_type'}"/>
+        <filter name="group_by_audit_date" string="Audit Date" context="{'group_by': 'audit_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_audits_fournisseurs_audit" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_audits_fournisseurs_audit_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_audit.kanban</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_audit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="audit_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="audit_type"/>
+        <field name="score_total"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Audit Type:</span> <field name="audit_type"/></div>
+              <div><span class="text-muted">Total Score (/100):</span> <field name="score_total"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_audits_fournisseurs_audit_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_audit.graph</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_audit</field>
+    <field name="arch" type="xml">
+      <graph string="Supplier Audit" type="bar">
+        <field name="audit_type"/>
+        <field name="score_total" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_audits_fournisseurs_audit_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_audit.pivot</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_audit</field>
+    <field name="arch" type="xml">
+      <pivot string="Supplier Audit">
+        <field name="audit_type" type="row"/>
+        <field name="score_total" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_audits_fournisseurs_audit" model="ir.actions.act_window">
     <field name="name">Supplier Audit</field>
     <field name="res_model">qualite_gestion_audits_fournisseurs_audit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_qualite_gestion_audits_fournisseurs_finding_list" model="ir.ui.view">
     <field name="name">qualite_gestion_audits_fournisseurs_finding.list</field>
@@ -242,13 +332,56 @@
         <filter name="state_confirmed" string="Open" domain="[('state', '=', 'confirmed')]"/>
         <filter name="state_done" string="Closed" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_finding_class" string="Classification" context="{'group_by': 'finding_class'}"/>
+        <filter name="group_by_due_date" string="Due Date" context="{'group_by': 'due_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_qualite_gestion_audits_fournisseurs_finding" model="ir.actions.act_window">
+  
+  <record id="view_qualite_gestion_audits_fournisseurs_finding_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_finding.kanban</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_finding</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="finding_class" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="finding_class"/>
+        <field name="weight"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Classification:</span> <field name="finding_class"/></div>
+              <div><span class="text-muted">Score Weight:</span> <field name="weight"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_audits_fournisseurs_finding_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_finding.graph</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_finding</field>
+    <field name="arch" type="xml">
+      <graph string="Audit Finding" type="bar">
+        <field name="finding_class"/>
+        <field name="weight" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_audits_fournisseurs_finding_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_audits_fournisseurs_finding.pivot</field>
+    <field name="model">qualite_gestion_audits_fournisseurs_finding</field>
+    <field name="arch" type="xml">
+      <pivot string="Audit Finding">
+        <field name="finding_class" type="row"/>
+        <field name="weight" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_audits_fournisseurs_finding" model="ir.actions.act_window">
     <field name="name">Audit Finding</field>
     <field name="res_model">qualite_gestion_audits_fournisseurs_finding</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_qualite_gestion_audits_fournisseurs_1" name="Supplier Audits" sequence="10"/>
   <menuitem id="menu_qualite_gestion_audits_fournisseurs_2" name="Audits" parent="menu_qualite_gestion_audits_fournisseurs_1" action="action_qualite_gestion_audits_fournisseurs_audit" sequence="20"/>

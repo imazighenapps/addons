@@ -68,13 +68,56 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_voltage_level" string="Voltage Level" context="{'group_by': 'voltage_level'}"/>
+        <filter name="group_by_last_verification_date" string="Last Verification Date" context="{'group_by': 'last_verification_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_electrique_installation" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_electrique_installation_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_installation.kanban</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="voltage_level" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="voltage_level"/>
+        <field name="nominal_voltage_v"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Voltage Level:</span> <field name="voltage_level"/></div>
+              <div><span class="text-muted">Nominal Voltage (V):</span> <field name="nominal_voltage_v"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_installation_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_installation.graph</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="arch" type="xml">
+      <graph string="Electrical Installation" type="bar">
+        <field name="voltage_level"/>
+        <field name="nominal_voltage_v" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_installation_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_installation.pivot</field>
+    <field name="model">sante_securite_gestion_electrique_installation</field>
+    <field name="arch" type="xml">
+      <pivot string="Electrical Installation">
+        <field name="voltage_level" type="row"/>
+        <field name="nominal_voltage_v" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_electrique_installation" model="ir.actions.act_window">
     <field name="name">Electrical Installation</field>
     <field name="res_model">sante_securite_gestion_electrique_installation</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_sante_securite_gestion_electrique_permit_list" model="ir.ui.view">
     <field name="name">sante_securite_gestion_electrique_permit.list</field>
@@ -149,13 +192,52 @@
         <filter name="state_issued" string="Issued" domain="[('state', '=', 'issued')]"/>
         <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_authorization_level" string="Authorization Level" context="{'group_by': 'authorization_level'}"/>
+        <filter name="group_by_work_date" string="Work Date" context="{'group_by': 'work_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_sante_securite_gestion_electrique_permit" model="ir.actions.act_window">
+  
+  <record id="view_sante_securite_gestion_electrique_permit_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_permit.kanban</field>
+    <field name="model">sante_securite_gestion_electrique_permit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="authorization_level" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="authorization_level"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Authorization Level:</span> <field name="authorization_level"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_permit_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_permit.graph</field>
+    <field name="model">sante_securite_gestion_electrique_permit</field>
+    <field name="arch" type="xml">
+      <graph string="Electrical Work Permit" type="bar">
+        <field name="authorization_level"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_electrique_permit_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_electrique_permit.pivot</field>
+    <field name="model">sante_securite_gestion_electrique_permit</field>
+    <field name="arch" type="xml">
+      <pivot string="Electrical Work Permit">
+        <field name="authorization_level" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_electrique_permit" model="ir.actions.act_window">
     <field name="name">Electrical Work Permit</field>
     <field name="res_model">sante_securite_gestion_electrique_permit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_sante_securite_gestion_electrique_1" name="Electrical Safety" sequence="10"/>
   <menuitem id="menu_sante_securite_gestion_electrique_2" name="Installations" parent="menu_sante_securite_gestion_electrique_1" action="action_sante_securite_gestion_electrique_installation" sequence="10"/>

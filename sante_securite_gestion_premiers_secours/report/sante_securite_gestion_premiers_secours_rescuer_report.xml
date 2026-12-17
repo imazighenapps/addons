@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_sante_securite_gestion_premiers_secours_rescuer" model="ir.actions.report">
+    <field name="name">First Aider Report</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">sante_securite_gestion_premiers_secours.report_sante_securite_gestion_premiers_secours_rescuer_document</field>
+    <field name="report_file">sante_securite_gestion_premiers_secours.report_sante_securite_gestion_premiers_secours_rescuer_document</field>
+    <field name="print_report_name">'First Aider - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_sante_securite_gestion_premiers_secours_rescuer"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_sante_securite_gestion_premiers_secours_rescuer_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>First Aider</h2>
+            <p class="text-muted">First Aid Responder and Kit Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Employee Name:</strong> <span t-field="o.employee_name"/><br/>                <strong>Certification Date:</strong> <span t-field="o.certification_date"/><br/>                <strong>Phone:</strong> <span t-field="o.phone"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Work Location:</strong> <span t-field="o.location"/><br/>                <strong>Expiry Date:</strong> <span t-field="o.expiry_date"/><br/>                <strong>Company:</strong> <span t-field="o.company_id"/><br/>
+              </div>
+            </div>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - First Aid Responder and Kit Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

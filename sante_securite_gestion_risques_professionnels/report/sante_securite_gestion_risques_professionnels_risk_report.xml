@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_sante_securite_gestion_risques_professionnels_risk" model="ir.actions.report">
+    <field name="name">Occupational Risk Report</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">sante_securite_gestion_risques_professionnels.report_sante_securite_gestion_risques_professionnels_risk_document</field>
+    <field name="report_file">sante_securite_gestion_risques_professionnels.report_sante_securite_gestion_risques_professionnels_risk_document</field>
+    <field name="print_report_name">'Occupational Risk - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_sante_securite_gestion_risques_professionnels_risk"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_sante_securite_gestion_risques_professionnels_risk_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Occupational Risk</h2>
+            <p class="text-muted">Occupational Risk Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Work Area:</strong> <span t-field="o.area_id"/><br/>                <strong>Risk Type:</strong> <span t-field="o.risk_type"/><br/>                <strong>Severity (1-5):</strong> <span t-field="o.severity"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Hazard:</strong> <span t-field="o.hazard"/><br/>                <strong>Probability (1-5):</strong> <span t-field="o.probability"/><br/>                <strong>Priority Score:</strong> <span t-field="o.priority"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Severity (1-5)</th><th>Probability (1-5)</th><th>Priority Score</th></tr></thead>
+              <tbody><tr><td><span t-field="o.severity"/></td><td><span t-field="o.probability"/></td><td><span t-field="o.priority"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Occupational Risk Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

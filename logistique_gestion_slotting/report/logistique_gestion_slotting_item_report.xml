@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_logistique_gestion_slotting_item" model="ir.actions.report">
+    <field name="name">Slotted Item Report</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">logistique_gestion_slotting.report_logistique_gestion_slotting_item_document</field>
+    <field name="report_file">logistique_gestion_slotting.report_logistique_gestion_slotting_item_document</field>
+    <field name="print_report_name">'Slotted Item - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_logistique_gestion_slotting_item"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_logistique_gestion_slotting_item_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Slotted Item</h2>
+            <p class="text-muted">Warehouse Slotting Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Product Name:</strong> <span t-field="o.product_name"/><br/>                <strong>Rotation Class:</strong> <span t-field="o.rotation_class"/><br/>                <strong>Current Location:</strong> <span t-field="o.current_location"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>SKU Code:</strong> <span t-field="o.sku_code"/><br/>                <strong>Picks per Month:</strong> <span t-field="o.picks_per_month"/><br/>                <strong>Recommended Location:</strong> <span t-field="o.recommended_location"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Weight (kg)</th><th>Picks per Month</th></tr></thead>
+              <tbody><tr><td><span t-field="o.weight_kg"/></td><td><span t-field="o.picks_per_month"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Warehouse Slotting Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

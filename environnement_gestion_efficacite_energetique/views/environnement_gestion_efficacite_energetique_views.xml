@@ -67,13 +67,59 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_energy_source" string="Energy Source" context="{'group_by': 'energy_source'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_efficacite_energetique_asset" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_efficacite_energetique_asset_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_asset.kanban</field>
+    <field name="model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="energy_source" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="energy_source"/>
+        <field name="target_kwh"/>
+        <field name="baseline_kwh"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Energy Source:</span> <field name="energy_source"/></div>
+              <div><span class="text-muted">Target Consumption (kWh/year):</span> <field name="target_kwh"/></div>
+              <div><span class="text-muted">Baseline Consumption (kWh/year):</span> <field name="baseline_kwh"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_asset_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_asset.graph</field>
+    <field name="model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="arch" type="xml">
+      <graph string="Energy Asset" type="bar">
+        <field name="energy_source"/>
+        <field name="target_kwh" type="measure"/>
+        <field name="baseline_kwh" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_asset_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_asset.pivot</field>
+    <field name="model">environnement_gestion_efficacite_energetique_asset</field>
+    <field name="arch" type="xml">
+      <pivot string="Energy Asset">
+        <field name="energy_source" type="row"/>
+        <field name="target_kwh" type="measure"/>
+        <field name="baseline_kwh" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_efficacite_energetique_asset" model="ir.actions.act_window">
     <field name="name">Energy Asset</field>
     <field name="res_model">environnement_gestion_efficacite_energetique_asset</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_environnement_gestion_efficacite_energetique_measure_list" model="ir.ui.view">
     <field name="name">environnement_gestion_efficacite_energetique_measure.list</field>
@@ -137,13 +183,62 @@
         <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
         <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_asset_id" string="Asset" context="{'group_by': 'asset_id'}"/>
+        <filter name="group_by_measure_date" string="Measure Date" context="{'group_by': 'measure_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_efficacite_energetique_measure" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_efficacite_energetique_measure_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_measure.kanban</field>
+    <field name="model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="asset_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="kwh_per_unit"/>
+        <field name="cost"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Asset:</span> <field name="asset_id"/></div>
+              <div><span class="text-muted">kWh per Unit:</span> <field name="kwh_per_unit"/></div>
+              <div><span class="text-muted">Cost:</span> <field name="cost"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_measure_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_measure.graph</field>
+    <field name="model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="arch" type="xml">
+      <graph string="Energy Measure" type="bar">
+        <field name="asset_id"/>
+        <field name="kwh_per_unit" type="measure"/>
+        <field name="cost" type="measure"/>
+        <field name="consumption_kwh" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_measure_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_measure.pivot</field>
+    <field name="model">environnement_gestion_efficacite_energetique_measure</field>
+    <field name="arch" type="xml">
+      <pivot string="Energy Measure">
+        <field name="asset_id" type="row"/>
+        <field name="kwh_per_unit" type="measure"/>
+        <field name="cost" type="measure"/>
+        <field name="consumption_kwh" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_efficacite_energetique_measure" model="ir.actions.act_window">
     <field name="name">Energy Measure</field>
     <field name="res_model">environnement_gestion_efficacite_energetique_measure</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_environnement_gestion_efficacite_energetique_action_list" model="ir.ui.view">
     <field name="name">environnement_gestion_efficacite_energetique_action.list</field>
@@ -217,13 +312,62 @@
         <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
         <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_asset_id" string="Asset" context="{'group_by': 'asset_id'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_environnement_gestion_efficacite_energetique_action" model="ir.actions.act_window">
+  
+  <record id="view_environnement_gestion_efficacite_energetique_action_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_action.kanban</field>
+    <field name="model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="asset_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="investment_cost"/>
+        <field name="expected_saving_kwh"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Asset:</span> <field name="asset_id"/></div>
+              <div><span class="text-muted">Investment Cost:</span> <field name="investment_cost"/></div>
+              <div><span class="text-muted">Expected Saving (kWh/year):</span> <field name="expected_saving_kwh"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_action_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_action.graph</field>
+    <field name="model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="arch" type="xml">
+      <graph string="Efficiency Action" type="bar">
+        <field name="asset_id"/>
+        <field name="investment_cost" type="measure"/>
+        <field name="expected_saving_kwh" type="measure"/>
+        <field name="actual_saving_kwh" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_efficacite_energetique_action_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_efficacite_energetique_action.pivot</field>
+    <field name="model">environnement_gestion_efficacite_energetique_action</field>
+    <field name="arch" type="xml">
+      <pivot string="Efficiency Action">
+        <field name="asset_id" type="row"/>
+        <field name="investment_cost" type="measure"/>
+        <field name="expected_saving_kwh" type="measure"/>
+        <field name="actual_saving_kwh" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_efficacite_energetique_action" model="ir.actions.act_window">
     <field name="name">Efficiency Action</field>
     <field name="res_model">environnement_gestion_efficacite_energetique_action</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_environnement_gestion_efficacite_energetique_1" name="Energy Efficiency" sequence="10"/>
   <menuitem id="menu_environnement_gestion_efficacite_energetique_2" name="Assets" parent="menu_environnement_gestion_efficacite_energetique_1" action="action_environnement_gestion_efficacite_energetique_asset" sequence="10"/>

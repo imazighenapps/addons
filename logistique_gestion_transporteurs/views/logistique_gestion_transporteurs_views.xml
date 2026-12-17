@@ -68,13 +68,55 @@
         <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
         <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_mode" string="Transport Mode" context="{'group_by': 'mode'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_transporteurs_carrier" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_transporteurs_carrier_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_carrier.kanban</field>
+    <field name="model">logistique_gestion_transporteurs_carrier</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="mode" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="mode"/>
+        <field name="on_time_target_pct"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Transport Mode:</span> <field name="mode"/></div>
+              <div><span class="text-muted">On-Time Target (%):</span> <field name="on_time_target_pct"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_carrier_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_carrier.graph</field>
+    <field name="model">logistique_gestion_transporteurs_carrier</field>
+    <field name="arch" type="xml">
+      <graph string="Carrier" type="bar">
+        <field name="mode"/>
+        <field name="on_time_target_pct" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_carrier_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_carrier.pivot</field>
+    <field name="model">logistique_gestion_transporteurs_carrier</field>
+    <field name="arch" type="xml">
+      <pivot string="Carrier">
+        <field name="mode" type="row"/>
+        <field name="on_time_target_pct" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_transporteurs_carrier" model="ir.actions.act_window">
     <field name="name">Carrier</field>
     <field name="res_model">logistique_gestion_transporteurs_carrier</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <record id="view_logistique_gestion_transporteurs_shipment_list" model="ir.ui.view">
     <field name="name">logistique_gestion_transporteurs_shipment.list</field>
@@ -149,13 +191,56 @@
         <filter name="state_in_transit" string="In Transit" domain="[('state', '=', 'in_transit')]"/>
         <filter name="state_delivered" string="Delivered" domain="[('state', '=', 'delivered')]"/>
         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_carrier_id" string="Carrier" context="{'group_by': 'carrier_id'}"/>
+        <filter name="group_by_shipment_date" string="Shipment Date" context="{'group_by': 'shipment_date'}"/>
       </search>
     </field>
   </record>
-  <record id="action_logistique_gestion_transporteurs_shipment" model="ir.actions.act_window">
+  
+  <record id="view_logistique_gestion_transporteurs_shipment_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_shipment.kanban</field>
+    <field name="model">logistique_gestion_transporteurs_shipment</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="carrier_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="carrier_id"/>
+        <field name="cost"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Carrier:</span> <field name="carrier_id"/></div>
+              <div><span class="text-muted">Cost:</span> <field name="cost"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_shipment_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_shipment.graph</field>
+    <field name="model">logistique_gestion_transporteurs_shipment</field>
+    <field name="arch" type="xml">
+      <graph string="Carrier Shipment" type="bar">
+        <field name="carrier_id"/>
+        <field name="cost" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_transporteurs_shipment_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_transporteurs_shipment.pivot</field>
+    <field name="model">logistique_gestion_transporteurs_shipment</field>
+    <field name="arch" type="xml">
+      <pivot string="Carrier Shipment">
+        <field name="carrier_id" type="row"/>
+        <field name="cost" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_transporteurs_shipment" model="ir.actions.act_window">
     <field name="name">Carrier Shipment</field>
     <field name="res_model">logistique_gestion_transporteurs_shipment</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">list,kanban,form,graph,pivot</field>
   </record>
   <menuitem id="menu_logistique_gestion_transporteurs_1" name="Carriers" sequence="10"/>
   <menuitem id="menu_logistique_gestion_transporteurs_2" name="Carrier List" parent="menu_logistique_gestion_transporteurs_1" action="action_logistique_gestion_transporteurs_carrier" sequence="10"/>

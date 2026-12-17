@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_logistique_gestion_cross_docking_operation" model="ir.actions.report">
+    <field name="name">Cross-Dock Operation Report</field>
+    <field name="model">logistique_gestion_cross_docking_operation</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">logistique_gestion_cross_docking.report_logistique_gestion_cross_docking_operation_document</field>
+    <field name="report_file">logistique_gestion_cross_docking.report_logistique_gestion_cross_docking_operation_document</field>
+    <field name="print_report_name">'Cross-Dock Operation - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_logistique_gestion_cross_docking_operation"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_logistique_gestion_cross_docking_operation_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Cross-Dock Operation</h2>
+            <p class="text-muted">Cross-Docking Operation Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Scheduled Date/Time:</strong> <span t-field="o.scheduled_date"/><br/>                <strong>Inbound Reference:</strong> <span t-field="o.inbound_ref"/><br/>                <strong>Pallet Count:</strong> <span t-field="o.pallet_count"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Dock:</strong> <span t-field="o.dock_id"/><br/>                <strong>Outbound Reference:</strong> <span t-field="o.outbound_ref"/><br/>                <strong>Duration (minutes):</strong> <span t-field="o.duration_minutes"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Pallet Count</th><th>Duration (minutes)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.pallet_count"/></td><td><span t-field="o.duration_minutes"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Cross-Docking Operation Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>
