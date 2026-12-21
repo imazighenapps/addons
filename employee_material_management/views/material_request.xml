@@ -37,7 +37,7 @@
 
                             </group>
                             <group>
-                                <field name="request_date" readonly="1"/>
+                                <field name="request_date" attrs="{'readonly': [('1', '=', True)]}"/>
                                 <field name="priority" widget="priority" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
                                 <field name="receive_date"/>      
                             </group>
@@ -54,7 +54,7 @@
                                 </field>
                             </page>
                             <page string="Approval">
-                               <field name="request_approval_ids" readonly="1">
+                               <field name="request_approval_ids" attrs="{'readonly': [('1', '=', True)]}">
                                     <tree editable="bottom" decoration-danger="state=='rejected'" decoration-success="state=='approved'" >
                                         <field name="state"/>  
                                         <field name="employee_id"/>        

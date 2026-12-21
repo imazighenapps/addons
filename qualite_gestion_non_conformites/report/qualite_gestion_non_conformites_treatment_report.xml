@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_qualite_gestion_non_conformites_treatment" model="ir.actions.report">
+    <field name="name">Non-Conformity Treatment Report</field>
+    <field name="model">qualite_gestion_non_conformites_treatment</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">qualite_gestion_non_conformites.report_qualite_gestion_non_conformites_treatment_document</field>
+    <field name="report_file">qualite_gestion_non_conformites.report_qualite_gestion_non_conformites_treatment_document</field>
+    <field name="print_report_name">'Non-Conformity Treatment - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_qualite_gestion_non_conformites_treatment"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_qualite_gestion_non_conformites_treatment_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Non-Conformity Treatment</h2>
+            <p class="text-muted">Non-Conformities Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Non-Conformity:</strong> <span t-field="o.ncr_id"/><br/>                <strong>Responsible:</strong> <span t-field="o.responsible_id"/><br/>                <strong>Quantity Treated:</strong> <span t-field="o.quantity_treated"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Treatment Type:</strong> <span t-field="o.treatment_type"/><br/>                <strong>Decision Date:</strong> <span t-field="o.decision_date"/><br/>                <strong>Unit Cost:</strong> <span t-field="o.unit_cost"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Treatment Cost</th><th>Unit Cost</th><th>Quantity Treated</th></tr></thead>
+              <tbody><tr><td><span t-field="o.cost_amount"/></td><td><span t-field="o.unit_cost"/></td><td><span t-field="o.quantity_treated"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Non-Conformities Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

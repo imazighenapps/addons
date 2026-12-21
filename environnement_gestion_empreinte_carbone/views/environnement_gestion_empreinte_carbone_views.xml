@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_empreinte_carbone_product_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_product.list</field>
+    <field name="model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="arch" type="xml">
+      <tree string="Product Footprint">
+        <field name="name"/>
+        <field name="product_name"/>
+        <field name="functional_unit"/>
+        <field name="lifecycle_scope"/>
+        <field name="total_co2e_kg"/>
+        <field name="responsible_id"/>
+        <field name="company_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_product_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_product.form</field>
+    <field name="model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="arch" type="xml">
+      <form string="Product Footprint">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_name"/>
+            <field name="functional_unit"/>
+            </group>
+            <group>
+            <field name="lifecycle_scope"/>
+            <field name="total_co2e_kg"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Emission Lines">
+              <field name="line_ids"/>
+            </page>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_product_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_product.search</field>
+    <field name="model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="arch" type="xml">
+      <search string="Product Footprint">
+        <field name="name"/>
+        <field name="product_name"/>
+        <field name="functional_unit"/>
+        <field name="lifecycle_scope"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_lifecycle_scope" string="Lifecycle Scope" context="{'group_by': 'lifecycle_scope'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_empreinte_carbone_product_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_product.kanban</field>
+    <field name="model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="lifecycle_scope" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="lifecycle_scope"/>
+        <field name="total_co2e_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Lifecycle Scope:</span> <field name="lifecycle_scope"/></div>
+              <div><span class="text-muted">Total CO2e (kg):</span> <field name="total_co2e_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_product_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_product.graph</field>
+    <field name="model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="arch" type="xml">
+      <graph string="Product Footprint" type="bar">
+        <field name="lifecycle_scope"/>
+        <field name="total_co2e_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_product_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_product.pivot</field>
+    <field name="model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="arch" type="xml">
+      <pivot string="Product Footprint">
+        <field name="lifecycle_scope" type="row"/>
+        <field name="total_co2e_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_empreinte_carbone_product" model="ir.actions.act_window">
+    <field name="name">Product Footprint</field>
+    <field name="res_model">environnement_gestion_empreinte_carbone_product</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_line_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_line.list</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="arch" type="xml">
+      <tree string="Footprint Line">
+        <field name="name"/>
+        <field name="product_id"/>
+        <field name="sequence"/>
+        <field name="stage"/>
+        <field name="quantity"/>
+        <field name="unit"/>
+        <field name="emission_factor"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_line_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_line.form</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="arch" type="xml">
+      <form string="Footprint Line">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'active')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_id"/>
+            <field name="sequence"/>
+            <field name="stage"/>
+            </group>
+            <group>
+            <field name="quantity"/>
+            <field name="unit"/>
+            <field name="emission_factor"/>
+            <field name="co2e_kg"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_line_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_line.search</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="arch" type="xml">
+      <search string="Footprint Line">
+        <field name="name"/>
+        <field name="product_id"/>
+        <field name="stage"/>
+        <field name="unit"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_stage" string="Lifecycle Stage" context="{'group_by': 'stage'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_empreinte_carbone_line_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_line.kanban</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="stage" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="stage"/>
+        <field name="emission_factor"/>
+        <field name="co2e_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Lifecycle Stage:</span> <field name="stage"/></div>
+              <div><span class="text-muted">Emission Factor (kgCO2e/unit):</span> <field name="emission_factor"/></div>
+              <div><span class="text-muted">CO2e (kg):</span> <field name="co2e_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_line_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_line.graph</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="arch" type="xml">
+      <graph string="Footprint Line" type="bar">
+        <field name="stage"/>
+        <field name="emission_factor" type="measure"/>
+        <field name="co2e_kg" type="measure"/>
+        <field name="quantity" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_empreinte_carbone_line_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_empreinte_carbone_line.pivot</field>
+    <field name="model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="arch" type="xml">
+      <pivot string="Footprint Line">
+        <field name="stage" type="row"/>
+        <field name="emission_factor" type="measure"/>
+        <field name="co2e_kg" type="measure"/>
+        <field name="quantity" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_empreinte_carbone_line" model="ir.actions.act_window">
+    <field name="name">Footprint Line</field>
+    <field name="res_model">environnement_gestion_empreinte_carbone_line</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_empreinte_carbone_1" name="Carbon Footprint" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_empreinte_carbone_2" name="Products" parent="menu_environnement_gestion_empreinte_carbone_1" action="action_environnement_gestion_empreinte_carbone_product" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_empreinte_carbone_3" name="Emission Lines" parent="menu_environnement_gestion_empreinte_carbone_1" action="action_environnement_gestion_empreinte_carbone_line" sequence="20"/>
+</odoo>

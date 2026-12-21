@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.list</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <tree string="First Aider">
+        <field name="name"/>
+        <field name="employee_name"/>
+        <field name="location"/>
+        <field name="certification_date"/>
+        <field name="expiry_date"/>
+        <field name="is_valid"/>
+        <field name="phone"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.form</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <form string="First Aider">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="employee_name"/>
+            <field name="location"/>
+            <field name="certification_date"/>
+            </group>
+            <group>
+            <field name="expiry_date"/>
+            <field name="is_valid"/>
+            <field name="phone"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.search</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <search string="First Aider">
+        <field name="name"/>
+        <field name="employee_name"/>
+        <field name="location"/>
+        <field name="phone"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+        <filter name="group_by_certification_date" string="Certification Date" context="{'group_by': 'certification_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.kanban</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="company_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="company_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Company:</span> <field name="company_id"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.graph</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <graph string="First Aider" type="bar">
+        <field name="company_id"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_rescuer_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_rescuer.pivot</field>
+    <field name="model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="arch" type="xml">
+      <pivot string="First Aider">
+        <field name="company_id" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_premiers_secours_rescuer" model="ir.actions.act_window">
+    <field name="name">First Aider</field>
+    <field name="res_model">sante_securite_gestion_premiers_secours_rescuer</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.list</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <tree string="First Aid Kit">
+        <field name="name"/>
+        <field name="kit_name"/>
+        <field name="location"/>
+        <field name="last_check_date"/>
+        <field name="next_check_date"/>
+        <field name="status"/>
+        <field name="responsible_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.form</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <form string="First Aid Kit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="kit_name"/>
+            <field name="location"/>
+            <field name="last_check_date"/>
+            </group>
+            <group>
+            <field name="next_check_date"/>
+            <field name="status"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.search</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <search string="First Aid Kit">
+        <field name="name"/>
+        <field name="kit_name"/>
+        <field name="location"/>
+        <field name="status"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+        <filter name="group_by_last_check_date" string="Last Check Date" context="{'group_by': 'last_check_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_premiers_secours_kit_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.kanban</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="status" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="status"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Status:</span> <field name="status"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.graph</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <graph string="First Aid Kit" type="bar">
+        <field name="status"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_premiers_secours_kit_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_premiers_secours_kit.pivot</field>
+    <field name="model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="arch" type="xml">
+      <pivot string="First Aid Kit">
+        <field name="status" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_premiers_secours_kit" model="ir.actions.act_window">
+    <field name="name">First Aid Kit</field>
+    <field name="res_model">sante_securite_gestion_premiers_secours_kit</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_premiers_secours_1" name="First Aid" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_premiers_secours_2" name="First Aiders" parent="menu_sante_securite_gestion_premiers_secours_1" action="action_sante_securite_gestion_premiers_secours_rescuer" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_premiers_secours_3" name="Kits" parent="menu_sante_securite_gestion_premiers_secours_1" action="action_sante_securite_gestion_premiers_secours_kit" sequence="20"/>
+</odoo>

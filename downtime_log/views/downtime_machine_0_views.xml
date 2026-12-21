@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_downtime_machine_list" model="ir.ui.view">
+        <field name="name">downtime.machine.list</field>
+        <field name="model">downtime.machine</field>
+        <field name="arch" type="xml">
+            <tree string="Machines">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="workcenter_id"/>
+                <field name="planned_minutes"/>
+                <field name="stop_count"/>
+                <field name="downtime_minutes"/>
+                <field name="mttr_minutes"/>
+                <field name="availability_rate"/>
+                <field name="total_loss_cost"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_downtime_machine_form" model="ir.ui.view">
+        <field name="name">downtime.machine.form</field>
+        <field name="model">downtime.machine</field>
+        <field name="arch" type="xml">
+            <form string="Machine">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Machine">
+                            <field name="code"/>
+                            <field name="equipment_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Metrics">
+                            <field name="planned_minutes"/>
+                            <field name="stop_count" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="open_stop_count" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="downtime_minutes" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="mttr_minutes" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="availability_rate" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="total_loss_qty" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="total_loss_cost" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="currency_id" attrs="{'invisible': [('1', '=', True)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_downtime_machine_search" model="ir.ui.view">
+        <field name="name">downtime.machine.search</field>
+        <field name="model">downtime.machine</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="code"/><field name="equipment_id"/><field name="workcenter_id"/>
+                <filter name="group_workcenter" string="Work Center" context="{'group_by':'workcenter_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_downtime_machine" model="ir.actions.act_window">
+        <field name="name">Machines</field>
+        <field name="res_model">downtime.machine</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

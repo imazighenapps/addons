@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="concrete_pump_manager.ConcretePumpDashboard">
+        <div class="o_concrete_pump_dashboard p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0" t-out="state.labels.title"/>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted" t-if="state.data"><t t-out="state.data.date"/> &#8226; <t t-out="state.labels.period"/>: <t t-out="state.data.period_start"/> &#8594; <t t-out="state.data.period_end"/></span>
+                    <button class="btn btn-primary btn-sm" t-on-click="() => this.load()" t-out="state.labels.refresh"/>
+                </div>
+            </div>
+
+            <p class="text-muted" t-if="state.loading" t-out="state.labels.loading"/>
+            <p class="text-danger" t-elif="!state.data" t-out="state.labels.load_failed"/>
+
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="o_cp_total" style="border-left-color:#d97706;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.billable_today"/>
+                            <div class="fw-bold o_cp_total_value"><t t-out="state.data.today_totals.billable_label"/> h</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="o_cp_total" style="border-left-color:#0369a1;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.pumped_today"/>
+                            <div class="fw-bold o_cp_total_value"><t t-out="state.data.today_totals.pumped_label"/> <t t-out="state.labels.cubic_meters"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="o_cp_total" style="border-left-color:#7c3aed;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.waiting_h_today"/>
+                            <div class="fw-bold o_cp_total_value"><t t-out="state.data.today_totals.waiting_h_label"/> h</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="o_cp_total" style="border-left-color:#059669;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.waiting_amt_today"/>
+                            <div class="fw-bold o_cp_total_value" t-out="state.data.today_totals.waiting_amt_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="o_cp_total" style="border-left-color:#dc2626;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.signed_today"/>
+                            <div class="fw-bold o_cp_total_value" t-out="state.data.today_totals.signed_count"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-6" t-foreach="state.data.pumps" t-as="pump" t-key="pump.pump_id">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100 o_cp_pump_card">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="fw-bold fs-5" style="cursor:pointer;" t-on-click="() => this.openPump(pump.pump_id)" t-out="pump.pump_name"/>
+                                <span class="badge" t-att-class="'badge ' + (pump.status == 'on_job' ? 'text-bg-primary' : (pump.status == 'workshop' ? 'text-bg-warning' : 'text-bg-success'))" t-out="pump.status_label"/>
+                            </div>
+                            <t t-if="pump.current_booking_id">
+                                <div class="mb-1">
+                                    <span class="text-muted small text-uppercase" t-out="state.labels.on_job_now"/>:
+                                    <strong style="cursor:pointer;" t-on-click="() => this.openBooking(pump.current_booking_id)" t-out="pump.site_name"/>
+                                </div>
+                                <div class="text-muted small mb-1"><t t-out="pump.partner_name"/> &#8226; <t t-out="pump.operator_name"/></div>
+                                <div class="mb-2"><t t-out="pump.remaining_label"/> <t t-out="state.labels.hours_left"/></div>
+                            </t>
+                            <div class="mb-2">
+                                <div class="text-muted small text-uppercase mb-1" t-out="state.labels.todays_bookings"/>
+                                <div class="text-muted small" t-if="!pump.today_bookings.length" t-out="state.labels.no_booking_today"/>
+                                <div class="py-1 border-bottom" t-foreach="pump.today_bookings" t-as="bk" t-key="bk.booking_id" style="cursor:pointer;" t-on-click="() => this.openBooking(bk.booking_id)">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-bold" t-out="bk.site_name"/>
+                                        <span t-out="bk.when_label"/>
+                                    </div>
+                                    <div class="small text-muted"><t t-out="bk.partner_name"/> &#8212; <t t-out="bk.operator_name"/> &#8226; <t t-out="bk.state"/></div>
+                                </div>
+                            </div>
+                            <div class="mb-1">
+                                <div class="d-flex justify-content-between small">
+                                    <span class="text-muted text-uppercase" t-out="state.labels.utilization"/>
+                                    <span><t t-out="pump.utilization_label"/> %</span>
+                                </div>
+                                <div class="progress mt-1" style="height:6px;">
+                                    <div class="progress-bar bg-primary" t-att-style="'width:' + pump.utilization_bar + '%;'"/>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span><t t-out="state.labels.period_billable"/>: <t t-out="pump.period_billable_label"/> h</span>
+                                <span><t t-out="state.labels.engine_hours"/>: <t t-out="pump.engine_label"/> h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3 p-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold" t-out="state.labels.unsigned_title"/>
+                        <span class="badge text-bg-danger" t-if="state.data.unsigned_count" t-out="state.data.unsigned_count"/>
+                    </div>
+                    <div class="text-muted small" t-if="!state.data.unsigned_tickets.length" t-out="state.labels.no_unsigned"/>
+                    <table class="table table-sm mb-0" t-if="state.data.unsigned_tickets.length">
+                        <tbody>
+                            <tr t-foreach="state.data.unsigned_tickets" t-as="ticket" t-key="ticket.intervention_id" style="cursor:pointer;" t-on-click="() => this.openIntervention(ticket.intervention_id)">
+                                <td class="fw-bold" t-out="ticket.name"/>
+                                <td t-out="ticket.pump_name"/>
+                                <td t-out="ticket.operator_name"/>
+                                <td t-out="ticket.when_label"/>
+                                <td><span class="badge text-bg-danger" t-if="ticket.is_overdue" t-out="state.labels.overdue"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

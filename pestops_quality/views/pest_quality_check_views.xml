@@ -1,0 +1,143 @@
+<odoo>
+    <record id="view_pest_quality_check_list" model="ir.ui.view">
+        <field name="name">pest.quality.check.list</field>
+        <field name="model">pest.quality.check</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="result == 'non_compliant'" decoration-success="result == 'compliant'">
+                <field name="name"/>
+                <field name="visit_id"/>
+                <field name="site_id"/>
+                <field name="procedure_id"/>
+                <field name="checklist_id"/>
+                <field name="technician_id"/>
+                <field name="date"/>
+                <field name="state"/>
+                <field name="result"/>
+                <field name="nonconformity_count"/>
+                <field name="open_nonconformity_count"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_pest_quality_check_form" model="ir.ui.view">
+        <field name="name">pest.quality.check.form</field>
+        <field name="model">pest.quality.check</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="oe_highlight" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_complete" type="object" string="Complete Check" class="oe_highlight" attrs="{'invisible': [('state', '!=', 'in_progress')]}"/>
+                    <button name="action_view_nonconformities" type="object" string="Non-Conformities" attrs="{'invisible': [('nonconformity_count', '=', False)]}"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('done','cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="visit_id" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="site_id" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="technician_id" attrs="{'readonly': [('1', '=', True)]}"/>
+                        </group>
+                        <group>
+                            <field name="procedure_id" attrs="{'readonly': [('state', '=', 'done')]}"/>
+                            <field name="checklist_id" attrs="{'readonly': [('state', '=', 'done')]}" domain="[('procedure_id', '=', procedure_id), ('active', '=', True)]"/>
+                            <field name="date"/>
+                            <field name="result" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="nonconformity_count" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="open_nonconformity_count" attrs="{'readonly': [('1', '=', True)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checklist Responses">
+                            <field name="line_ids">
+                                <tree editable="bottom" create="false">
+                                    <field name="sequence" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="name" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="question" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="response_type" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="mandatory" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="response"/>
+                                    <field name="text_value"/>
+                                    <field name="numeric_value"/>
+                                    <field name="passed" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                        <page string="Non-Conformities">
+                            <field name="nonconformity_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="severity"/>
+                                    <field name="state"/>
+                                    <field name="responsible_user_id"/>
+                                    <field name="due_date"/>
+                                    <field name="action_count"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_pest_quality_check_line_form" model="ir.ui.view">
+        <field name="name">pest.quality.check.line.form</field>
+        <field name="model">pest.quality.check.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="check_id"/>
+                        <field name="sequence"/>
+                        <field name="name"/>
+                        <field name="question"/>
+                        <field name="response_type"/>
+                        <field name="mandatory"/>
+                        <field name="failure_severity"/>
+                        <field name="response"/>
+                        <field name="numeric_value"/>
+                        <field name="text_value"/>
+                        <field name="passed"/>
+                    </group>
+                    <field name="notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_pest_quality_checks" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">pest.quality.check</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_in_progress': 1}</field>
+    </record>
+
+    <record id="view_pest_quality_check_search" model="ir.ui.view">
+        <field name="name">pest.quality.check.search</field>
+        <field name="model">pest.quality.check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="visit_id"/>
+                <field name="site_id"/>
+                <field name="procedure_id"/>
+                <field name="technician_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="completed" string="Completed" domain="[('state', '=', 'done')]"/>
+                <filter name="non_compliant" string="Non-Compliant" domain="[('result', '=', 'non_compliant')]"/>
+                <filter name="open_nc" string="Open Non-Conformities" domain="[('open_nonconformity_count', '>', 0)]"/>
+                <group>
+                    <filter name="group_procedure" string="Procedure" context="{'group_by': 'procedure_id'}"/>
+                    <filter name="group_site" string="Site" context="{'group_by': 'site_id'}"/>
+                    <filter name="group_technician" string="Technician" context="{'group_by': 'technician_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

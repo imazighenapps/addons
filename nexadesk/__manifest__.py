@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Nexadesk',
+    'version': '16.0.1.0.0',
+    'category': 'Theme',
+    'summary': 'Custom home launcher for Odoo',
+    'author': 'Farid SLIMANI',
+    'website': 'imazighenapps@gmail.com',
+    'license': 'LGPL-3',
+    'price': 27.00,
+    'currency': 'EUR',
+    'depends': ['web'],
+    'assets': {
+        'web.assets_backend': [
+            'nexadesk/static/src/css/launcher.css',
+            'nexadesk/static/src/xml/launcher.xml',
+            'nexadesk/static/src/js/launcher.js',
+        ],
+    },
+
+    'images': ['static/description/img.png'],
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+}

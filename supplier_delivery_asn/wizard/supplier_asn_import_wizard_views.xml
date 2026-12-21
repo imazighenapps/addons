@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_supplier_asn_import_wizard_form" model="ir.ui.view">
+    <field name="name">supplier.asn.import.wizard.form</field>
+    <field name="model">supplier.asn.import.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Import ASN CSV">
+        <group>
+          <field name="file_data" filename="filename"/>
+          <field name="filename" attrs="{'invisible': [('1', '=', True)]}"/>
+          <field name="delimiter"/>
+          <field name="state" attrs="{'invisible': [('1', '=', True)]}"/>
+          <field name="valid_count" attrs="{'readonly': [('1', '=', True)]}"/>
+          <field name="error_count" attrs="{'readonly': [('1', '=', True)]}"/>
+        </group>
+        <field name="preview_line_ids" attrs="{'readonly': [('1', '=', True)]}">
+          <tree>
+            <field name="row_number"/>
+            <field name="supplier_name"/>
+            <field name="product_name"/>
+            <field name="purchase_name"/>
+            <field name="announced_qty"/>
+            <field name="eta"/>
+            <field name="error_message"/>
+          </tree>
+        </field>
+        <footer>
+          <button name="action_preview" type="object" string="Preview" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_preview" type="object" string="Re-Preview" attrs="{'invisible': [('state', '!=', 'preview')]}"/>
+          <button name="action_import" type="object" string="Import Valid Lines" class="btn-primary" attrs="{'invisible': [('state', '!=', 'preview')]}"/>
+          <button string="Cancel" special="cancel" class="btn-secondary"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="action_supplier_asn_import_wizard" model="ir.actions.act_window">
+    <field name="name">Import ASN CSV</field>
+    <field name="res_model">supplier.asn.import.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+</odoo>

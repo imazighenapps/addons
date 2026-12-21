@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_maintenance_gestion_climatisation_ac_unit_1" model="maintenance_gestion_climatisation_ac_unit">
+      <field name="name">DEMO-001</field>
+      <field name="serial_number">Demo Serial Number 1</field>
+      <field name="unit_type">split</field>
+      <field name="site_location">Demo Site Location 1</field>
+      <field name="cooling_capacity_kw">10.0</field>
+      <field name="refrigerant_type">r410a</field>
+      <field name="refrigerant_charge_kg">10.0</field>
+      <field name="last_leak_check">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_maintenance_gestion_climatisation_leak_test_1" model="maintenance_gestion_climatisation_leak_test">
+      <field name="unit_id" ref="demo_maintenance_gestion_climatisation_ac_unit_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="test_date">2026-01-15</field>
+      <field name="test_method">direct</field>
+      <field name="technician_certificate">Demo Technician Certificate 1</field>
+      <field name="detected_leak">True</field>
+      <field name="leak_rate_g_year">10.0</field>
+      <field name="refrigerant_added_kg">10.0</field>
+      <field name="result">tight</field>
+      <field name="next_test_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_maintenance_gestion_climatisation_seasonal_plan_1" model="maintenance_gestion_climatisation_seasonal_plan">
+      <field name="unit_id" ref="demo_maintenance_gestion_climatisation_ac_unit_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="season">spring</field>
+      <field name="planned_date">2026-01-15</field>
+      <field name="tasks_summary">Demo Tasks Summary 1</field>
+      <field name="filter_change_required">True</field>
+      <field name="coil_cleaning_required">True</field>
+      <field name="drain_check_required">True</field>
+      <field name="estimated_hours">10.0</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

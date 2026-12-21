@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_epi_item_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_item.list</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="arch" type="xml">
+      <tree string="PPE Item">
+        <field name="name"/>
+        <field name="ppe_name"/>
+        <field name="category"/>
+        <field name="standard"/>
+        <field name="stock_qty"/>
+        <field name="min_qty"/>
+        <field name="reorder_needed"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_item_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_item.form</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="arch" type="xml">
+      <form string="PPE Item">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="ppe_name"/>
+            <field name="category"/>
+            <field name="standard"/>
+            </group>
+            <group>
+            <field name="stock_qty"/>
+            <field name="min_qty"/>
+            <field name="reorder_needed"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_item_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_item.search</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="arch" type="xml">
+      <search string="PPE Item">
+        <field name="name"/>
+        <field name="ppe_name"/>
+        <field name="category"/>
+        <field name="standard"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_category" string="Category" context="{'group_by': 'category'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_epi_item_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_item.kanban</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="category" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="category"/>
+        <field name="stock_qty"/>
+        <field name="min_qty"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Category:</span> <field name="category"/></div>
+              <div><span class="text-muted">Stock Quantity:</span> <field name="stock_qty"/></div>
+              <div><span class="text-muted">Minimum Quantity:</span> <field name="min_qty"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_item_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_item.graph</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="arch" type="xml">
+      <graph string="PPE Item" type="bar">
+        <field name="category"/>
+        <field name="stock_qty" type="measure"/>
+        <field name="min_qty" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_item_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_item.pivot</field>
+    <field name="model">sante_securite_gestion_epi_item</field>
+    <field name="arch" type="xml">
+      <pivot string="PPE Item">
+        <field name="category" type="row"/>
+        <field name="stock_qty" type="measure"/>
+        <field name="min_qty" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_epi_item" model="ir.actions.act_window">
+    <field name="name">PPE Item</field>
+    <field name="res_model">sante_securite_gestion_epi_item</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_issue_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_issue.list</field>
+    <field name="model">sante_securite_gestion_epi_issue</field>
+    <field name="arch" type="xml">
+      <tree string="PPE Issuance">
+        <field name="name"/>
+        <field name="ppe_id"/>
+        <field name="employee_name"/>
+        <field name="issue_date"/>
+        <field name="expiry_date"/>
+        <field name="quantity"/>
+        <field name="size"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_issue_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_issue.form</field>
+    <field name="model">sante_securite_gestion_epi_issue</field>
+    <field name="arch" type="xml">
+      <form string="PPE Issuance">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'returned')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="ppe_id"/>
+            <field name="employee_name"/>
+            <field name="issue_date"/>
+            </group>
+            <group>
+            <field name="expiry_date"/>
+            <field name="quantity"/>
+            <field name="size"/>
+            <field name="is_expired"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_issue_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_issue.search</field>
+    <field name="model">sante_securite_gestion_epi_issue</field>
+    <field name="arch" type="xml">
+      <search string="PPE Issuance">
+        <field name="name"/>
+        <field name="ppe_id"/>
+        <field name="employee_name"/>
+        <field name="size"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_issued" string="Issued" domain="[('state', '=', 'issued')]"/>
+        <filter name="state_returned" string="Returned" domain="[('state', '=', 'returned')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_ppe_id" string="PPE Item" context="{'group_by': 'ppe_id'}"/>
+        <filter name="group_by_issue_date" string="Issue Date" context="{'group_by': 'issue_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_epi_issue_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_issue.kanban</field>
+    <field name="model">sante_securite_gestion_epi_issue</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="ppe_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="ppe_id"/>
+        <field name="quantity"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">PPE Item:</span> <field name="ppe_id"/></div>
+              <div><span class="text-muted">Quantity:</span> <field name="quantity"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_issue_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_issue.graph</field>
+    <field name="model">sante_securite_gestion_epi_issue</field>
+    <field name="arch" type="xml">
+      <graph string="PPE Issuance" type="bar">
+        <field name="ppe_id"/>
+        <field name="quantity" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_epi_issue_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_epi_issue.pivot</field>
+    <field name="model">sante_securite_gestion_epi_issue</field>
+    <field name="arch" type="xml">
+      <pivot string="PPE Issuance">
+        <field name="ppe_id" type="row"/>
+        <field name="quantity" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_epi_issue" model="ir.actions.act_window">
+    <field name="name">PPE Issuance</field>
+    <field name="res_model">sante_securite_gestion_epi_issue</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_epi_1" name="PPE" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_epi_2" name="PPE Items" parent="menu_sante_securite_gestion_epi_1" action="action_sante_securite_gestion_epi_item" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_epi_3" name="Issuances" parent="menu_sante_securite_gestion_epi_1" action="action_sante_securite_gestion_epi_issue" sequence="20"/>
+</odoo>

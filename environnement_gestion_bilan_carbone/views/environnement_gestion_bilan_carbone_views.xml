@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_bilan_carbone_emission_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission.list</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="arch" type="xml">
+      <tree string="Emission Post">
+        <field name="name"/>
+        <field name="scope"/>
+        <field name="category"/>
+        <field name="facility"/>
+        <field name="fiscal_year"/>
+        <field name="quantity"/>
+        <field name="unit"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission.form</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="arch" type="xml">
+      <form string="Emission Post">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'validated')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="scope"/>
+            <field name="category"/>
+            <field name="facility"/>
+            <field name="fiscal_year"/>
+            <field name="quantity"/>
+            <field name="unit"/>
+            </group>
+            <group>
+            <field name="emission_factor_id"/>
+            <field name="factor_value"/>
+            <field name="tco2e"/>
+            <field name="data_quality"/>
+            <field name="uncertainty_pct"/>
+            <field name="biogenic"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission.search</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="arch" type="xml">
+      <search string="Emission Post">
+        <field name="name"/>
+        <field name="scope"/>
+        <field name="category"/>
+        <field name="facility"/>
+        <field name="unit"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_calculated" string="Factors Applied" domain="[('state', '=', 'calculated')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_scope" string="GHG Scope" context="{'group_by': 'scope'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_bilan_carbone_emission_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission.kanban</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="scope" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="scope"/>
+        <field name="tco2e"/>
+        <field name="factor_value"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">GHG Scope:</span> <field name="scope"/></div>
+              <div><span class="text-muted">Emissions (tCO2e):</span> <field name="tco2e"/></div>
+              <div><span class="text-muted">Factor (kgCO2e/unit):</span> <field name="factor_value"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission.graph</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="arch" type="xml">
+      <graph string="Emission Post" type="bar">
+        <field name="scope"/>
+        <field name="tco2e" type="measure"/>
+        <field name="factor_value" type="measure"/>
+        <field name="uncertainty_pct" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission.pivot</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="arch" type="xml">
+      <pivot string="Emission Post">
+        <field name="scope" type="row"/>
+        <field name="tco2e" type="measure"/>
+        <field name="factor_value" type="measure"/>
+        <field name="uncertainty_pct" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_bilan_carbone_emission" model="ir.actions.act_window">
+    <field name="name">Emission Post</field>
+    <field name="res_model">environnement_gestion_bilan_carbone_emission</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_factor_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission_factor.list</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="arch" type="xml">
+      <tree string="Emission Factor">
+        <field name="name"/>
+        <field name="scope"/>
+        <field name="category"/>
+        <field name="unit"/>
+        <field name="factor_kgco2e"/>
+        <field name="source"/>
+        <field name="edition_year"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_factor_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission_factor.form</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="arch" type="xml">
+      <form string="Emission Factor">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'published')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="scope"/>
+            <field name="category"/>
+            <field name="unit"/>
+            <field name="factor_kgco2e"/>
+            <field name="source"/>
+            </group>
+            <group>
+            <field name="edition_year"/>
+            <field name="valid_from"/>
+            <field name="valid_until"/>
+            <field name="biogenic_share_pct"/>
+            <field name="gwp_set"/>
+            <field name="reference"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_factor_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission_factor.search</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="arch" type="xml">
+      <search string="Emission Factor">
+        <field name="name"/>
+        <field name="scope"/>
+        <field name="category"/>
+        <field name="unit"/>
+        <field name="source"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_published" string="Published" domain="[('state', '=', 'published')]"/>
+        <filter name="state_retired" string="Retired" domain="[('state', '=', 'retired')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_scope" string="GHG Scope" context="{'group_by': 'scope'}"/>
+        <filter name="group_by_valid_from" string="Valid From" context="{'group_by': 'valid_from'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_bilan_carbone_emission_factor_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission_factor.kanban</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="scope" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="scope"/>
+        <field name="factor_kgco2e"/>
+        <field name="edition_year"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">GHG Scope:</span> <field name="scope"/></div>
+              <div><span class="text-muted">Factor (kgCO2e/unit):</span> <field name="factor_kgco2e"/></div>
+              <div><span class="text-muted">Edition Year:</span> <field name="edition_year"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_factor_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission_factor.graph</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="arch" type="xml">
+      <graph string="Emission Factor" type="bar">
+        <field name="scope"/>
+        <field name="factor_kgco2e" type="measure"/>
+        <field name="edition_year" type="measure"/>
+        <field name="biogenic_share_pct" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_emission_factor_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_emission_factor.pivot</field>
+    <field name="model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="arch" type="xml">
+      <pivot string="Emission Factor">
+        <field name="scope" type="row"/>
+        <field name="factor_kgco2e" type="measure"/>
+        <field name="edition_year" type="measure"/>
+        <field name="biogenic_share_pct" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_bilan_carbone_emission_factor" model="ir.actions.act_window">
+    <field name="name">Emission Factor</field>
+    <field name="res_model">environnement_gestion_bilan_carbone_emission_factor</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_reduction_action_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_reduction_action.list</field>
+    <field name="model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="arch" type="xml">
+      <tree string="Reduction Action">
+        <field name="name"/>
+        <field name="emission_id"/>
+        <field name="action_type"/>
+        <field name="expected_reduction_tco2e"/>
+        <field name="verified_reduction_tco2e"/>
+        <field name="realisation_pct"/>
+        <field name="investment_amount"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_reduction_action_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_reduction_action.form</field>
+    <field name="model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="arch" type="xml">
+      <form string="Reduction Action">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_start" string="Start" type="object" attrs="{'invisible': [('state', '!=', 'approved')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="emission_id"/>
+            <field name="action_type"/>
+            <field name="expected_reduction_tco2e"/>
+            <field name="verified_reduction_tco2e"/>
+            <field name="realisation_pct"/>
+            </group>
+            <group>
+            <field name="investment_amount"/>
+            <field name="annual_saving_amount"/>
+            <field name="payback_years"/>
+            <field name="start_date"/>
+            <field name="due_date"/>
+            <field name="progress_pct"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_reduction_action_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_reduction_action.search</field>
+    <field name="model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="arch" type="xml">
+      <search string="Reduction Action">
+        <field name="name"/>
+        <field name="emission_id"/>
+        <field name="action_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+        <filter name="state_running" string="Running" domain="[('state', '=', 'running')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_action_type" string="Lever" context="{'group_by': 'action_type'}"/>
+        <filter name="group_by_start_date" string="Start Date" context="{'group_by': 'start_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_bilan_carbone_reduction_action_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_reduction_action.kanban</field>
+    <field name="model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="action_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="action_type"/>
+        <field name="verified_reduction_tco2e"/>
+        <field name="payback_years"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Lever:</span> <field name="action_type"/></div>
+              <div><span class="text-muted">Verified Reduction (tCO2e):</span> <field name="verified_reduction_tco2e"/></div>
+              <div><span class="text-muted">Payback (years):</span> <field name="payback_years"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_reduction_action_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_reduction_action.graph</field>
+    <field name="model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="arch" type="xml">
+      <graph string="Reduction Action" type="bar">
+        <field name="action_type"/>
+        <field name="verified_reduction_tco2e" type="measure"/>
+        <field name="payback_years" type="measure"/>
+        <field name="expected_reduction_tco2e" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_bilan_carbone_reduction_action_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_bilan_carbone_reduction_action.pivot</field>
+    <field name="model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="arch" type="xml">
+      <pivot string="Reduction Action">
+        <field name="action_type" type="row"/>
+        <field name="verified_reduction_tco2e" type="measure"/>
+        <field name="payback_years" type="measure"/>
+        <field name="expected_reduction_tco2e" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_bilan_carbone_reduction_action" model="ir.actions.act_window">
+    <field name="name">Reduction Action</field>
+    <field name="res_model">environnement_gestion_bilan_carbone_reduction_action</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_bilan_carbone_1" name="Carbon Balance" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_bilan_carbone_2" name="Emission Factors" parent="menu_environnement_gestion_bilan_carbone_1" action="action_environnement_gestion_bilan_carbone_emission_factor" sequence="20"/>
+  <menuitem id="menu_environnement_gestion_bilan_carbone_3" name="Reduction Actions" parent="menu_environnement_gestion_bilan_carbone_1" action="action_environnement_gestion_bilan_carbone_reduction_action" sequence="30"/>
+</odoo>

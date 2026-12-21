@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_environnement_gestion_bilan_carbone_emission_1" model="environnement_gestion_bilan_carbone_emission">
+      <field name="emission_factor_id" ref="demo_environnement_gestion_bilan_carbone_emission_factor_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="scope">scope_1</field>
+      <field name="category">stationary_combustion</field>
+      <field name="facility">Demo Facility 1</field>
+      <field name="fiscal_year">1</field>
+      <field name="quantity">10.0</field>
+      <field name="unit">l</field>
+      <field name="data_quality">estimated</field>
+      <field name="uncertainty_pct">10.0</field>
+      <field name="biogenic">True</field>
+    </record>
+    <record id="demo_environnement_gestion_bilan_carbone_emission_factor_1" model="environnement_gestion_bilan_carbone_emission_factor">
+      <field name="name">DEMO-001</field>
+      <field name="scope">scope_1</field>
+      <field name="category">stationary_combustion</field>
+      <field name="unit">l</field>
+      <field name="factor_kgco2e">10.0</field>
+      <field name="source">ademe</field>
+      <field name="edition_year">1</field>
+      <field name="valid_from">2026-01-15</field>
+      <field name="valid_until">2026-01-15</field>
+      <field name="biogenic_share_pct">10.0</field>
+      <field name="gwp_set">ar4</field>
+      <field name="reference">Demo Reference Document 1</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_environnement_gestion_bilan_carbone_reduction_action_1" model="environnement_gestion_bilan_carbone_reduction_action">
+      <field name="emission_id" ref="demo_environnement_gestion_bilan_carbone_emission_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="action_type">energy_efficiency</field>
+      <field name="expected_reduction_tco2e">10.0</field>
+      <field name="verified_reduction_tco2e">10.0</field>
+      <field name="investment_amount">10.0</field>
+      <field name="annual_saving_amount">10.0</field>
+      <field name="start_date">2026-01-15</field>
+      <field name="due_date">2026-01-15</field>
+      <field name="progress_pct">1</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_maintenance_gestion_etalonnage_instrument_company" model="ir.rule">
+      <field name="name">Measuring Instrument multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_etalonnage_instrument"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maintenance_gestion_etalonnage_calibration_company" model="ir.rule">
+      <field name="name">Calibration Certificate multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_etalonnage_calibration"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maintenance_gestion_etalonnage_standard_company" model="ir.rule">
+      <field name="name">Reference Standard multi-company</field>
+      <field name="model_id" ref="model_maintenance_gestion_etalonnage_standard"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

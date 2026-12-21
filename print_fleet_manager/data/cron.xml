@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_print_contract_expiry" model="ir.cron">
+        <field name="name">PrintFleet: contract expiry check</field>
+        <field name="model_id" ref="model_print_contract"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_contract_expiry_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(hours=6)).replace(hour=6, minute=0, second=0)"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_print_reminder_jminus3" model="ir.cron">
+        <field name="name">PrintFleet: reading reminder J-3</field>
+        <field name="model_id" ref="model_print_billing_period"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_remind_readings()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(hours=7)).replace(hour=7, minute=0, second=0)"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_print_relaunch_jplus1" model="ir.cron">
+        <field name="name">PrintFleet: missing reading relaunch</field>
+        <field name="model_id" ref="model_print_billing_period"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_relaunch_missing()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(minutes=30)).replace(hour=7, minute=30, second=0)"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_print_generate_invoices" model="ir.cron">
+        <field name="name">PrintFleet: generate previous period invoices</field>
+        <field name="model_id" ref="model_print_billing_period"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_generate_previous_period()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=32)).replace(day=1, hour=2, minute=0, second=0)"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

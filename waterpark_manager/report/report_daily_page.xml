@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_daily_page" model="ir.actions.report">
+        <field name="name">Waterpark Daily Page</field>
+        <field name="model">waterpark.daily.closure</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">waterpark_manager.report_daily_page_document</field>
+        <field name="report_file">waterpark_manager.report_daily_page_document</field>
+        <field name="binding_model_id" ref="model_waterpark_daily_closure"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_daily_page_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <h2>
+                        Daily Park Page — <span t-field="doc.closure_date" />
+                    </h2>
+                    <p>
+                        Company: <span t-field="doc.company_id.name" /> |
+                        Closure responsible: <span t-field="doc.responsible_id.name" /> |
+                        State: <span t-field="doc.state" />
+                    </p>
+                    <div t-if="doc.state == 'draft'" class="alert alert-warning">
+                        DRAFT — not validated
+                    </div>
+                    <div t-if="doc.state == 'validated'" class="alert alert-success">
+                        Validated on <span t-field="doc.validated_at" /> by
+                        <span t-field="doc.validated_by.name" />
+                    </div>
+
+                    <h3>Day Summary</h3>
+                    <t t-if="doc.state == 'validated'">
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Attractions open</th>
+                                <td><span t-field="doc.snapshot_attractions_open_count" /></td>
+                                <th>Attractions closed (motivated)</th>
+                                <td><span t-field="doc.snapshot_attractions_closed_count" /></td>
+                            </tr>
+                            <tr>
+                                <th>Checklists blocked</th>
+                                <td><span t-field="doc.snapshot_checklists_blocked_count" /></td>
+                                <th>Checklists incomplete (draft)</th>
+                                <td><span t-field="doc.snapshot_checklists_incomplete_count" /></td>
+                            </tr>
+                            <tr>
+                                <th>Water tests out of range</th>
+                                <td><span t-field="doc.snapshot_water_tests_out_of_range_count" /></td>
+                                <th>Water retests pending</th>
+                                <td><span t-field="doc.snapshot_water_retests_pending_count" /></td>
+                            </tr>
+                            <tr>
+                                <th>Incidents open (today)</th>
+                                <td><span t-field="doc.snapshot_incidents_open_count" /></td>
+                                <th>Maintenances due</th>
+                                <td><span t-field="doc.snapshot_maintenances_due_count" /></td>
+                            </tr>
+                        </table>
+                    </t>
+                    <t t-if="doc.state != 'validated'">
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Attractions open</th>
+                                <td><span t-field="doc.attractions_open_count" /></td>
+                                <th>Attractions closed (motivated)</th>
+                                <td><span t-field="doc.attractions_closed_count" /></td>
+                            </tr>
+                            <tr>
+                                <th>Checklists blocked</th>
+                                <td><span t-field="doc.checklists_blocked_count" /></td>
+                                <th>Checklists incomplete (draft)</th>
+                                <td><span t-field="doc.checklists_incomplete_count" /></td>
+                            </tr>
+                            <tr>
+                                <th>Water tests out of range</th>
+                                <td><span t-field="doc.water_tests_out_of_range_count" /></td>
+                                <th>Water retests pending</th>
+                                <td><span t-field="doc.water_retests_pending_count" /></td>
+                            </tr>
+                            <tr>
+                                <th>Incidents open (today)</th>
+                                <td><span t-field="doc.incidents_open_today_count" /></td>
+                                <th>Maintenances due</th>
+                                <td><span t-field="doc.maintenances_due_count" /></td>
+                            </tr>
+                        </table>
+                    </t>
+
+                    <div t-if="doc.closure_reason_summary">
+                        <h3>Closure Reasons</h3>
+                        <p><span t-field="doc.closure_reason_summary" /></p>
+                    </div>
+
+                    <h3>Attractions of the Day</h3>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Attraction</th>
+                                <th>Type</th>
+                                <th>Zone</th>
+                                <th>Checklist State</th>
+                                <th>Closure Reason</th>
+                                <th>Executor</th>
+                                <th>Completed At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="doc.execution_ids" t-as="execution">
+                                <td><span t-field="execution.attraction_id.name" /></td>
+                                <td><span t-field="execution.attraction_id.attraction_type" /></td>
+                                <td><span t-field="execution.attraction_id.zone" /></td>
+                                <td><span t-field="execution.state" /></td>
+                                <td>
+                                    <span t-if="execution.state == 'closed'">
+                                        <span t-field="execution.closure_reason_code" /> —
+                                        <span t-out="execution.closure_reason or ''" />
+                                    </span>
+                                    <span t-if="execution.state != 'closed'">—</span>
+                                </td>
+                                <td>
+                                    <span t-if="execution.executor_id" t-field="execution.executor_id.name" />
+                                    <span t-if="not execution.executor_id">—</span>
+                                </td>
+                                <td>
+                                    <span t-if="execution.completed_at" t-field="execution.completed_at" />
+                                    <span t-if="not execution.completed_at">—</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Water Tests of the Day</h3>
+                    <t t-foreach="doc.water_test_ids" t-as="water_test">
+                        <p>
+                            <strong><span t-field="water_test.attraction_id.name" /></strong> —
+                            <span t-field="water_test.tested_at" /> —
+                            by <span t-field="water_test.tester_id.name" /> —
+                            <span t-field="water_test.state" />
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Parameter</th>
+                                    <th>Value</th>
+                                    <th>Min (snapshot)</th>
+                                    <th>Max (snapshot)</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="water_test.line_ids" t-as="line">
+                                    <td><span t-field="line.parameter_id.name" /></td>
+                                    <td>
+                                        <span t-field="line.value" />
+                                        <span t-field="line.unit" />
+                                    </td>
+                                    <td>
+                                        <span t-if="line.min_value" t-field="line.min_value" />
+                                        <span t-if="not line.min_value">—</span>
+                                    </td>
+                                    <td>
+                                        <span t-if="line.max_value" t-field="line.max_value" />
+                                        <span t-if="not line.max_value">—</span>
+                                    </td>
+                                    <td><span t-field="line.result" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <h3>Incidents of the Day</h3>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Time</th>
+                                <th>Attraction</th>
+                                <th>Severity</th>
+                                <th>State</th>
+                                <th>Description</th>
+                                <th>Immediate Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="doc.incident_ids" t-as="incident">
+                                <td><span t-field="incident.code" /></td>
+                                <td><span t-field="incident.occurred_at" /></td>
+                                <td><span t-field="incident.attraction_id.name" /></td>
+                                <td><span t-field="incident.severity" /></td>
+                                <td><span t-field="incident.state" /></td>
+                                <td><span t-out="incident.description or ''" /></td>
+                                <td><span t-out="incident.immediate_action or ''" /></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="mt-4">
+                        <t t-if="doc.state == 'validated'">
+                            <p>
+                                Closure validated by <span t-field="doc.validated_by.name" />
+                                on <span t-field="doc.validated_at" />
+                            </p>
+                        </t>
+                        <t t-if="doc.state != 'validated'">
+                            <p>Closure responsible: ____________ Date: ____________</p>
+                            <p class="text-muted"><small>Document not validated.</small></p>
+                        </t>
+                    </div>
+                </div>
+                <p t-if="doc != docs[-1]" style="page-break-after: always;" />
+            </t>
+        </t>
+    </template>
+</odoo>

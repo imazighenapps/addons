@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <!-- Mobility Rental dashboard template (specification section 8).
+         Every value shown here is precomputed in mob_dashboard.js:
+         no arithmetic, no number formatting and no computed
+         conditions in t-foreach in this template. -->
+    <t t-name="mobility_rental.Dashboard">
+        <div class="o_mob_dashboard p-3" style="background:#f6f8fb;min-height:100%;">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0" t-esc="state.labels.title"/>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted" t-if="state.data">
+                        <t t-esc="state.labels.period"/>: <t t-esc="state.data.period_current"/>
+                    </span>
+                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.refresh()" t-esc="state.labels.refresh"/>
+                </div>
+            </div>
+
+            <p class="text-muted" t-if="state.loading" t-esc="state.labels.loading"/>
+            <div class="alert alert-danger" t-elif="state.error" t-esc="state.labels.error"/>
+
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #10b981;cursor:pointer;" t-on-click="() => this.openEquipment('available')">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.available"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.available_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0ea5e9;cursor:pointer;" t-on-click="() => this.openEquipment('at_customer')">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.atCustomer"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.at_customer_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #f59e0b;cursor:pointer;" t-on-click="() => this.openEquipment('in_maintenance')">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.inMaintenance"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.in_maintenance_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #ef4444;cursor:pointer;" t-on-click="() => this.openEquipment('decontamination')">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.inDecontamination"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.in_decontamination_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #64748b;cursor:pointer;" t-on-click="() => this.openEquipment('retired')">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.retired"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.retired_label"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #6366f1;cursor:pointer;" t-on-click="() => this.openDeliveriesDueToday()">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.deliveriesDueToday"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.due_today_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #dc2626;cursor:pointer;" t-on-click="() => this.openLateDeliveries()">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.lateDeliveries"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.late_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #d97706;cursor:pointer;" t-on-click="() => this.openMaintenancesDue()">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.maintenancesDue"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.maint_due_label"/>
+                            <div class="small text-danger">
+                                <t t-esc="state.data.maint_overdue_label"/> <t t-esc="state.labels.maintenancesOverdue"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #f59e0b;cursor:pointer;" t-on-click="() => this.openContractsExpiring()">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.contractsExpiring"/>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;" t-esc="state.data.expiring_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0f766e;cursor:pointer;" t-on-click="() => this.openMonthlyDrafts()">
+                            <div class="text-muted small text-uppercase" t-esc="state.labels.monthlyDraftRevenue"/>
+                            <div class="fw-bold" style="font-size:1.6rem;line-height:1.1;" t-esc="state.data.revenue_label"/>
+                            <div class="small text-muted" t-esc="state.data.draft_count_label"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-6" t-if="state.data.deliveries_due_today_lines.length">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-esc="state.labels.dueTodayTitle"/>
+                            <div t-foreach="state.data.deliveries_due_today_lines" t-as="line" t-key="line.key" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="cursor:pointer;" t-on-click="() => this.openDelivery(line.delivery_id)">
+                                <div>
+                                    <div class="fw-bold" t-esc="line.title"/>
+                                    <div class="small text-muted" t-esc="line.partner"/>
+                                </div>
+                                <div class="text-end small text-muted" t-esc="line.meta"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" t-if="state.data.late_lines.length">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2 text-danger" t-esc="state.labels.lateTitle"/>
+                            <div t-foreach="state.data.late_lines" t-as="line" t-key="line.key" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="cursor:pointer;" t-on-click="() => this.openDelivery(line.delivery_id)">
+                                <div>
+                                    <div class="fw-bold" t-esc="line.title"/>
+                                    <div class="small text-muted" t-esc="line.partner"/>
+                                </div>
+                                <div class="text-end small text-danger" t-esc="line.meta"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" t-if="state.data.maintenances_due_lines.length">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-esc="state.labels.maintenancesTitle"/>
+                            <div t-foreach="state.data.maintenances_due_lines" t-as="line" t-key="line.key" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="cursor:pointer;" t-on-click="() => this.openMaintenance(line.maintenance_id)">
+                                <div>
+                                    <div class="fw-bold" t-esc="line.title"/>
+                                    <div class="small text-muted" t-esc="line.partner"/>
+                                </div>
+                                <div class="text-end small text-muted" t-esc="line.meta"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" t-if="state.data.contracts_expiring_lines.length">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-esc="state.labels.expiringTitle"/>
+                            <div t-foreach="state.data.contracts_expiring_lines" t-as="line" t-key="line.key" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="cursor:pointer;" t-on-click="() => this.openContract(line.contract_id)">
+                                <div>
+                                    <div class="fw-bold" t-esc="line.title"/>
+                                    <div class="small text-muted" t-esc="line.partner"/>
+                                </div>
+                                <div class="text-end small text-muted" t-esc="line.meta"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_environnement_gestion_dechets_indicator" model="ir.actions.report">
+    <field name="name">Waste Indicator Report</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">environnement_gestion_dechets.report_environnement_gestion_dechets_indicator_document</field>
+    <field name="report_file">environnement_gestion_dechets.report_environnement_gestion_dechets_indicator_document</field>
+    <field name="print_report_name">'Waste Indicator - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_environnement_gestion_dechets_indicator"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_environnement_gestion_dechets_indicator_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Waste Indicator</h2>
+            <p class="text-muted">Waste Stream and Pickup Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Period (YYYY-MM):</strong> <span t-field="o.period"/><br/>                <strong>Total Waste (kg):</strong> <span t-field="o.total_waste_kg"/><br/>                <strong>Recovery Rate (%):</strong> <span t-field="o.recovery_rate_pct"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Site:</strong> <span t-field="o.site"/><br/>                <strong>Recovered Waste (kg):</strong> <span t-field="o.recovered_kg"/><br/>                <strong>Hazardous Waste (kg):</strong> <span t-field="o.hazardous_kg"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Recovery Rate (%)</th><th>Total Waste (kg)</th><th>Recovered Waste (kg)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.recovery_rate_pct"/></td><td><span t-field="o.total_waste_kg"/></td><td><span t-field="o.recovered_kg"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Waste Stream and Pickup Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_sante_securite_gestion_espace_confine_space_1" model="sante_securite_gestion_espace_confine_space">
+      <field name="name">New</field>
+      <field name="space_name">Demo Space Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="hazards">Demo Known Hazards 1</field>
+      <field name="atmosphere_test_required">True</field>
+      <field name="rescue_plan">Demo Rescue Plan 1</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_sante_securite_gestion_espace_confine_permit_1" model="sante_securite_gestion_espace_confine_permit">
+      <field name="space_id" ref="demo_sante_securite_gestion_espace_confine_space_1"/>
+      <field name="name">New</field>
+      <field name="entry_datetime">2026-01-15 10:00:00</field>
+      <field name="exit_datetime">2026-01-15 10:00:00</field>
+      <field name="supervisor_id" ref="base.user_admin"/>
+      <field name="attendant_name">Demo Attendant 1</field>
+      <field name="o2_pct">10.0</field>
+      <field name="lel_pct">10.0</field>
+      <field name="h2s_ppm">10.0</field>
+      <field name="co_ppm">10.0</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_logistique_gestion_chaine_du_froid_enclosure_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_enclosure.list</field>
+    <field name="model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="arch" type="xml">
+      <tree string="Cold Enclosure">
+        <field name="name"/>
+        <field name="enclosure_name"/>
+        <field name="location"/>
+        <field name="enclosure_type"/>
+        <field name="target_min_c"/>
+        <field name="target_max_c"/>
+        <field name="sensor_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_enclosure_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_enclosure.form</field>
+    <field name="model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="arch" type="xml">
+      <form string="Cold Enclosure">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'out_of_service')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="enclosure_name"/>
+            <field name="location"/>
+            <field name="enclosure_type"/>
+            </group>
+            <group>
+            <field name="target_min_c"/>
+            <field name="target_max_c"/>
+            <field name="sensor_id"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_enclosure_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_enclosure.search</field>
+    <field name="model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="arch" type="xml">
+      <search string="Cold Enclosure">
+        <field name="name"/>
+        <field name="enclosure_name"/>
+        <field name="location"/>
+        <field name="enclosure_type"/>
+        <field name="sensor_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_operating" string="Operating" domain="[('state', '=', 'operating')]"/>
+        <filter name="state_alarm" string="Alarm" domain="[('state', '=', 'alarm')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_enclosure_type" string="Type" context="{'group_by': 'enclosure_type'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_logistique_gestion_chaine_du_froid_enclosure_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_enclosure.kanban</field>
+    <field name="model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="enclosure_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="enclosure_type"/>
+        <field name="target_min_c"/>
+        <field name="target_max_c"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Type:</span> <field name="enclosure_type"/></div>
+              <div><span class="text-muted">Target Min (C):</span> <field name="target_min_c"/></div>
+              <div><span class="text-muted">Target Max (C):</span> <field name="target_max_c"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_enclosure_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_enclosure.graph</field>
+    <field name="model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="arch" type="xml">
+      <graph string="Cold Enclosure" type="bar">
+        <field name="enclosure_type"/>
+        <field name="target_min_c" type="measure"/>
+        <field name="target_max_c" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_enclosure_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_enclosure.pivot</field>
+    <field name="model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="arch" type="xml">
+      <pivot string="Cold Enclosure">
+        <field name="enclosure_type" type="row"/>
+        <field name="target_min_c" type="measure"/>
+        <field name="target_max_c" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_chaine_du_froid_enclosure" model="ir.actions.act_window">
+    <field name="name">Cold Enclosure</field>
+    <field name="res_model">logistique_gestion_chaine_du_froid_enclosure</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_reading_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_reading.list</field>
+    <field name="model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="arch" type="xml">
+      <tree string="Temperature Reading">
+        <field name="name"/>
+        <field name="enclosure_id"/>
+        <field name="reading_datetime"/>
+        <field name="temperature_c"/>
+        <field name="is_excursion"/>
+        <field name="operator_id"/>
+        <field name="company_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_reading_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_reading.form</field>
+    <field name="model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="arch" type="xml">
+      <form string="Temperature Reading">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'validated')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="enclosure_id"/>
+            <field name="reading_datetime"/>
+            </group>
+            <group>
+            <field name="temperature_c"/>
+            <field name="is_excursion"/>
+            <field name="operator_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Corrective Action">
+              <field name="corrective_action"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_reading_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_reading.search</field>
+    <field name="model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="arch" type="xml">
+      <search string="Temperature Reading">
+        <field name="name"/>
+        <field name="enclosure_id"/>
+        <field name="operator_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="state_excursion" string="Excursion" domain="[('state', '=', 'excursion')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_enclosure_id" string="Enclosure" context="{'group_by': 'enclosure_id'}"/>
+        <filter name="group_by_reading_datetime" string="Reading Date/Time" context="{'group_by': 'reading_datetime'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_logistique_gestion_chaine_du_froid_reading_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_reading.kanban</field>
+    <field name="model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="enclosure_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="enclosure_id"/>
+        <field name="temperature_c"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Enclosure:</span> <field name="enclosure_id"/></div>
+              <div><span class="text-muted">Temperature (C):</span> <field name="temperature_c"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_reading_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_reading.graph</field>
+    <field name="model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="arch" type="xml">
+      <graph string="Temperature Reading" type="bar">
+        <field name="enclosure_id"/>
+        <field name="temperature_c" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_chaine_du_froid_reading_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_chaine_du_froid_reading.pivot</field>
+    <field name="model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="arch" type="xml">
+      <pivot string="Temperature Reading">
+        <field name="enclosure_id" type="row"/>
+        <field name="temperature_c" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_chaine_du_froid_reading" model="ir.actions.act_window">
+    <field name="name">Temperature Reading</field>
+    <field name="res_model">logistique_gestion_chaine_du_froid_reading</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_logistique_gestion_chaine_du_froid_1" name="Cold Chain" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_chaine_du_froid_2" name="Enclosures" parent="menu_logistique_gestion_chaine_du_froid_1" action="action_logistique_gestion_chaine_du_froid_enclosure" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_chaine_du_froid_3" name="Readings" parent="menu_logistique_gestion_chaine_du_froid_1" action="action_logistique_gestion_chaine_du_froid_reading" sequence="20"/>
+</odoo>

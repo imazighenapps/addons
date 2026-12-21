@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_maintenance_gestion_parc_machine_machine_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_machine.list</field>
+    <field name="model">maintenance_gestion_parc_machine_machine</field>
+    <field name="arch" type="xml">
+      <tree string="Machine">
+        <field name="name"/>
+        <field name="machine_name"/>
+        <field name="serial_number"/>
+        <field name="manufacturer"/>
+        <field name="location"/>
+        <field name="commissioning_date"/>
+        <field name="criticality"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_machine_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_machine.form</field>
+    <field name="model">maintenance_gestion_parc_machine_machine</field>
+    <field name="arch" type="xml">
+      <form string="Machine">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'scrapped')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="machine_name"/>
+            <field name="serial_number"/>
+            <field name="manufacturer"/>
+            </group>
+            <group>
+            <field name="location"/>
+            <field name="commissioning_date"/>
+            <field name="criticality"/>
+            <field name="expected_mtbf_hours"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_machine_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_machine.search</field>
+    <field name="model">maintenance_gestion_parc_machine_machine</field>
+    <field name="arch" type="xml">
+      <search string="Machine">
+        <field name="name"/>
+        <field name="machine_name"/>
+        <field name="serial_number"/>
+        <field name="manufacturer"/>
+        <field name="location"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_running" string="Running" domain="[('state', '=', 'running')]"/>
+        <filter name="state_stopped" string="Stopped" domain="[('state', '=', 'stopped')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_criticality" string="Criticality" context="{'group_by': 'criticality'}"/>
+        <filter name="group_by_commissioning_date" string="Commissioning Date" context="{'group_by': 'commissioning_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_parc_machine_machine_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_machine.kanban</field>
+    <field name="model">maintenance_gestion_parc_machine_machine</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="criticality" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="criticality"/>
+        <field name="expected_mtbf_hours"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Criticality:</span> <field name="criticality"/></div>
+              <div><span class="text-muted">Expected MTBF (hours):</span> <field name="expected_mtbf_hours"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_machine_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_machine.graph</field>
+    <field name="model">maintenance_gestion_parc_machine_machine</field>
+    <field name="arch" type="xml">
+      <graph string="Machine" type="bar">
+        <field name="criticality"/>
+        <field name="expected_mtbf_hours" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_machine_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_machine.pivot</field>
+    <field name="model">maintenance_gestion_parc_machine_machine</field>
+    <field name="arch" type="xml">
+      <pivot string="Machine">
+        <field name="criticality" type="row"/>
+        <field name="expected_mtbf_hours" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_parc_machine_machine" model="ir.actions.act_window">
+    <field name="name">Machine</field>
+    <field name="res_model">maintenance_gestion_parc_machine_machine</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_downtime_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_downtime.list</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="arch" type="xml">
+      <tree string="Machine Downtime">
+        <field name="name"/>
+        <field name="machine_id"/>
+        <field name="start_datetime"/>
+        <field name="end_datetime"/>
+        <field name="duration_hours"/>
+        <field name="cause"/>
+        <field name="impact"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_downtime_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_downtime.form</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="arch" type="xml">
+      <form string="Machine Downtime">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'closed')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="machine_id"/>
+            <field name="start_datetime"/>
+            <field name="end_datetime"/>
+            </group>
+            <group>
+            <field name="duration_hours"/>
+            <field name="cause"/>
+            <field name="impact"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_downtime_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_downtime.search</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="arch" type="xml">
+      <search string="Machine Downtime">
+        <field name="name"/>
+        <field name="machine_id"/>
+        <field name="cause"/>
+        <field name="impact"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_open" string="Open" domain="[('state', '=', 'open')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_cause" string="Cause" context="{'group_by': 'cause'}"/>
+        <filter name="group_by_start_datetime" string="Start" context="{'group_by': 'start_datetime'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_parc_machine_downtime_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_downtime.kanban</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="cause" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="cause"/>
+        <field name="duration_hours"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Cause:</span> <field name="cause"/></div>
+              <div><span class="text-muted">Duration (hours):</span> <field name="duration_hours"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_downtime_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_downtime.graph</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="arch" type="xml">
+      <graph string="Machine Downtime" type="bar">
+        <field name="cause"/>
+        <field name="duration_hours" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_parc_machine_downtime_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_parc_machine_downtime.pivot</field>
+    <field name="model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="arch" type="xml">
+      <pivot string="Machine Downtime">
+        <field name="cause" type="row"/>
+        <field name="duration_hours" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_parc_machine_downtime" model="ir.actions.act_window">
+    <field name="name">Machine Downtime</field>
+    <field name="res_model">maintenance_gestion_parc_machine_downtime</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_maintenance_gestion_parc_machine_1" name="Machine Fleet" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_parc_machine_2" name="Machines" parent="menu_maintenance_gestion_parc_machine_1" action="action_maintenance_gestion_parc_machine_machine" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_parc_machine_3" name="Downtime" parent="menu_maintenance_gestion_parc_machine_1" action="action_maintenance_gestion_parc_machine_downtime" sequence="20"/>
+</odoo>

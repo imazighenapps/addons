@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_dechets_stream_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_stream.list</field>
+    <field name="model">environnement_gestion_dechets_stream</field>
+    <field name="arch" type="xml">
+      <tree string="Waste Stream">
+        <field name="name"/>
+        <field name="waste_name"/>
+        <field name="waste_code"/>
+        <field name="waste_category"/>
+        <field name="producer_site"/>
+        <field name="storage_location"/>
+        <field name="max_storage_days"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_stream_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_stream.form</field>
+    <field name="model">environnement_gestion_dechets_stream</field>
+    <field name="arch" type="xml">
+      <form string="Waste Stream">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'suspended')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="waste_name"/>
+            <field name="waste_code"/>
+            <field name="waste_category"/>
+            </group>
+            <group>
+            <field name="producer_site"/>
+            <field name="storage_location"/>
+            <field name="max_storage_days"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_stream_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_stream.search</field>
+    <field name="model">environnement_gestion_dechets_stream</field>
+    <field name="arch" type="xml">
+      <search string="Waste Stream">
+        <field name="name"/>
+        <field name="waste_name"/>
+        <field name="waste_code"/>
+        <field name="waste_category"/>
+        <field name="producer_site"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_suspended" string="Suspended" domain="[('state', '=', 'suspended')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_waste_category" string="Waste Category" context="{'group_by': 'waste_category'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_dechets_stream_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_stream.kanban</field>
+    <field name="model">environnement_gestion_dechets_stream</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="waste_category" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="waste_category"/>
+        <field name="max_storage_days"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Waste Category:</span> <field name="waste_category"/></div>
+              <div><span class="text-muted">Max Storage Days:</span> <field name="max_storage_days"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_stream_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_stream.graph</field>
+    <field name="model">environnement_gestion_dechets_stream</field>
+    <field name="arch" type="xml">
+      <graph string="Waste Stream" type="bar">
+        <field name="waste_category"/>
+        <field name="max_storage_days" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_stream_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_stream.pivot</field>
+    <field name="model">environnement_gestion_dechets_stream</field>
+    <field name="arch" type="xml">
+      <pivot string="Waste Stream">
+        <field name="waste_category" type="row"/>
+        <field name="max_storage_days" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_dechets_stream" model="ir.actions.act_window">
+    <field name="name">Waste Stream</field>
+    <field name="res_model">environnement_gestion_dechets_stream</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_environnement_gestion_dechets_pickup_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_pickup.list</field>
+    <field name="model">environnement_gestion_dechets_pickup</field>
+    <field name="arch" type="xml">
+      <tree string="Waste Pickup">
+        <field name="name"/>
+        <field name="stream_id"/>
+        <field name="pickup_date"/>
+        <field name="carrier_name"/>
+        <field name="destination"/>
+        <field name="quantity_kg"/>
+        <field name="treatment_method"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_pickup_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_pickup.form</field>
+    <field name="model">environnement_gestion_dechets_pickup</field>
+    <field name="arch" type="xml">
+      <form string="Waste Pickup">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('collected', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'collected')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="stream_id"/>
+            <field name="pickup_date"/>
+            <field name="carrier_name"/>
+            <field name="destination"/>
+            </group>
+            <group>
+            <field name="quantity_kg"/>
+            <field name="treatment_method"/>
+            <field name="manifest_number"/>
+            <field name="cost"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_pickup_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_pickup.search</field>
+    <field name="model">environnement_gestion_dechets_pickup</field>
+    <field name="arch" type="xml">
+      <search string="Waste Pickup">
+        <field name="name"/>
+        <field name="stream_id"/>
+        <field name="carrier_name"/>
+        <field name="destination"/>
+        <field name="treatment_method"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_scheduled" string="Scheduled" domain="[('state', '=', 'scheduled')]"/>
+        <filter name="state_collected" string="Collected" domain="[('state', '=', 'collected')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_treatment_method" string="Treatment Method" context="{'group_by': 'treatment_method'}"/>
+        <filter name="group_by_pickup_date" string="Pickup Date" context="{'group_by': 'pickup_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_dechets_pickup_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_pickup.kanban</field>
+    <field name="model">environnement_gestion_dechets_pickup</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="treatment_method" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="treatment_method"/>
+        <field name="cost"/>
+        <field name="quantity_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Treatment Method:</span> <field name="treatment_method"/></div>
+              <div><span class="text-muted">Cost:</span> <field name="cost"/></div>
+              <div><span class="text-muted">Quantity (kg):</span> <field name="quantity_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_pickup_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_pickup.graph</field>
+    <field name="model">environnement_gestion_dechets_pickup</field>
+    <field name="arch" type="xml">
+      <graph string="Waste Pickup" type="bar">
+        <field name="treatment_method"/>
+        <field name="cost" type="measure"/>
+        <field name="quantity_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_pickup_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_pickup.pivot</field>
+    <field name="model">environnement_gestion_dechets_pickup</field>
+    <field name="arch" type="xml">
+      <pivot string="Waste Pickup">
+        <field name="treatment_method" type="row"/>
+        <field name="cost" type="measure"/>
+        <field name="quantity_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_dechets_pickup" model="ir.actions.act_window">
+    <field name="name">Waste Pickup</field>
+    <field name="res_model">environnement_gestion_dechets_pickup</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_environnement_gestion_dechets_indicator_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_indicator.list</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="arch" type="xml">
+      <tree string="Waste Indicator">
+        <field name="name"/>
+        <field name="period"/>
+        <field name="site"/>
+        <field name="total_waste_kg"/>
+        <field name="recovered_kg"/>
+        <field name="recovery_rate_pct"/>
+        <field name="hazardous_kg"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_indicator_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_indicator.form</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="arch" type="xml">
+      <form string="Waste Indicator">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'validated')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="period"/>
+            <field name="site"/>
+            <field name="total_waste_kg"/>
+            </group>
+            <group>
+            <field name="recovered_kg"/>
+            <field name="recovery_rate_pct"/>
+            <field name="hazardous_kg"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_indicator_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_indicator.search</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="arch" type="xml">
+      <search string="Waste Indicator">
+        <field name="name"/>
+        <field name="period"/>
+        <field name="site"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_dechets_indicator_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_indicator.kanban</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="company_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="recovery_rate_pct"/>
+        <field name="total_waste_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Company:</span> <field name="company_id"/></div>
+              <div><span class="text-muted">Recovery Rate (%):</span> <field name="recovery_rate_pct"/></div>
+              <div><span class="text-muted">Total Waste (kg):</span> <field name="total_waste_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_indicator_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_indicator.graph</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="arch" type="xml">
+      <graph string="Waste Indicator" type="bar">
+        <field name="company_id"/>
+        <field name="recovery_rate_pct" type="measure"/>
+        <field name="total_waste_kg" type="measure"/>
+        <field name="recovered_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_dechets_indicator_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_dechets_indicator.pivot</field>
+    <field name="model">environnement_gestion_dechets_indicator</field>
+    <field name="arch" type="xml">
+      <pivot string="Waste Indicator">
+        <field name="company_id" type="row"/>
+        <field name="recovery_rate_pct" type="measure"/>
+        <field name="total_waste_kg" type="measure"/>
+        <field name="recovered_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_dechets_indicator" model="ir.actions.act_window">
+    <field name="name">Waste Indicator</field>
+    <field name="res_model">environnement_gestion_dechets_indicator</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_dechets_1" name="Waste" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_dechets_2" name="Streams" parent="menu_environnement_gestion_dechets_1" action="action_environnement_gestion_dechets_stream" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_dechets_3" name="Pickups" parent="menu_environnement_gestion_dechets_1" action="action_environnement_gestion_dechets_pickup" sequence="20"/>
+  <menuitem id="menu_environnement_gestion_dechets_4" name="Indicators" parent="menu_environnement_gestion_dechets_1" action="action_environnement_gestion_dechets_indicator" sequence="30"/>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_expense_form_policy" model="ir.ui.view">
+        <field name="name">hr.expense.form.policy</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="policy_state" attrs="{'readonly': [('1', '=', True)]}"
+                       decoration-success="policy_state == 'ok'"
+                       decoration-warning="policy_state == 'warned'"
+                       decoration-danger="policy_state == 'blocked'"/>
+                <field name="policy_note" attrs="{'readonly': [('1', '=', True)]}"
+                       attrs="{'invisible': [('policy_note', '=', False)]}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

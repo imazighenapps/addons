@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_environnement_gestion_iso_14001_aspect_company" model="ir.rule">
+      <field name="name">Environmental Aspect multi-company</field>
+      <field name="model_id" ref="model_environnement_gestion_iso_14001_aspect"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_environnement_gestion_iso_14001_objective_company" model="ir.rule">
+      <field name="name">EMS Objective multi-company</field>
+      <field name="model_id" ref="model_environnement_gestion_iso_14001_objective"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

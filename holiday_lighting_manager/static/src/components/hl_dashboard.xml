@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <!-- Holiday Lighting dashboard template (specification section 18).
+         Every value shown here is precomputed in hl_dashboard.js:
+         the template only displays prepared labels and lines. -->
+    <t t-name="holiday_lighting_manager.Dashboard">
+        <div class="o_holiday_lighting_dashboard p-3" style="background:#f6f8fb;min-height:100%;">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0"><t t-out="state.labels.title"/></h2>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted" t-if="state.data">
+                        <t t-out="state.labels.generatedAt"/>:
+                        <t t-out="state.data.generated_at_label"/>
+                        <span t-if="state.data.company_name"> - <t t-out="state.data.company_name"/></span>
+                    </span>
+                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.refresh()">
+                        <t t-out="state.labels.refresh"/>
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-muted" t-if="state.loading"><t t-out="state.labels.loading"/></p>
+            <div class="alert alert-danger" t-elif="state.error"><t t-out="state.labels.error"/></div>
+
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #f59e0b;cursor:pointer;" t-on-click="() => this.openInstallationsNext7()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.installations7"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.installations_7d_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.visitsWord"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #ef4444;cursor:pointer;" t-on-click="() => this.openCorrectiveOpen()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.correctiveOpen"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.corrective_open_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.visitsWord"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #10b981;cursor:pointer;" t-on-click="() => this.openBoxesInStorage()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.boxesStorage"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.boxes_in_storage_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.boxesWord"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #0ea5e9;cursor:pointer;" t-on-click="() => this.openBoxesAtCustomer()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.boxesCustomer"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.boxes_at_customer_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.boxesWord"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #6366f1;cursor:pointer;" t-on-click="() => this.openRenewals60()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.renewals60"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.renewals_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.contractsWord"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm" style="border-left:4px solid #8b5cf6;cursor:pointer;" t-on-click="() => this.openDraftInvoices()">
+                            <div class="text-muted small text-uppercase"><t t-out="state.labels.draftInvoices"/></div>
+                            <div class="fw-bold" style="font-size:1.9rem;line-height:1.1;"><t t-out="state.data.draft_invoices_label"/></div>
+                            <div class="small text-muted"><t t-out="state.labels.draftAmount"/> : <t t-out="state.data.draft_amount_label"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+                    <span class="text-muted small text-uppercase"><t t-out="state.labels.contractsByState"/></span>
+                    <t t-foreach="state.data.state_lines" t-as="st" t-key="st.key">
+                        <span class="badge text-bg-light border"><t t-out="st.label"/> : <t t-out="st.count_label"/></span>
+                    </t>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm">
+                            <h5><t t-out="state.labels.upcomingInstallations"/></h5>
+                            <p class="text-muted small" t-if="!state.data.has_installations"><t t-out="state.labels.noneInstallations"/></p>
+                            <t t-foreach="state.data.installation_lines" t-as="item" t-key="item.key">
+                                <div class="border-top py-2" style="cursor:pointer;" t-on-click="() => this.openVisit(item.visit_id)">
+                                    <div class="fw-bold"><t t-out="item.title"/></div>
+                                    <div class="small text-muted"><t t-out="item.subtitle"/></div>
+                                    <div class="small"><t t-out="item.meta"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm">
+                            <h5><t t-out="state.labels.openCorrectives"/></h5>
+                            <p class="text-muted small" t-if="!state.data.has_correctives"><t t-out="state.labels.noneCorrectives"/></p>
+                            <t t-foreach="state.data.corrective_lines" t-as="item" t-key="item.key">
+                                <div class="border-top py-2" style="cursor:pointer;" t-on-click="() => this.openVisit(item.visit_id)">
+                                    <div class="fw-bold"><t t-out="item.title"/></div>
+                                    <div class="small text-muted"><t t-out="item.subtitle"/></div>
+                                    <div class="small"><t t-out="item.meta"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm">
+                            <h5><t t-out="state.labels.renewalsTitle"/></h5>
+                            <p class="text-muted small" t-if="!state.data.has_renewals"><t t-out="state.labels.noneRenewals"/></p>
+                            <t t-foreach="state.data.renewal_lines" t-as="item" t-key="item.key">
+                                <div class="border-top py-2" style="cursor:pointer;" t-on-click="() => this.openContract(item.contract_id)">
+                                    <div class="fw-bold"><t t-out="item.title"/></div>
+                                    <div class="small text-muted"><t t-out="item.subtitle"/></div>
+                                    <div class="small"><t t-out="item.meta"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="bg-white rounded-3 p-3 h-100 shadow-sm">
+                            <h5><t t-out="state.labels.boxesByPartner"/></h5>
+                            <p class="text-muted small" t-if="!state.data.has_partner_boxes"><t t-out="state.labels.noneBoxes"/></p>
+                            <t t-foreach="state.data.partner_box_lines" t-as="item" t-key="item.key">
+                                <div class="border-top py-2" style="cursor:pointer;" t-on-click="() => this.openPartnerBoxes(item.partner_id)">
+                                    <div class="fw-bold"><t t-out="item.title"/></div>
+                                    <div class="small"><t t-out="item.meta"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Amelia Hart</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900801</field>
+            <field name="email">amelia.hart-pool@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Daniel Okafor</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900802</field>
+            <field name="email">daniel.okafor-pool@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Sofia Martin</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900803</field>
+            <field name="email">sofia.martin-pool@example.com</field>
+        </record>
+
+        <record id="project_demo_progress" model="pool.project">
+            <field name="project_title">Hart garden pool</field>
+            <field name="customer_id" ref="partner_demo_1"/>
+            <field name="site_address">14 Willow Street, garden rear</field>
+            <field name="pool_type">in_ground</field>
+            <field name="length_m">10.0</field>
+            <field name="width_m">4.5</field>
+            <field name="depth_avg_m">1.35</field>
+            <field name="heated">True</field>
+            <field name="salt_system">True</field>
+            <field name="state">in_progress</field>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=10)).date()"/>
+            <field name="handover_planned" eval="(datetime.now() + timedelta(days=20)).date()"/>
+            <field name="warranty_months">24</field>
+            <field name="notes">Access through side gate, crane needed for shell equipment delivery.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'structure', 'description': 'Concrete shell, steel and excavation', 'quantity': 1.0, 'price_unit': 18000.0}),
+                (0, 0, {'line_type': 'tiling', 'description': 'Waterproofing and mosaic tiling', 'quantity': 1.0, 'price_unit': 6500.0}),
+                (0, 0, {'line_type': 'equipment', 'description': 'Pump, sand filter, salt chlorinator and heat pump', 'quantity': 1.0, 'price_unit': 4200.0}),
+                (0, 0, {'line_type': 'decking', 'description': 'Terrace decking around pool', 'quantity': 45.0, 'price_unit': 85.0}),
+            ]"/>
+            <field name="stage_ids" eval="[
+                (0, 0, {'name': 'Site survey and excavation', 'sequence': 10, 'done': True, 'done_date': (datetime.now() - timedelta(days=10)).date()}),
+                (0, 0, {'name': 'Structure, steel and concrete shell', 'sequence': 20, 'done': True, 'done_date': (datetime.now() - timedelta(days=4)).date()}),
+                (0, 0, {'name': 'Plumbing and electrics', 'sequence': 30, 'done': True, 'done_date': (datetime.now() - timedelta(days=2)).date()}),
+                (0, 0, {'name': 'Waterproofing and tiling', 'sequence': 40, 'done': True, 'done_date': (datetime.now() - timedelta(days=1)).date()}),
+                (0, 0, {'name': 'Equipment installation (pump, filter, heating)', 'sequence': 50, 'done': False}),
+                (0, 0, {'name': 'Decking and surroundings', 'sequence': 60, 'done': False}),
+                (0, 0, {'name': 'Filling, balancing and commissioning', 'sequence': 70, 'done': False}),
+            ]"/>
+            <field name="milestone_ids" eval="[
+                (0, 0, {'label': 'Deposit on signature', 'due_date': (datetime.now() - timedelta(days=12)).date(), 'amount': 9757.5, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=12)).date()}),
+                (0, 0, {'label': 'Structure complete', 'due_date': (datetime.now() + timedelta(days=5)).date(), 'amount': 13010.0}),
+                (0, 0, {'label': 'Handover balance', 'due_date': (datetime.now() + timedelta(days=20)).date(), 'amount': 9757.5}),
+            ]"/>
+        </record>
+
+        <record id="pool_demo_done" model="pool.pool">
+            <field name="name">Okafor family pool</field>
+            <field name="customer_id" ref="partner_demo_2"/>
+            <field name="site_address">8 Birch Close</field>
+            <field name="pool_type">in_ground</field>
+            <field name="volume_m3">39.2</field>
+            <field name="heating_system">Air-source heat pump</field>
+            <field name="treatment_system">Salt chlorinator</field>
+            <field name="commissioning_date" eval="(datetime.now() - timedelta(days=30)).date()"/>
+            <field name="warranty_expiry" eval="(datetime.now() + timedelta(days=700)).date()"/>
+            <field name="maintenance_plan">monthly</field>
+            <field name="next_service_due" eval="(datetime.now() + timedelta(days=15)).date()"/>
+        </record>
+
+        <record id="project_demo_done" model="pool.project">
+            <field name="project_title">Okafor family pool</field>
+            <field name="customer_id" ref="partner_demo_2"/>
+            <field name="site_address">8 Birch Close</field>
+            <field name="pool_type">in_ground</field>
+            <field name="length_m">8.0</field>
+            <field name="width_m">3.5</field>
+            <field name="depth_avg_m">1.4</field>
+            <field name="heated">True</field>
+            <field name="salt_system">True</field>
+            <field name="state">handed_over</field>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=65)).date()"/>
+            <field name="handover_planned" eval="(datetime.now() - timedelta(days=30)).date()"/>
+            <field name="warranty_months">24</field>
+            <field name="warranty_expiry" eval="(datetime.now() + timedelta(days=700)).date()"/>
+            <field name="commissioning_date" eval="(datetime.now() - timedelta(days=30)).date()"/>
+            <field name="ph_level">7.2</field>
+            <field name="chlorine_level">1.5</field>
+            <field name="alkalinity">100.0</field>
+            <field name="pool_id" ref="pool_demo_done"/>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'structure', 'description': 'Concrete shell and excavation', 'quantity': 1.0, 'price_unit': 14500.0}),
+                (0, 0, {'line_type': 'tiling', 'description': 'Waterproofing and tiling', 'quantity': 1.0, 'price_unit': 5200.0}),
+                (0, 0, {'line_type': 'equipment', 'description': 'Pump, filter, salt system and heat pump', 'quantity': 1.0, 'price_unit': 4800.0}),
+            ]"/>
+            <field name="stage_ids" eval="[
+                (0, 0, {'name': 'Site survey and excavation', 'sequence': 10, 'done': True, 'done_date': (datetime.now() - timedelta(days=60)).date()}),
+                (0, 0, {'name': 'Structure, steel and concrete shell', 'sequence': 20, 'done': True, 'done_date': (datetime.now() - timedelta(days=50)).date()}),
+                (0, 0, {'name': 'Plumbing and electrics', 'sequence': 30, 'done': True, 'done_date': (datetime.now() - timedelta(days=45)).date()}),
+                (0, 0, {'name': 'Waterproofing and tiling', 'sequence': 40, 'done': True, 'done_date': (datetime.now() - timedelta(days=40)).date()}),
+                (0, 0, {'name': 'Equipment installation (pump, filter, heating)', 'sequence': 50, 'done': True, 'done_date': (datetime.now() - timedelta(days=35)).date()}),
+                (0, 0, {'name': 'Decking and surroundings', 'sequence': 60, 'done': True, 'done_date': (datetime.now() - timedelta(days=32)).date()}),
+                (0, 0, {'name': 'Filling, balancing and commissioning', 'sequence': 70, 'done': True, 'done_date': (datetime.now() - timedelta(days=30)).date()}),
+            ]"/>
+            <field name="milestone_ids" eval="[
+                (0, 0, {'label': 'Deposit on signature', 'due_date': (datetime.now() - timedelta(days=65)).date(), 'amount': 7350.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=65)).date()}),
+                (0, 0, {'label': 'Structure complete', 'due_date': (datetime.now() - timedelta(days=50)).date(), 'amount': 9800.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=50)).date()}),
+                (0, 0, {'label': 'Handover balance', 'due_date': (datetime.now() - timedelta(days=30)).date(), 'amount': 7350.0, 'paid': True, 'paid_date': (datetime.now() - timedelta(days=30)).date()}),
+            ]"/>
+        </record>
+
+        <record id="project_demo_quote" model="pool.project">
+            <field name="project_title">Martin fiberglass pool</field>
+            <field name="customer_id" ref="partner_demo_3"/>
+            <field name="site_address">22 Lakeside Avenue</field>
+            <field name="pool_type">fiberglass</field>
+            <field name="length_m">7.0</field>
+            <field name="width_m">3.0</field>
+            <field name="depth_avg_m">1.3</field>
+            <field name="heated">False</field>
+            <field name="salt_system">False</field>
+            <field name="state">draft</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=30)).date()"/>
+            <field name="handover_planned" eval="(datetime.now() + timedelta(days=55)).date()"/>
+            <field name="warranty_months">24</field>
+            <field name="notes">Awaiting client signature on the quote.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'line_type': 'structure', 'description': 'Fiberglass shell supply and installation', 'quantity': 1.0, 'price_unit': 14500.0}),
+                (0, 0, {'line_type': 'equipment', 'description': 'Pump, filter and LED lighting kit', 'quantity': 1.0, 'price_unit': 3100.0}),
+                (0, 0, {'line_type': 'decking', 'description': 'Basic terrace surround', 'quantity': 30.0, 'price_unit': 70.0}),
+            ]"/>
+        </record>
+    </data>
+</odoo>

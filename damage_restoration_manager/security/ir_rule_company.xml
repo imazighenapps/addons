@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_restoration_job_company" model="ir.rule">
+        <field name="name">Restauration — dossiers : multi-société</field>
+        <field name="model_id" ref="model_restoration_job"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_restoration_visit_company" model="ir.rule">
+        <field name="name">Restauration — visites : multi-société</field>
+        <field name="model_id" ref="model_restoration_visit"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_restoration_equipment_company" model="ir.rule">
+        <field name="name">Restauration — matériel : multi-société</field>
+        <field name="model_id" ref="model_restoration_equipment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_restoration_placement_company" model="ir.rule">
+        <field name="name">Restauration — placements : multi-société</field>
+        <field name="model_id" ref="model_restoration_placement"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_restoration_reading_company" model="ir.rule">
+        <field name="name">Restauration — relevés : multi-société</field>
+        <field name="model_id" ref="model_restoration_reading"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_restoration_job_line_company" model="ir.rule">
+        <field name="name">Restauration — lignes : multi-société</field>
+        <field name="model_id" ref="model_restoration_job_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_subcontractor_expiry_alerts" model="ir.cron">
+        <field name="name">Refresh attestation states and send expiry alerts</field>
+        <field name="model_id" ref="model_subcontractor_attestation"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_refresh_states()
+model.action_send_expiry_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+</odoo>

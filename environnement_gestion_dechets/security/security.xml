@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_environnement_gestion_dechets_stream_company" model="ir.rule">
+      <field name="name">Waste Stream multi-company</field>
+      <field name="model_id" ref="model_environnement_gestion_dechets_stream"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_environnement_gestion_dechets_pickup_company" model="ir.rule">
+      <field name="name">Waste Pickup multi-company</field>
+      <field name="model_id" ref="model_environnement_gestion_dechets_pickup"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_environnement_gestion_dechets_indicator_company" model="ir.rule">
+      <field name="name">Waste Indicator multi-company</field>
+      <field name="model_id" ref="model_environnement_gestion_dechets_indicator"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

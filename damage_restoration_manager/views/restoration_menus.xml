@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_restoration_root" name="Damage Restoration" sequence="85"
+        web_icon="damage_restoration_manager,static/description/icon.png"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_dashboard" name="Tableau de bord" parent="menu_restoration_root"
+        action="action_restoration_dashboard_client" sequence="1"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_job" name="Dossiers sinistre" parent="menu_restoration_root"
+        action="action_restoration_job" sequence="10"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_visit" name="Visites" parent="menu_restoration_root"
+        action="action_restoration_visit" sequence="20"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_equipment" name="Matériel" parent="menu_restoration_root"
+        action="action_restoration_equipment" sequence="30"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_placement" name="Placements" parent="menu_restoration_root"
+        action="action_restoration_placement" sequence="40"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_reading" name="Relevés" parent="menu_restoration_root"
+        action="action_restoration_reading" sequence="50"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+    <menuitem id="menu_restoration_job_line" name="Lignes facturables" parent="menu_restoration_root"
+        action="action_restoration_job_line" sequence="60"
+        groups="damage_restoration_manager.group_restoration_user"/>
+
+</odoo>

@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_reseaux_de_chaleur_substation_list" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_substation.list</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="arch" type="xml">
+      <tree string="Heat Substation">
+        <field name="name"/>
+        <field name="substation_name"/>
+        <field name="site"/>
+        <field name="network_type"/>
+        <field name="supply_temp_c"/>
+        <field name="return_temp_c"/>
+        <field name="contract_power_kw"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_substation_form" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_substation.form</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="arch" type="xml">
+      <form string="Heat Substation">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'offline')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="substation_name"/>
+            <field name="site"/>
+            <field name="network_type"/>
+            <field name="supply_temp_c"/>
+            </group>
+            <group>
+            <field name="return_temp_c"/>
+            <field name="contract_power_kw"/>
+            <field name="meter_id"/>
+            <field name="commissioning_date"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_substation_search" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_substation.search</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="arch" type="xml">
+      <search string="Heat Substation">
+        <field name="name"/>
+        <field name="substation_name"/>
+        <field name="site"/>
+        <field name="network_type"/>
+        <field name="meter_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_service" string="In Service" domain="[('state', '=', 'in_service')]"/>
+        <filter name="state_maintenance" string="Maintenance" domain="[('state', '=', 'maintenance')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_network_type" string="Network Type" context="{'group_by': 'network_type'}"/>
+        <filter name="group_by_commissioning_date" string="Commissioning Date" context="{'group_by': 'commissioning_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_reseaux_de_chaleur_substation_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_substation.kanban</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="network_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="network_type"/>
+        <field name="supply_temp_c"/>
+        <field name="return_temp_c"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Network Type:</span> <field name="network_type"/></div>
+              <div><span class="text-muted">Supply Temperature (C):</span> <field name="supply_temp_c"/></div>
+              <div><span class="text-muted">Return Temperature (C):</span> <field name="return_temp_c"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_substation_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_substation.graph</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="arch" type="xml">
+      <graph string="Heat Substation" type="bar">
+        <field name="network_type"/>
+        <field name="supply_temp_c" type="measure"/>
+        <field name="return_temp_c" type="measure"/>
+        <field name="contract_power_kw" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_substation_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_substation.pivot</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="arch" type="xml">
+      <pivot string="Heat Substation">
+        <field name="network_type" type="row"/>
+        <field name="supply_temp_c" type="measure"/>
+        <field name="return_temp_c" type="measure"/>
+        <field name="contract_power_kw" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_reseaux_de_chaleur_substation" model="ir.actions.act_window">
+    <field name="name">Heat Substation</field>
+    <field name="res_model">energie_gestion_reseaux_de_chaleur_substation</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_reading_list" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_reading.list</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="arch" type="xml">
+      <tree string="Heat Energy Reading">
+        <field name="name"/>
+        <field name="substation_id"/>
+        <field name="reading_date"/>
+        <field name="energy_delivered_mwh"/>
+        <field name="energy_billed_mwh"/>
+        <field name="loss_mwh"/>
+        <field name="loss_pct"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_reading_form" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_reading.form</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="arch" type="xml">
+      <form string="Heat Energy Reading">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'validated')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="substation_id"/>
+            <field name="reading_date"/>
+            <field name="energy_delivered_mwh"/>
+            </group>
+            <group>
+            <field name="energy_billed_mwh"/>
+            <field name="loss_mwh"/>
+            <field name="loss_pct"/>
+            <field name="flow_m3"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_reading_search" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_reading.search</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="arch" type="xml">
+      <search string="Heat Energy Reading">
+        <field name="name"/>
+        <field name="substation_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_substation_id" string="Substation" context="{'group_by': 'substation_id'}"/>
+        <filter name="group_by_reading_date" string="Reading Date" context="{'group_by': 'reading_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_reseaux_de_chaleur_reading_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_reading.kanban</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="substation_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="substation_id"/>
+        <field name="energy_delivered_mwh"/>
+        <field name="energy_billed_mwh"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Substation:</span> <field name="substation_id"/></div>
+              <div><span class="text-muted">Energy Delivered (MWh):</span> <field name="energy_delivered_mwh"/></div>
+              <div><span class="text-muted">Energy Billed (MWh):</span> <field name="energy_billed_mwh"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_reading_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_reading.graph</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="arch" type="xml">
+      <graph string="Heat Energy Reading" type="bar">
+        <field name="substation_id"/>
+        <field name="energy_delivered_mwh" type="measure"/>
+        <field name="energy_billed_mwh" type="measure"/>
+        <field name="loss_pct" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_reading_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_reading.pivot</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="arch" type="xml">
+      <pivot string="Heat Energy Reading">
+        <field name="substation_id" type="row"/>
+        <field name="energy_delivered_mwh" type="measure"/>
+        <field name="energy_billed_mwh" type="measure"/>
+        <field name="loss_pct" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_reseaux_de_chaleur_reading" model="ir.actions.act_window">
+    <field name="name">Heat Energy Reading</field>
+    <field name="res_model">energie_gestion_reseaux_de_chaleur_reading</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_incident_list" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_incident.list</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="arch" type="xml">
+      <tree string="Network Incident">
+        <field name="name"/>
+        <field name="substation_id"/>
+        <field name="incident_date"/>
+        <field name="incident_type"/>
+        <field name="severity"/>
+        <field name="duration_hours"/>
+        <field name="resolved_date"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_incident_form" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_incident.form</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="arch" type="xml">
+      <form string="Network Incident">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('resolved', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'resolved')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="substation_id"/>
+            <field name="incident_date"/>
+            <field name="incident_type"/>
+            </group>
+            <group>
+            <field name="severity"/>
+            <field name="duration_hours"/>
+            <field name="resolved_date"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Root Cause">
+              <field name="root_cause"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_incident_search" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_incident.search</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="arch" type="xml">
+      <search string="Network Incident">
+        <field name="name"/>
+        <field name="substation_id"/>
+        <field name="incident_type"/>
+        <field name="severity"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_open" string="Open" domain="[('state', '=', 'open')]"/>
+        <filter name="state_resolved" string="Resolved" domain="[('state', '=', 'resolved')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_incident_type" string="Incident Type" context="{'group_by': 'incident_type'}"/>
+        <filter name="group_by_incident_date" string="Incident Date" context="{'group_by': 'incident_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_reseaux_de_chaleur_incident_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_incident.kanban</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="incident_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="incident_type"/>
+        <field name="duration_hours"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Incident Type:</span> <field name="incident_type"/></div>
+              <div><span class="text-muted">Duration (hours):</span> <field name="duration_hours"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_incident_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_incident.graph</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="arch" type="xml">
+      <graph string="Network Incident" type="bar">
+        <field name="incident_type"/>
+        <field name="duration_hours" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_reseaux_de_chaleur_incident_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_reseaux_de_chaleur_incident.pivot</field>
+    <field name="model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="arch" type="xml">
+      <pivot string="Network Incident">
+        <field name="incident_type" type="row"/>
+        <field name="duration_hours" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_reseaux_de_chaleur_incident" model="ir.actions.act_window">
+    <field name="name">Network Incident</field>
+    <field name="res_model">energie_gestion_reseaux_de_chaleur_incident</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_energie_gestion_reseaux_de_chaleur_1" name="Heat Networks" sequence="10"/>
+  <menuitem id="menu_energie_gestion_reseaux_de_chaleur_2" name="Substations" parent="menu_energie_gestion_reseaux_de_chaleur_1" action="action_energie_gestion_reseaux_de_chaleur_substation" sequence="10"/>
+  <menuitem id="menu_energie_gestion_reseaux_de_chaleur_3" name="Readings" parent="menu_energie_gestion_reseaux_de_chaleur_1" action="action_energie_gestion_reseaux_de_chaleur_reading" sequence="20"/>
+  <menuitem id="menu_energie_gestion_reseaux_de_chaleur_4" name="Incidents" parent="menu_energie_gestion_reseaux_de_chaleur_1" action="action_energie_gestion_reseaux_de_chaleur_incident" sequence="30"/>
+</odoo>

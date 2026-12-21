@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="clinic.Dashboard">
+        <div class="o_clinic_dashboard p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0"><t t-esc="state.labels.title"/> <small class="text-muted" t-esc="state.date"/></h2>
+                <button class="btn btn-secondary" t-on-click="() => this._load()"><t t-esc="state.labels.refresh"/></button>
+            </div>
+            <t t-if="state.loading">
+                <p class="text-muted"><t t-esc="state.labels.loading"/></p>
+            </t>
+            <div class="row mb-3">
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.today_count || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.today"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.waiting_count || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.waiting_now"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.completed_today || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.completed"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.next_7_days || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.next7"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.patients_total || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.patients"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.vaccinations_due || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.vaccinations"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.no_show_month || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.no_shows"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.stats.low_stock_count || 0"/>
+                        <div class="text-muted small"><t t-esc="state.labels.low_stock"/></div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-5 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.revenue_week"/></div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-end gap-2" style="height:130px;">
+                                <div t-foreach="state.revenue_week" t-as="day" t-key="day.date" class="flex-grow-1 text-center">
+                                    <div class="bg-primary rounded-top w-100" t-att-style="'height:' + Math.max(4, 110 * day.amount / state.revenue_max) + 'px'" t-att-title="day.amount"/>
+                                    <div class="small text-muted mt-1" t-esc="day.label"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-7 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.per_doctor"/></div>
+                        <div class="card-body p-2">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr t-foreach="state.per_doctor" t-as="doc" t-key="doc.doctor">
+                                        <td><t t-esc="doc.doctor"/></td>
+                                        <td class="text-end"><t t-esc="doc.done"/> / <t t-esc="doc.count"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.waiting_room"/></div>
+                        <div class="card-body p-2">
+                            <t t-if="!state.waiting.length">
+                                <p class="text-muted mb-0"><t t-esc="state.labels.no_waiting"/></p>
+                            </t>
+                            <table class="table table-sm mb-0" t-if="state.waiting.length">
+                                <tbody>
+                                    <tr t-foreach="state.waiting" t-as="appt" t-key="appt.id">
+                                        <td><t t-esc="appt.time"/></td>
+                                        <td><t t-esc="appt.patient"/> <span class="badge text-bg-danger ms-1" t-if="appt.allergies"><t t-esc="state.labels.allergy"/></span></td>
+                                        <td><span class="badge text-bg-warning" t-esc="appt.status"/></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-primary" t-if="appt.status == 'arrived'" t-on-click="() => this.startConsultation(appt.id)"><t t-esc="state.labels.start"/></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-7 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.todays"/></div>
+                        <div class="card-body p-2">
+                            <t t-if="!state.today.length">
+                                <p class="text-muted mb-0"><t t-esc="state.labels.no_today"/></p>
+                            </t>
+                            <table class="table table-hover table-sm mb-0" t-if="state.today.length">
+                                <thead><tr>
+                                    <th><t t-esc="state.labels.time"/></th><th><t t-esc="state.labels.patient"/></th><th><t t-esc="state.labels.doctor"/></th><th><t t-esc="state.labels.reason"/></th><th><t t-esc="state.labels.status"/></th><th></th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="state.today" t-as="appt" t-key="appt.id">
+                                        <td><t t-esc="appt.time"/></td>
+                                        <td><t t-esc="appt.patient"/> <span class="badge text-bg-danger ms-1" t-if="appt.allergies"><t t-esc="state.labels.allergy"/></span></td>
+                                        <td><t t-esc="appt.doctor"/></td>
+                                        <td><t t-esc="appt.reason"/></td>
+                                        <td><span class="badge text-bg-secondary" t-esc="appt.status"/></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-primary me-1" t-if="appt.status == 'scheduled'" t-on-click="() => this.checkIn(appt.id)"><t t-esc="state.labels.check_in"/></button>
+                                            <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.openAppointment(appt.id)"><t t-esc="state.labels.open"/></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.followups_due"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.followups_due.length"><t t-esc="state.labels.nothing"/></p>
+                            <table class="table table-sm mb-0" t-if="state.followups_due.length"><tbody>
+                                <tr t-foreach="state.followups_due" t-as="fu" t-key="fu.id">
+                                    <td><t t-esc="fu.date"/><br/><small><t t-esc="fu.patient"/></small></td>
+                                    <td class="text-end"><button class="btn btn-sm btn-primary" t-on-click="() => this.bookFollowup(fu.id)"><t t-esc="state.labels.book"/></button></td>
+                                </tr>
+                            </tbody></table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.pending_exams"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.pending_exams.length"><t t-esc="state.labels.nothing"/></p>
+                            <table class="table table-sm mb-0" t-if="state.pending_exams.length"><tbody>
+                                <tr t-foreach="state.pending_exams" t-as="ex" t-key="ex.id">
+                                    <td><t t-esc="ex.label"/><br/><small><t t-esc="ex.patient"/></small></td>
+                                    <td class="text-end"><button class="btn btn-sm btn-outline-primary" t-on-click="() => this.openRecord('clinic.exam', ex.id)"><t t-esc="state.labels.open"/></button></td>
+                                </tr>
+                            </tbody></table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.vaccinations_due"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.vaccinations_due_list.length"><t t-esc="state.labels.nothing"/></p>
+                            <table class="table table-sm mb-0" t-if="state.vaccinations_due_list.length"><tbody>
+                                <tr t-foreach="state.vaccinations_due_list" t-as="vac" t-key="vac.id">
+                                    <td><t t-esc="vac.vaccine"/><br/><small><t t-esc="vac.patient"/> - <t t-esc="vac.due"/></small></td>
+                                    <td class="text-end"><button class="btn btn-sm btn-outline-primary" t-on-click="() => this.openRecord('clinic.patient', vac.patient_id)"><t t-esc="state.labels.open"/></button></td>
+                                </tr>
+                            </tbody></table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.low_stock"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.low_stock.length"><t t-esc="state.labels.nothing"/></p>
+                            <table class="table table-sm mb-0" t-if="state.low_stock.length"><tbody>
+                                <tr t-foreach="state.low_stock" t-as="prod" t-key="prod.id">
+                                    <td><t t-esc="prod.name"/></td>
+                                    <td class="text-end"><t t-esc="prod.qty"/> / <t t-esc="prod.min"/></td>
+                                </tr>
+                            </tbody></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-muted small mb-0">
+                <t t-esc="state.labels.revenue"/>: <t t-esc="state.stats.revenue_today || 0"/>
+                &#8212; <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openPatientList()"><t t-esc="state.labels.open_patients"/></button>
+            </p>
+        </div>
+    </t>
+</templates>

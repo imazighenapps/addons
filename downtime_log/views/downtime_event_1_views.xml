@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_downtime_event_list" model="ir.ui.view">
+        <field name="name">downtime.event.list</field>
+        <field name="model">downtime.event</field>
+        <field name="arch" type="xml">
+            <tree string="Stop Events" decoration-muted="state == 'closed'" decoration-warning="state == 'confirmed'" decoration-info="state == 'analyzed'">
+                <field name="start_at"/>
+                <field name="name"/>
+                <field name="machine_id"/>
+                <field name="workcenter_id"/>
+                <field name="production_id"/>
+                <field name="category_id"/>
+                <field name="cause_id"/>
+                <field name="duration_minutes"/>
+                <field name="loss_quantity"/>
+                <field name="loss_cost"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_downtime_event_form" model="ir.ui.view">
+        <field name="name">downtime.event.form</field>
+        <field name="model">downtime.event</field>
+        <field name="arch" type="xml">
+            <form string="Stop Event">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_analyze" type="object" string="Analyze" class="btn-primary" invisible="state not in ('confirmed','closed')"/>
+                    <button name="action_close" type="object" string="Close" attrs="{'invisible': [('state', '=', 'closed')]}"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state not in ('confirmed','analyzed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,analyzed,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" attrs="{'readonly': [('1', '=', True)]}"/></h1></div>
+                    <group>
+                        <group string="Stop">
+                            <field name="machine_id"/>
+                            <field name="equipment_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="production_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="start_at"/>
+                            <field name="end_at"/>
+                            <field name="duration_minutes" attrs="{'readonly': [('1', '=', True)]}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Cause &amp; Impact">
+                            <field name="category_id"/>
+                            <field name="cause_id"/>
+                            <field name="reason"/>
+                            <field name="loss_rule_id"/>
+                            <field name="loss_quantity" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="loss_cost" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="currency_id" attrs="{'invisible': [('1', '=', True)]}"/>
+                        </group>
+                        <group string="Analysis">
+                            <field name="impact_note"/>
+                            <field name="analysis_note"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_downtime_event_search" model="ir.ui.view">
+        <field name="name">downtime.event.search</field>
+        <field name="model">downtime.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="machine_id"/>
+                <field name="cause_id"/>
+                <field name="category_id"/>
+                <field name="workcenter_id"/>
+                <field name="production_id"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="analyzed" string="Analyzed" domain="[('state','=','analyzed')]"/>
+                <filter name="closed" string="Closed" domain="[('state','=','closed')]"/>
+                <separator/>
+                <filter name="group_machine" string="Machine" context="{'group_by':'machine_id'}"/>
+                <filter name="group_category" string="Category" context="{'group_by':'category_id'}"/>
+                <filter name="group_cause" string="Cause" context="{'group_by':'cause_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_downtime_event_pivot" model="ir.ui.view">
+        <field name="name">downtime.event.pivot</field>
+        <field name="model">downtime.event</field>
+        <field name="arch" type="xml">
+            <pivot string="Downtime Loss Intelligence">
+                <field name="machine_id" type="row"/>
+                <field name="category_id" type="col"/>
+                <field name="duration_minutes" type="measure"/>
+                <field name="loss_quantity" type="measure"/>
+                <field name="loss_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_downtime_event_graph" model="ir.ui.view">
+        <field name="name">downtime.event.graph</field>
+        <field name="model">downtime.event</field>
+        <field name="arch" type="xml">
+            <graph string="Downtime Loss Intelligence" type="bar">
+                <field name="start_at" interval="day"/>
+                <field name="duration_minutes" type="measure"/>
+                <field name="loss_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_downtime_event" model="ir.actions.act_window">
+        <field name="name">Stop Events</field>
+        <field name="res_model">downtime.event</field>
+        <field name="view_mode">tree,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_downtime_event_search"/>
+    </record>
+</odoo>

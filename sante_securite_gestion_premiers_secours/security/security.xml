@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_sante_securite_gestion_premiers_secours_rescuer_company" model="ir.rule">
+      <field name="name">First Aider multi-company</field>
+      <field name="model_id" ref="model_sante_securite_gestion_premiers_secours_rescuer"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_sante_securite_gestion_premiers_secours_kit_company" model="ir.rule">
+      <field name="name">First Aid Kit multi-company</field>
+      <field name="model_id" ref="model_sante_securite_gestion_premiers_secours_kit"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

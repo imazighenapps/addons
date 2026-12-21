@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_maintenance_gestion_pieces_de_rechange_part_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_part.list</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="arch" type="xml">
+      <tree string="Spare Part">
+        <field name="name"/>
+        <field name="part_name"/>
+        <field name="part_number"/>
+        <field name="equipment_name"/>
+        <field name="location"/>
+        <field name="stock_qty"/>
+        <field name="min_qty"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_part_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_part.form</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="arch" type="xml">
+      <form string="Spare Part">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'obsolete')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="part_name"/>
+            <field name="part_number"/>
+            <field name="equipment_name"/>
+            <field name="location"/>
+            </group>
+            <group>
+            <field name="stock_qty"/>
+            <field name="min_qty"/>
+            <field name="reorder_needed"/>
+            <field name="lead_time_days"/>
+            <field name="unit_cost"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_part_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_part.search</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="arch" type="xml">
+      <search string="Spare Part">
+        <field name="name"/>
+        <field name="part_name"/>
+        <field name="part_number"/>
+        <field name="equipment_name"/>
+        <field name="location"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_obsolete" string="Obsolete" domain="[('state', '=', 'obsolete')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_pieces_de_rechange_part_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_part.kanban</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="company_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="unit_cost"/>
+        <field name="stock_qty"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Company:</span> <field name="company_id"/></div>
+              <div><span class="text-muted">Unit Cost:</span> <field name="unit_cost"/></div>
+              <div><span class="text-muted">Stock Quantity:</span> <field name="stock_qty"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_part_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_part.graph</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="arch" type="xml">
+      <graph string="Spare Part" type="bar">
+        <field name="company_id"/>
+        <field name="unit_cost" type="measure"/>
+        <field name="stock_qty" type="measure"/>
+        <field name="min_qty" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_part_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_part.pivot</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="arch" type="xml">
+      <pivot string="Spare Part">
+        <field name="company_id" type="row"/>
+        <field name="unit_cost" type="measure"/>
+        <field name="stock_qty" type="measure"/>
+        <field name="min_qty" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_pieces_de_rechange_part" model="ir.actions.act_window">
+    <field name="name">Spare Part</field>
+    <field name="res_model">maintenance_gestion_pieces_de_rechange_part</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_movement_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_movement.list</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="arch" type="xml">
+      <tree string="Stock Movement">
+        <field name="name"/>
+        <field name="part_id"/>
+        <field name="movement_date"/>
+        <field name="movement_type"/>
+        <field name="quantity"/>
+        <field name="reason"/>
+        <field name="technician_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_movement_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_movement.form</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="arch" type="xml">
+      <form string="Stock Movement">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="part_id"/>
+            <field name="movement_date"/>
+            <field name="movement_type"/>
+            </group>
+            <group>
+            <field name="quantity"/>
+            <field name="reason"/>
+            <field name="technician_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_movement_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_movement.search</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="arch" type="xml">
+      <search string="Stock Movement">
+        <field name="name"/>
+        <field name="part_id"/>
+        <field name="movement_type"/>
+        <field name="reason"/>
+        <field name="technician_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="state_cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_movement_type" string="Movement Type" context="{'group_by': 'movement_type'}"/>
+        <filter name="group_by_movement_date" string="Movement Date" context="{'group_by': 'movement_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_pieces_de_rechange_movement_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_movement.kanban</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="movement_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="movement_type"/>
+        <field name="quantity"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Movement Type:</span> <field name="movement_type"/></div>
+              <div><span class="text-muted">Quantity:</span> <field name="quantity"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_movement_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_movement.graph</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="arch" type="xml">
+      <graph string="Stock Movement" type="bar">
+        <field name="movement_type"/>
+        <field name="quantity" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_pieces_de_rechange_movement_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_pieces_de_rechange_movement.pivot</field>
+    <field name="model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="arch" type="xml">
+      <pivot string="Stock Movement">
+        <field name="movement_type" type="row"/>
+        <field name="quantity" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_pieces_de_rechange_movement" model="ir.actions.act_window">
+    <field name="name">Stock Movement</field>
+    <field name="res_model">maintenance_gestion_pieces_de_rechange_movement</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_maintenance_gestion_pieces_de_rechange_1" name="Spare Parts" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_pieces_de_rechange_2" name="Parts" parent="menu_maintenance_gestion_pieces_de_rechange_1" action="action_maintenance_gestion_pieces_de_rechange_part" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_pieces_de_rechange_3" name="Movements" parent="menu_maintenance_gestion_pieces_de_rechange_1" action="action_maintenance_gestion_pieces_de_rechange_movement" sequence="20"/>
+</odoo>

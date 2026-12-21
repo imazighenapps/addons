@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_exhibition_stand_company" model="ir.rule">
+        <field name="name">Exhibition — stands : multi-société</field>
+        <field name="model_id" ref="model_exhibition_stand"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_stand_element_company" model="ir.rule">
+        <field name="name">Exhibition — éléments : multi-société</field>
+        <field name="model_id" ref="model_exhibition_stand_element"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_packing_case_company" model="ir.rule">
+        <field name="name">Exhibition — caisses : multi-société</field>
+        <field name="model_id" ref="model_exhibition_packing_case"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_packing_line_company" model="ir.rule">
+        <field name="name">Exhibition — lignes de colisage : multi-société</field>
+        <field name="model_id" ref="model_exhibition_packing_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_show_company" model="ir.rule">
+        <field name="name">Exhibition — salons : multi-société</field>
+        <field name="model_id" ref="model_exhibition_show"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_deployment_company" model="ir.rule">
+        <field name="name">Exhibition — déploiements : multi-société</field>
+        <field name="model_id" ref="model_exhibition_deployment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_checklist_line_company" model="ir.rule">
+        <field name="name">Exhibition — checklist : multi-société</field>
+        <field name="model_id" ref="model_exhibition_deployment_checklist_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_damage_line_company" model="ir.rule">
+        <field name="name">Exhibition — avaries : multi-société</field>
+        <field name="model_id" ref="model_exhibition_deployment_damage_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_exhibition_service_line_company" model="ir.rule">
+        <field name="name">Exhibition — services : multi-société</field>
+        <field name="model_id" ref="model_exhibition_deployment_service_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

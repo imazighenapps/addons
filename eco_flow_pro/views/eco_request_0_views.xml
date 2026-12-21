@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_eco_request_list" model="ir.ui.view">
+        <field name="name">eco.request.list</field>
+        <field name="model">eco.request</field>
+        <field name="arch" type="xml">
+            <tree string="Engineering Changes" decoration-muted="state == 'refused'" decoration-success="state in ('approved','applied')" decoration-warning="state == 'review'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="product_tmpl_id"/>
+                <field name="bom_id"/>
+                <field name="eco_type" widget="badge"/>
+                <field name="risk_level" widget="badge"/>
+                <field name="requested_by"/>
+                <field name="date_effectivity"/>
+                <field name="line_count"/>
+                <field name="impact_count" optional="hide"/>
+                <field name="affected_count" optional="hide"/>
+                <field name="approval_count" optional="hide"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_eco_request_form" model="ir.ui.view">
+        <field name="name">eco.request.form</field>
+        <field name="model">eco.request</field>
+        <field name="arch" type="xml">
+            <form string="Engineering Changes">
+                <header>
+                    <button name="action_generate_impact_matrix" type="object" string="Generate Impact Matrix" class="btn-secondary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_snapshot" type="object" string="Snapshot" class="btn-secondary"/>
+                    <button name="action_submit" type="object" string="Submit for Review" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" attrs="{'invisible': [('state', '!=', 'review')]}"/>
+                    <button name="action_refuse" type="object" string="Refuse" class="btn-danger" attrs="{'invisible': [('state', '!=', 'review')]}"/>
+                    <button name="action_apply" type="object" string="Apply to BOM" class="btn-success" attrs="{'invisible': [('state', '!=', 'approved')]}"/>
+                    <button name="action_reset" type="object" string="Reset to Draft" class="btn-link" invisible="state not in ('applied', 'refused')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,review,approved,applied,refused"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" attrs="{'readonly': [('1', '=', True)]}"/> <span class="text-muted">-</span> <field name="title" placeholder="Change title"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="eco_type"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="bom_id"/>
+                            <field name="date_effectivity"/>
+                            <field name="requested_by"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Governance">
+                            <field name="risk_level" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="require_impact_confirmation"/>
+                            <field name="require_approval_completion"/>
+                            <field name="require_task_completion"/>
+                            <field name="approvals_blocked" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="tasks_blocked" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="impact_confirmed" attrs="{'readonly': [('1', '=', True)]}"/>
+                            <field name="approver_id" attrs="{'readonly': [('1', '=', True)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Change Lines" name="lineids">
+                            <field name="line_ids" readonly="state not in ('draft', 'review')">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="change_type"/>
+                                    <field name="component_id"/>
+                                    <field name="old_qty"/>
+                                    <field name="new_qty" attrs="{'invisible': [('change_type', '=', 'remove')]}"/>
+                                    <field name="note" optional="show"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Impact Matrix" name="impacts">
+                            <field name="impact_ids">
+                                <tree editable="bottom">
+                                    <field name="discipline"/>
+                                    <field name="reviewer_id"/>
+                                    <field name="risk_level"/>
+                                    <field name="cost_impact"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="lead_time_impact_days"/>
+                                    <field name="conclusion"/>
+                                    <field name="reviewed_at"/>
+                                    <field name="notes" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Affected Objects" name="affected">
+                            <field name="affected_object_ids">
+                                <tree editable="bottom">
+                                    <field name="object_type"/>
+                                    <field name="reference"/>
+                                    <field name="display_name_snapshot"/>
+                                    <field name="relation_type"/>
+                                    <field name="impact_status"/>
+                                    <field name="confirmed_by" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="confirmed_at" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <button name="action_confirm" type="object" string="Confirm" class="btn-link"/>
+                                    <button name="action_not_impacted" type="object" string="Not Impacted" class="btn-link"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                            <field name="approval_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="required"/>
+                                    <field name="approver_group_id"/>
+                                    <field name="approver_id"/>
+                                    <field name="decision"/>
+                                    <field name="decision_user_id" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="decision_date" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="comment" optional="hide"/>
+                                    <button name="action_approve" type="object" string="Approve" class="btn-link"/>
+                                    <button name="action_reject" type="object" string="Reject" class="btn-link"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Implementation Tasks" name="tasks">
+                            <field name="task_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="responsible_id"/>
+                                    <field name="deadline"/>
+                                    <field name="verification_required"/>
+                                    <field name="state"/>
+                                    <field name="completed_date" attrs="{'readonly': [('1', '=', True)]}"/>
+                                    <field name="evidence_note" optional="hide"/>
+                                    <button name="action_start" type="object" string="Start" class="btn-link"/>
+                                    <button name="action_done" type="object" string="Done" class="btn-link"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Snapshots" name="snapshots">
+                            <field name="snapshot_ids" attrs="{'readonly': [('1', '=', True)]}">
+                                <tree>
+                                    <field name="snapshot_at"/>
+                                    <field name="name"/>
+                                    <field name="user_id"/>
+                                    <field name="state"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Reason" name="reason">
+                            <field name="reason"/>
+                            <field name="note" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_eco_request_search" model="ir.ui.view">
+        <field name="name">eco.request.search</field>
+        <field name="model">eco.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="product_tmpl_id"/>
+                <field name="bom_id"/>
+                <field name="requested_by"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="review" string="In Review" domain="[('state','=','review')]"/>
+                <filter name="approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="applied" string="Applied" domain="[('state','=','applied')]"/>
+                <filter name="refused" string="Refused" domain="[('state','=','refused')]"/>
+                <separator/>
+                <filter name="high_risk" string="High/Critical Risk" domain="[('risk_level','in',['high','critical'])]"/>
+                <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
+                <filter name="group_risk" string="Risk" context="{'group_by':'risk_level'}"/>
+                <filter name="group_product" string="Product" context="{'group_by':'product_tmpl_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_eco_request" model="ir.actions.act_window">
+        <field name="name">Engineering Changes</field>
+        <field name="res_model">eco.request</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_eco_request_search"/>
+    </record>
+</odoo>

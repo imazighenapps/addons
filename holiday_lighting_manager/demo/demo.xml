@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Démo §22 : 1 propriété hôtel, 3 zones, 12 cartons (11 en stock +
+         1 manquant chez le client), plan validé 3 zones, saison précédente
+         terminée avec écart motivé, saison courante confirmée.
+         Dates RELATIVES uniquement. Les enregistrements sont semés tels
+         quels (états directement écrits) : la démo ne rejoue pas les
+         boutons. Aucun compte comptable n'est créé (company_ids/ni
+         company_id/ni active sur account.account) ; le journal de vente
+         est résolu par recherche sur la société démo et la démo exige un
+         plan comptable installé (base studio de référence, échec visible
+         sans lui).
+         Compteurs dashboard attendus (base fraîche, company démo) :
+         installations 7 j = 1, dépannages ouverts = 1, cartons en stock
+         = 11, chez client = 1, renouvellements = 1, brouillons jalons
+         = 2, contrats confirmed 1 / completed 1. -->
+
+    <record id="hl_demo_partner" model="res.partner">
+        <field name="name">Hôtel Démo Lumière</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">1 place de la Démo</field>
+        <field name="city">Annecy</field>
+        <field name="zip">74000</field>
+        <field name="country_id" ref="base.fr"/>
+        <field name="email">contact@hotel-demo.example</field>
+        <field name="phone">+33 4 50 00 00 00</field>
+    </record>
+
+    <!-- UN seul product.product démo (un template + variant explicite
+         serait une violation combination_unique). -->
+    <record id="hl_demo_product" model="product.product">
+        <field name="name">Saison décorations lumineuses — pose, entretien, démontage, stockage</field>
+        <field name="default_code">HL-DEMO-SVC</field>
+        <field name="type">service</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="hl_demo_property" model="hl.property">
+        <field name="name">Villa des Sapins (démo)</field>
+        <field name="code">HL-PROP-DEMO</field>
+        <field name="partner_id" ref="hl_demo_partner"/>
+        <field name="property_type">hotel</field>
+        <field name="street">12 allée des Sapins</field>
+        <field name="city">Annecy</field>
+        <field name="zip">74000</field>
+        <field name="country_id" ref="base.fr"/>
+        <field name="contact_name">Claire Démo</field>
+        <field name="contact_phone">+33 4 50 00 00 01</field>
+        <field name="contact_email">claire@hotel-demo.example</field>
+        <field name="access_type">both</field>
+        <field name="access_notes">Portail latéral par l'échelle, digicode à la réception.</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="hl_demo_zone_roof" model="hl.property.zone">
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="sequence">10</field>
+        <field name="name">Toiture</field>
+        <field name="zone_type">roof</field>
+        <field name="notes">Faîtage et contour sud.</field>
+    </record>
+    <record id="hl_demo_zone_windows" model="hl.property.zone">
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="sequence">20</field>
+        <field name="name">Fenêtres</field>
+        <field name="zone_type">windows</field>
+        <field name="notes">Rez-de-chaussée et premier étage.</field>
+    </record>
+    <record id="hl_demo_zone_trees" model="hl.property.zone">
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="sequence">30</field>
+        <field name="name">Arbres</field>
+        <field name="zone_type">trees</field>
+        <field name="notes">Les 3 sapins de l'allée.</field>
+    </record>
+
+    <record id="hl_demo_plan" model="hl.install_plan">
+        <field name="name">Plan lumières démo — façade et arbres</field>
+        <field name="code">HL-PLAN-DEMO</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="state">validated</field>
+        <field name="validated_by_name">Claire Démo</field>
+        <field name="validated_at" eval="(datetime.now() - timedelta(days=20))"/>
+        <field name="validated_by_user_id" ref="base.user_admin"/>
+    </record>
+    <record id="hl_demo_plan_line_roof" model="hl.install_plan.line">
+        <field name="plan_id" ref="hl_demo_plan"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_roof"/>
+        <field name="description">Contour toiture + faîtage</field>
+        <field name="quantity_estimated">18</field>
+        <field name="unit">meter</field>
+        <field name="color">Blanc chaud</field>
+    </record>
+    <record id="hl_demo_plan_line_windows" model="hl.install_plan.line">
+        <field name="plan_id" ref="hl_demo_plan"/>
+        <field name="sequence">20</field>
+        <field name="zone_id" ref="hl_demo_zone_windows"/>
+        <field name="description">Fenêtres du rez-de-chaussée et étage</field>
+        <field name="quantity_estimated">24</field>
+        <field name="unit">meter</field>
+        <field name="color">Multicolore</field>
+    </record>
+    <record id="hl_demo_plan_line_trees" model="hl.install_plan.line">
+        <field name="plan_id" ref="hl_demo_plan"/>
+        <field name="sequence">30</field>
+        <field name="zone_id" ref="hl_demo_zone_trees"/>
+        <field name="description">Spirale sur les 3 sapins</field>
+        <field name="quantity_estimated">6</field>
+        <field name="unit">piece</field>
+        <field name="color">Blanc chaud</field>
+    </record>
+    <!-- Plan par défaut de la propriété (mise à jour du même xmlid). -->
+    <record id="hl_demo_property" model="hl.property">
+        <field name="default_install_plan_id" ref="hl_demo_plan"/>
+    </record>
+
+    <record id="hl_demo_box_01" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-01</field>
+        <field name="label">Guirlandes toiture</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_02" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-02</field>
+        <field name="label">Guirlandes toiture sud</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_03" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-03</field>
+        <field name="label">Rideaux fenêtres</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_04" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-04</field>
+        <field name="label">Guirlandes fenêtres</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_05" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-05</field>
+        <field name="label">Guirlandes sapins A</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_06" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-06</field>
+        <field name="label">Boules lumineuses</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_07" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-07</field>
+        <field name="label">Motifs toiture</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_08" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-08</field>
+        <field name="label">Guirlandes étage</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_09" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-09</field>
+        <field name="label">Étoile du faîtage</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_10" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-10</field>
+        <field name="label">Filets toiture</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_11" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-11</field>
+        <field name="label">Guirlandes rez-de-chaussée</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="hl_demo_box_12" model="hl.client_box">
+        <field name="code">HL-BOX-DEMO-12</field>
+        <field name="label">Guirlandes sapins B</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="hl_demo_box_line_01" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_01"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_roof"/>
+        <field name="color">Blanc chaud</field>
+        <field name="description">Guirlande LED 5 m</field>
+        <field name="quantity">4</field>
+    </record>
+    <record id="hl_demo_box_line_02" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_02"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_roof"/>
+        <field name="color">Multicolore</field>
+        <field name="description">Guirlande LED 10 m</field>
+        <field name="quantity">3</field>
+    </record>
+    <record id="hl_demo_box_line_03" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_03"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_windows"/>
+        <field name="color">Blanc froid</field>
+        <field name="description">Rideau lumineux 2 m</field>
+        <field name="quantity">6</field>
+    </record>
+    <record id="hl_demo_box_line_04" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_04"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_windows"/>
+        <field name="color">Rouge</field>
+        <field name="description">Guirlande LED 5 m</field>
+        <field name="quantity">2</field>
+    </record>
+    <record id="hl_demo_box_line_05" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_05"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_trees"/>
+        <field name="color">Blanc chaud</field>
+        <field name="description">Guirlande sapin 3 m</field>
+        <field name="quantity">5</field>
+    </record>
+    <record id="hl_demo_box_line_06" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_06"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_trees"/>
+        <field name="color">Multicolore</field>
+        <field name="description">Boules lumineuses</field>
+        <field name="quantity">8</field>
+    </record>
+    <record id="hl_demo_box_line_07" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_07"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_roof"/>
+        <field name="color">Vert</field>
+        <field name="description">Motif lumineux toiture</field>
+        <field name="quantity">2</field>
+    </record>
+    <record id="hl_demo_box_line_08" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_08"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_windows"/>
+        <field name="color">Jaune</field>
+        <field name="description">Guirlande LED 3 m</field>
+        <field name="quantity">4</field>
+    </record>
+    <record id="hl_demo_box_line_09" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_09"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_trees"/>
+        <field name="color">Rouge</field>
+        <field name="description">Étoile lumineuse</field>
+        <field name="quantity">1</field>
+    </record>
+    <record id="hl_demo_box_line_10" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_10"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_roof"/>
+        <field name="color">Blanc chaud</field>
+        <field name="description">Filet lumineux</field>
+        <field name="quantity">3</field>
+    </record>
+    <record id="hl_demo_box_line_11" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_11"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_windows"/>
+        <field name="color">Multicolore</field>
+        <field name="description">Guirlande LED 7 m</field>
+        <field name="quantity">2</field>
+    </record>
+    <record id="hl_demo_box_line_12" model="hl.client_box.line">
+        <field name="box_id" ref="hl_demo_box_12"/>
+        <field name="sequence">10</field>
+        <field name="zone_id" ref="hl_demo_zone_trees"/>
+        <field name="color">Vert</field>
+        <field name="description">Guirlande sapin 4 m</field>
+        <field name="quantity">3</field>
+    </record>
+
+    <!-- Saison précédente : terminée, écart motivé (carton 12 introuvable). -->
+    <record id="hl_demo_contract_prev" model="hl.contract">
+        <field name="name">HL-DEMO-PREV</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="season_year" eval="datetime.now().year - 1"/>
+        <field name="state">completed</field>
+        <field name="include_installation" eval="True"/>
+        <field name="include_maintenance" eval="True"/>
+        <field name="include_removal" eval="True"/>
+        <field name="include_storage" eval="True"/>
+        <field name="install_target_date" eval="(datetime.now() - timedelta(days=180)).date().isoformat()"/>
+        <field name="removal_target_date" eval="(datetime.now() - timedelta(days=45)).date().isoformat()"/>
+        <field name="install_plan_id" ref="hl_demo_plan"/>
+        <field name="auto_renew" eval="True"/>
+        <field name="product_id" ref="hl_demo_product"/>
+        <field name="total_amount">2400</field>
+        <field name="deposit_percent">30</field>
+        <field name="storage_complete" eval="True"/>
+        <field name="storage_complete_by_id" ref="base.user_admin"/>
+        <field name="storage_complete_at" eval="(datetime.now() - timedelta(days=44))"/>
+        <field name="discrepancy_reason">Carton HL-BOX-DEMO-12 introuvable chez le client au démontage — recherche en cours</field>
+    </record>
+
+    <record id="hl_demo_visit_prev_install" model="hl.visit">
+        <field name="name">HL-DEMO-VIS-PREV-INSTALL</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="contract_id" ref="hl_demo_contract_prev"/>
+        <field name="visit_type">installation</field>
+        <field name="state">done</field>
+        <field name="date_planned" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="date_done" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="team_ids" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="box_ids" eval="[(6, 0, [ref('hl_demo_box_01'), ref('hl_demo_box_02'), ref('hl_demo_box_03'), ref('hl_demo_box_04'), ref('hl_demo_box_05'), ref('hl_demo_box_06'), ref('hl_demo_box_07'), ref('hl_demo_box_08'), ref('hl_demo_box_09'), ref('hl_demo_box_10'), ref('hl_demo_box_11')])]"/>
+        <field name="client_signed_by_name">Claire Démo</field>
+        <field name="client_signed_at" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="signed_by_user_id" ref="base.user_admin"/>
+        <field name="checklist_line_ids" eval="[(0, 0, {'sequence': 10, 'description': 'Échelle / accès sécurisé vérifié', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 20, 'description': 'Plan zones relu sur site', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 30, 'description': 'Photos avant prises', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 40, 'description': 'Cartons sortis du stock', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 50, 'description': 'Photos après prises', 'is_required': True, 'is_done': True})]"/>
+    </record>
+
+    <record id="hl_demo_visit_prev_removal" model="hl.visit">
+        <field name="name">HL-DEMO-VIS-PREV-REMOVAL</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="contract_id" ref="hl_demo_contract_prev"/>
+        <field name="visit_type">removal</field>
+        <field name="state">done</field>
+        <field name="date_planned" eval="(datetime.now() - timedelta(days=45))"/>
+        <field name="date_done" eval="(datetime.now() - timedelta(days=45))"/>
+        <field name="team_ids" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="box_ids" eval="[(6, 0, [ref('hl_demo_box_01'), ref('hl_demo_box_02'), ref('hl_demo_box_03'), ref('hl_demo_box_04'), ref('hl_demo_box_05'), ref('hl_demo_box_06'), ref('hl_demo_box_07'), ref('hl_demo_box_08'), ref('hl_demo_box_09'), ref('hl_demo_box_10'), ref('hl_demo_box_11'), ref('hl_demo_box_12')])]"/>
+        <field name="discrepancy_reason">Carton HL-BOX-DEMO-12 introuvable chez le client au démontage — recherche en cours</field>
+        <field name="client_signed_by_name">Claire Démo</field>
+        <field name="client_signed_at" eval="(datetime.now() - timedelta(days=45))"/>
+        <field name="signed_by_user_id" ref="base.user_admin"/>
+        <field name="checklist_line_ids" eval="[(0, 0, {'sequence': 10, 'description': 'Photos avant démontage', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 20, 'description': 'Cartons inventoriés sur site', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 30, 'description': 'Photos cartons fermés', 'is_required': True, 'is_done': True}), (0, 0, {'sequence': 40, 'description': 'Étiquettes vérifiées', 'is_required': True, 'is_done': True})]"/>
+    </record>
+
+    <!-- 11 sorties (pose précédente, cartons 01-11). -->
+    <record id="hl_demo_move_out_01" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_01"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_02" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_02"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_03" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_03"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_04" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_04"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_05" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_05"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_06" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_06"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_07" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_07"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_08" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_08"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_09" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_09"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_10" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_10"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+    <record id="hl_demo_move_out_11" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_11"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_install"/>
+        <field name="move_type">out</field><field name="move_date" eval="(datetime.now() - timedelta(days=180))"/>
+        <field name="storage_location">Site client — Villa des Sapins (démo)</field><field name="reason">Sortie pose</field>
+    </record>
+
+    <!-- 11 rentrées (démontage précédent, cartons 01-11, -44 j à -34 j). Le carton 12 n'a aucun mouvement : il est resté chez le client. -->
+    <record id="hl_demo_move_in_01" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_01"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=44))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_02" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_02"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=43))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_03" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_03"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=42))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_04" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_04"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=41))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_05" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_05"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=40))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_06" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_06"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=39))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_07" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_07"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=38))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_08" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_08"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=37))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_09" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_09"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=36))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_10" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_10"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=35))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+    <record id="hl_demo_move_in_11" model="hl.storage_move">
+        <field name="box_id" ref="hl_demo_box_11"/><field name="contract_id" ref="hl_demo_contract_prev"/><field name="visit_id" ref="hl_demo_visit_prev_removal"/>
+        <field name="move_type">in</field><field name="move_date" eval="(datetime.now() - timedelta(days=34))"/>
+        <field name="storage_location">Entrepôt principal — Rack démo</field><field name="reason">Retour démontage</field>
+    </record>
+
+    <!-- Brouillons jalons démo de la saison courante (sans lignes). -->
+    <record id="hl_demo_invoice_deposit" model="account.move">
+        <field name="move_type">out_invoice</field>
+        <field name="partner_id" ref="hl_demo_partner"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="journal_id" model="account.journal" search="[('type', '=', 'sale'), ('company_id', '=', ref('base.main_company'))]"/>
+        <field name="invoice_date" eval="datetime.now().date().isoformat()"/>
+        <field name="invoice_date_due" eval="datetime.now().date().isoformat()"/>
+        <field name="invoice_origin">Acompte démo — HL-DEMO-CUR</field>
+    </record>
+    <record id="hl_demo_invoice_balance" model="account.move">
+        <field name="move_type">out_invoice</field>
+        <field name="partner_id" ref="hl_demo_partner"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="journal_id" model="account.journal" search="[('type', '=', 'sale'), ('company_id', '=', ref('base.main_company'))]"/>
+        <field name="invoice_date" eval="datetime.now().date().isoformat()"/>
+        <field name="invoice_date_due" eval="(datetime.now() + timedelta(days=6)).date().isoformat()"/>
+        <field name="invoice_origin">Solde (pose) démo — HL-DEMO-CUR</field>
+    </record>
+
+    <!-- Saison courante : confirmée, pose +6 j, démontage +60 j. -->
+    <record id="hl_demo_contract_current" model="hl.contract">
+        <field name="name">HL-DEMO-CUR</field>
+        <field name="property_id" ref="hl_demo_property"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="season_year" eval="datetime.now().year"/>
+        <field name="state">confirmed</field>
+        <field name="include_installation" eval="True"/>
+        <field name="include_maintenance" eval="True"/>
+        <field name="include_removal" eval="True"/>
+        <field name="include_storage" eval="True"/>
+        <field name="install_target_date" eval="(datetime.now() + timedelta(days=6)).date().isoformat()"/>
+        <field name="removal_target_date" eval="(datetime.now() + timedelta(days=60)).date().isoformat()"/>
+        <field name="season_end_date" eval="(datetime.now() + timedelta(days=60)).date().isoformat()"/>
+        <field name="install_plan_id" ref="hl_demo_plan"/>
+        <field name="auto_renew" eval="True"/>
+        <field name="product_id" ref="hl_demo_product"/>
+        <field name="total_amount">2800</field>
+        <field name="deposit_percent">30</field>
+        <field name="deposit_invoice_id" ref="hl_demo_invoice_deposit"/>
+        <field name="balance_invoice_id" ref="hl_demo_invoice_balance"/>
+    </record>
+
+    <record id="hl_demo_visit_current_install" model="hl.visit">
+        <field name="name">HL-DEMO-VIS-CUR-INSTALL</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="contract_id" ref="hl_demo_contract_current"/>
+        <field name="visit_type">installation</field>
+        <field name="state">planned</field>
+        <field name="date_planned" eval="(datetime.now() + timedelta(days=6))"/>
+        <field name="box_ids" eval="[(6, 0, [ref('hl_demo_box_01'), ref('hl_demo_box_02'), ref('hl_demo_box_03'), ref('hl_demo_box_04'), ref('hl_demo_box_05'), ref('hl_demo_box_06'), ref('hl_demo_box_07'), ref('hl_demo_box_08'), ref('hl_demo_box_09'), ref('hl_demo_box_10'), ref('hl_demo_box_11')])]"/>
+    </record>
+    <record id="hl_demo_visit_current_removal" model="hl.visit">
+        <field name="name">HL-DEMO-VIS-CUR-REMOVAL</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="contract_id" ref="hl_demo_contract_current"/>
+        <field name="visit_type">removal</field>
+        <field name="state">planned</field>
+        <field name="date_planned" eval="(datetime.now() + timedelta(days=60))"/>
+        <field name="box_ids" eval="[(6, 0, [ref('hl_demo_box_01'), ref('hl_demo_box_02'), ref('hl_demo_box_03'), ref('hl_demo_box_04'), ref('hl_demo_box_05'), ref('hl_demo_box_06'), ref('hl_demo_box_07'), ref('hl_demo_box_08'), ref('hl_demo_box_09'), ref('hl_demo_box_10'), ref('hl_demo_box_11'), ref('hl_demo_box_12')])]"/>
+    </record>
+    <record id="hl_demo_visit_current_corrective" model="hl.visit">
+        <field name="name">HL-DEMO-VIS-CUR-CORRECTIVE</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="contract_id" ref="hl_demo_contract_current"/>
+        <field name="visit_type">corrective</field>
+        <field name="state">planned</field>
+        <field name="date_planned" eval="(datetime.now() + timedelta(days=2))"/>
+        <field name="team_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

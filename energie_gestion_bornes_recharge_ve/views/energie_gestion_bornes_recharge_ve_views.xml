@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_list" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.list</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <tree string="Charging Station">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location_type"/>
+        <field name="connector_count"/>
+        <field name="max_power_kw"/>
+        <field name="supply_type"/>
+        <field name="ocpp_version"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_form" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.form</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <form string="Charging Station">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'retired')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="site_name"/>
+            <field name="location_type"/>
+            <field name="connector_count"/>
+            <field name="max_power_kw"/>
+            <field name="supply_type"/>
+            </group>
+            <group>
+            <field name="ocpp_version"/>
+            <field name="default_price_per_kwh"/>
+            <field name="commissioning_date"/>
+            <field name="last_inspection_date"/>
+            <field name="power_per_connector_kw"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_search" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.search</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <search string="Charging Station">
+        <field name="name"/>
+        <field name="site_name"/>
+        <field name="location_type"/>
+        <field name="supply_type"/>
+        <field name="ocpp_version"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_commissioned" string="Commissioned" domain="[('state', '=', 'commissioned')]"/>
+        <filter name="state_maintenance" string="Under Maintenance" domain="[('state', '=', 'maintenance')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_location_type" string="Location Type" context="{'group_by': 'location_type'}"/>
+        <filter name="group_by_commissioning_date" string="Commissioning Date" context="{'group_by': 'commissioning_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_bornes_recharge_ve_station_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.kanban</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="location_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="location_type"/>
+        <field name="default_price_per_kwh"/>
+        <field name="connector_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Location Type:</span> <field name="location_type"/></div>
+              <div><span class="text-muted">Default Price (per kWh):</span> <field name="default_price_per_kwh"/></div>
+              <div><span class="text-muted">Connector Count:</span> <field name="connector_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.graph</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <graph string="Charging Station" type="bar">
+        <field name="location_type"/>
+        <field name="default_price_per_kwh" type="measure"/>
+        <field name="connector_count" type="measure"/>
+        <field name="power_per_connector_kw" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_station_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_station.pivot</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="arch" type="xml">
+      <pivot string="Charging Station">
+        <field name="location_type" type="row"/>
+        <field name="default_price_per_kwh" type="measure"/>
+        <field name="connector_count" type="measure"/>
+        <field name="power_per_connector_kw" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_bornes_recharge_ve_station" model="ir.actions.act_window">
+    <field name="name">Charging Station</field>
+    <field name="res_model">energie_gestion_bornes_recharge_ve_station</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_list" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.list</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <tree string="Charging Connector">
+        <field name="name"/>
+        <field name="station_id"/>
+        <field name="connector_type"/>
+        <field name="rated_power_kw"/>
+        <field name="operational_status"/>
+        <field name="last_status_change"/>
+        <field name="error_code"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_form" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.form</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <form string="Charging Connector">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" attrs="{'invisible': [('state', '=', 'retired')]}"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="station_id"/>
+            <field name="connector_type"/>
+            <field name="rated_power_kw"/>
+            <field name="operational_status"/>
+            </group>
+            <group>
+            <field name="last_status_change"/>
+            <field name="error_code"/>
+            <field name="total_sessions"/>
+            <field name="total_energy_kwh"/>
+            <field name="energy_per_session_kwh"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_search" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.search</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <search string="Charging Connector">
+        <field name="name"/>
+        <field name="station_id"/>
+        <field name="connector_type"/>
+        <field name="operational_status"/>
+        <field name="error_code"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_faulted" string="Faulted" domain="[('state', '=', 'faulted')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_connector_type" string="Connector Type" context="{'group_by': 'connector_type'}"/>
+        <filter name="group_by_last_status_change" string="Last Status Change" context="{'group_by': 'last_status_change'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.kanban</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="connector_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="connector_type"/>
+        <field name="total_energy_kwh"/>
+        <field name="energy_per_session_kwh"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Connector Type:</span> <field name="connector_type"/></div>
+              <div><span class="text-muted">Total Energy Delivered (kWh):</span> <field name="total_energy_kwh"/></div>
+              <div><span class="text-muted">Energy per Session (kWh):</span> <field name="energy_per_session_kwh"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.graph</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <graph string="Charging Connector" type="bar">
+        <field name="connector_type"/>
+        <field name="total_energy_kwh" type="measure"/>
+        <field name="energy_per_session_kwh" type="measure"/>
+        <field name="rated_power_kw" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_connector_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_connector.pivot</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="arch" type="xml">
+      <pivot string="Charging Connector">
+        <field name="connector_type" type="row"/>
+        <field name="total_energy_kwh" type="measure"/>
+        <field name="energy_per_session_kwh" type="measure"/>
+        <field name="rated_power_kw" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_bornes_recharge_ve_connector" model="ir.actions.act_window">
+    <field name="name">Charging Connector</field>
+    <field name="res_model">energie_gestion_bornes_recharge_ve_connector</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_list" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.list</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <tree string="Charging Session">
+        <field name="name"/>
+        <field name="connector_id"/>
+        <field name="partner_id"/>
+        <field name="vehicle_plate"/>
+        <field name="start_time"/>
+        <field name="end_time"/>
+        <field name="energy_kwh"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_form" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.form</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <form string="Charging Session">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('completed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'completed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="connector_id"/>
+            <field name="partner_id"/>
+            <field name="vehicle_plate"/>
+            <field name="start_time"/>
+            <field name="end_time"/>
+            </group>
+            <group>
+            <field name="energy_kwh"/>
+            <field name="peak_power_kw"/>
+            <field name="price_per_kwh"/>
+            <field name="amount_total"/>
+            <field name="duration_hours"/>
+            <field name="average_power_kw"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_search" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.search</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <search string="Charging Session">
+        <field name="name"/>
+        <field name="connector_id"/>
+        <field name="partner_id"/>
+        <field name="vehicle_plate"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_charging" string="Charging" domain="[('state', '=', 'charging')]"/>
+        <filter name="state_completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_connector_id" string="Connector" context="{'group_by': 'connector_id'}"/>
+        <filter name="group_by_start_time" string="Start Time" context="{'group_by': 'start_time'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_bornes_recharge_ve_session_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.kanban</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="connector_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="connector_id"/>
+        <field name="energy_kwh"/>
+        <field name="price_per_kwh"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Connector:</span> <field name="connector_id"/></div>
+              <div><span class="text-muted">Energy Delivered (kWh):</span> <field name="energy_kwh"/></div>
+              <div><span class="text-muted">Price (per kWh):</span> <field name="price_per_kwh"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.graph</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <graph string="Charging Session" type="bar">
+        <field name="connector_id"/>
+        <field name="energy_kwh" type="measure"/>
+        <field name="price_per_kwh" type="measure"/>
+        <field name="amount_total" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_bornes_recharge_ve_session_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_bornes_recharge_ve_session.pivot</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="arch" type="xml">
+      <pivot string="Charging Session">
+        <field name="connector_id" type="row"/>
+        <field name="energy_kwh" type="measure"/>
+        <field name="price_per_kwh" type="measure"/>
+        <field name="amount_total" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_bornes_recharge_ve_session" model="ir.actions.act_window">
+    <field name="name">Charging Session</field>
+    <field name="res_model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_energie_gestion_bornes_recharge_ve_1" name="EV Charging" sequence="10"/>
+  <menuitem id="menu_energie_gestion_bornes_recharge_ve_2" name="Connectors" parent="menu_energie_gestion_bornes_recharge_ve_1" action="action_energie_gestion_bornes_recharge_ve_connector" sequence="20"/>
+  <menuitem id="menu_energie_gestion_bornes_recharge_ve_3" name="Charging Sessions" parent="menu_energie_gestion_bornes_recharge_ve_1" action="action_energie_gestion_bornes_recharge_ve_session" sequence="30"/>
+</odoo>

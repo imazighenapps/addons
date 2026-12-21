@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_environnement_gestion_economie_circulaire_flow_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_flow.list</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="arch" type="xml">
+      <tree string="Material Flow">
+        <field name="name"/>
+        <field name="flow_name"/>
+        <field name="flow_type"/>
+        <field name="material"/>
+        <field name="quantity_t"/>
+        <field name="recycled_content_pct"/>
+        <field name="period"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_flow_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_flow.form</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="arch" type="xml">
+      <form string="Material Flow">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="flow_name"/>
+            <field name="flow_type"/>
+            <field name="material"/>
+            </group>
+            <group>
+            <field name="quantity_t"/>
+            <field name="recycled_content_pct"/>
+            <field name="period"/>
+            <field name="site"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_flow_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_flow.search</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="arch" type="xml">
+      <search string="Material Flow">
+        <field name="name"/>
+        <field name="flow_name"/>
+        <field name="flow_type"/>
+        <field name="material"/>
+        <field name="period"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_flow_type" string="Flow Type" context="{'group_by': 'flow_type'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_economie_circulaire_flow_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_flow.kanban</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="flow_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="flow_type"/>
+        <field name="recycled_content_pct"/>
+        <field name="quantity_t"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Flow Type:</span> <field name="flow_type"/></div>
+              <div><span class="text-muted">Recycled Content (%):</span> <field name="recycled_content_pct"/></div>
+              <div><span class="text-muted">Quantity (t):</span> <field name="quantity_t"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_flow_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_flow.graph</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="arch" type="xml">
+      <graph string="Material Flow" type="bar">
+        <field name="flow_type"/>
+        <field name="recycled_content_pct" type="measure"/>
+        <field name="quantity_t" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_flow_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_flow.pivot</field>
+    <field name="model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="arch" type="xml">
+      <pivot string="Material Flow">
+        <field name="flow_type" type="row"/>
+        <field name="recycled_content_pct" type="measure"/>
+        <field name="quantity_t" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_economie_circulaire_flow" model="ir.actions.act_window">
+    <field name="name">Material Flow</field>
+    <field name="res_model">environnement_gestion_economie_circulaire_flow</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_action_list" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_action.list</field>
+    <field name="model">environnement_gestion_economie_circulaire_action</field>
+    <field name="arch" type="xml">
+      <tree string="Circular Action">
+        <field name="name"/>
+        <field name="action_name"/>
+        <field name="strategy"/>
+        <field name="planned_date"/>
+        <field name="avoided_virgin_t"/>
+        <field name="cost_saving"/>
+        <field name="responsible_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_action_form" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_action.form</field>
+    <field name="model">environnement_gestion_economie_circulaire_action</field>
+    <field name="arch" type="xml">
+      <form string="Circular Action">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="action_name"/>
+            <field name="strategy"/>
+            <field name="planned_date"/>
+            </group>
+            <group>
+            <field name="avoided_virgin_t"/>
+            <field name="cost_saving"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_action_search" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_action.search</field>
+    <field name="model">environnement_gestion_economie_circulaire_action</field>
+    <field name="arch" type="xml">
+      <search string="Circular Action">
+        <field name="name"/>
+        <field name="action_name"/>
+        <field name="strategy"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_strategy" string="Strategy" context="{'group_by': 'strategy'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_environnement_gestion_economie_circulaire_action_kanban" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_action.kanban</field>
+    <field name="model">environnement_gestion_economie_circulaire_action</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="strategy" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="strategy"/>
+        <field name="cost_saving"/>
+        <field name="avoided_virgin_t"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Strategy:</span> <field name="strategy"/></div>
+              <div><span class="text-muted">Cost Saving:</span> <field name="cost_saving"/></div>
+              <div><span class="text-muted">Avoided Virgin Material (t):</span> <field name="avoided_virgin_t"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_action_graph" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_action.graph</field>
+    <field name="model">environnement_gestion_economie_circulaire_action</field>
+    <field name="arch" type="xml">
+      <graph string="Circular Action" type="bar">
+        <field name="strategy"/>
+        <field name="cost_saving" type="measure"/>
+        <field name="avoided_virgin_t" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_environnement_gestion_economie_circulaire_action_pivot" model="ir.ui.view">
+    <field name="name">environnement_gestion_economie_circulaire_action.pivot</field>
+    <field name="model">environnement_gestion_economie_circulaire_action</field>
+    <field name="arch" type="xml">
+      <pivot string="Circular Action">
+        <field name="strategy" type="row"/>
+        <field name="cost_saving" type="measure"/>
+        <field name="avoided_virgin_t" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_environnement_gestion_economie_circulaire_action" model="ir.actions.act_window">
+    <field name="name">Circular Action</field>
+    <field name="res_model">environnement_gestion_economie_circulaire_action</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_environnement_gestion_economie_circulaire_1" name="Circular Economy" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_economie_circulaire_2" name="Material Flows" parent="menu_environnement_gestion_economie_circulaire_1" action="action_environnement_gestion_economie_circulaire_flow" sequence="10"/>
+  <menuitem id="menu_environnement_gestion_economie_circulaire_3" name="Actions" parent="menu_environnement_gestion_economie_circulaire_1" action="action_environnement_gestion_economie_circulaire_action" sequence="20"/>
+</odoo>

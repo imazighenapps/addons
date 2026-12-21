@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_mob_equipment_company" model="ir.rule">
+        <field name="name">mob.equipment: own company only</field>
+        <field name="model_id" ref="model_mob_equipment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_contract_company" model="ir.rule">
+        <field name="name">mob.contract: own company only</field>
+        <field name="model_id" ref="model_mob_contract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_contract_line_company" model="ir.rule">
+        <field name="name">mob.contract.line: own company only</field>
+        <field name="model_id" ref="model_mob_contract_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_delivery_company" model="ir.rule">
+        <field name="name">mob.delivery: own company only</field>
+        <field name="model_id" ref="model_mob_delivery"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_delivery_line_company" model="ir.rule">
+        <field name="name">mob.delivery.line: own company only</field>
+        <field name="model_id" ref="model_mob_delivery_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_maintenance_company" model="ir.rule">
+        <field name="name">mob.maintenance: own company only</field>
+        <field name="model_id" ref="model_mob_maintenance"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_return_company" model="ir.rule">
+        <field name="name">mob.return: own company only</field>
+        <field name="model_id" ref="model_mob_return"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_return_line_company" model="ir.rule">
+        <field name="name">mob.return.line: own company only</field>
+        <field name="model_id" ref="model_mob_return_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_decontamination_company" model="ir.rule">
+        <field name="name">mob.decontamination: own company only</field>
+        <field name="model_id" ref="model_mob_decontamination"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_decontamination_line_company" model="ir.rule">
+        <field name="name">mob.decontamination.line: own company only</field>
+        <field name="model_id" ref="model_mob_decontamination_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_billing_period_company" model="ir.rule">
+        <field name="name">mob.billing.period: own company only</field>
+        <field name="model_id" ref="model_mob_billing_period"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_mob_billing_line_company" model="ir.rule">
+        <field name="name">mob.billing.line: own company only</field>
+        <field name="model_id" ref="model_mob_billing_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

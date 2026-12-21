@@ -11,7 +11,7 @@
     'currency': 'EUR',
     'price': 22.0,
     'sequence': 5,
-    'images': ['static/description/appointment.jpg'],
+    'images': ['static/description/appointment.png'],
     'depends': ['base','hr','contacts'],
 
  

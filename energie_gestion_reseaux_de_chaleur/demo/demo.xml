@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_energie_gestion_reseaux_de_chaleur_substation_1" model="energie_gestion_reseaux_de_chaleur_substation">
+      <field name="name">New</field>
+      <field name="substation_name">Demo Substation Name 1</field>
+      <field name="site">Demo Site 1</field>
+      <field name="network_type">heating</field>
+      <field name="supply_temp_c">80.0</field>
+      <field name="return_temp_c">60.0</field>
+      <field name="contract_power_kw">10.0</field>
+      <field name="meter_id">Demo Heat Meter ID 1</field>
+      <field name="commissioning_date">2026-01-15</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_energie_gestion_reseaux_de_chaleur_reading_1" model="energie_gestion_reseaux_de_chaleur_reading">
+      <field name="substation_id" ref="demo_energie_gestion_reseaux_de_chaleur_substation_1"/>
+      <field name="name">New</field>
+      <field name="energy_delivered_mwh">10.0</field>
+      <field name="energy_billed_mwh">10.0</field>
+      <field name="flow_m3">10.0</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_energie_gestion_reseaux_de_chaleur_incident_1" model="energie_gestion_reseaux_de_chaleur_incident">
+      <field name="substation_id" ref="demo_energie_gestion_reseaux_de_chaleur_substation_1"/>
+      <field name="name">New</field>
+      <field name="incident_type">leak</field>
+      <field name="severity">low</field>
+      <field name="duration_hours">10.0</field>
+      <field name="resolved_date">2026-01-15 10:00:00</field>
+      <field name="root_cause">Demo Root Cause 1</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

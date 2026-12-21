@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_energie_gestion_air_comprime_leak_survey" model="ir.actions.report">
+    <field name="name">Leak Survey Report</field>
+    <field name="model">energie_gestion_air_comprime_leak_survey</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">energie_gestion_air_comprime.report_leak_survey_document</field>
+    <field name="report_file">energie_gestion_air_comprime.report_leak_survey_document</field>
+    <field name="print_report_name">'Leak Survey - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_energie_gestion_air_comprime_leak_survey"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_leak_survey_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Compressed Air Leak Survey</h2>
+            <p class="text-muted">Energy loss, CO2 impact and repair payback</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Survey Area:</strong> <span t-field="o.plant_area"/><br/>
+                <strong>Survey Date:</strong> <span t-field="o.survey_date"/><br/>
+                <strong>Audit Company:</strong> <span t-field="o.auditor_id"/>
+              </div>
+              <div class="col-6">
+                <strong>Method:</strong> <span t-field="o.method"/><br/>
+                <strong>Status:</strong> <span t-field="o.state"/><br/>
+                <strong>Network Flow (m³/min):</strong> <span t-field="o.network_flow_m3_min"/><br/>
+                <strong>Electricity Price (per kWh):</strong> <span t-field="o.energy_price_per_kwh"/>
+              </div>
+            </div>
+
+            <h4>Findings</h4>
+            <table class="table table-sm o_main_table">
+              <thead>
+                <tr>
+                  <th>Leaks Found</th>
+                  <th>Leaks Repaired</th>
+                  <th>Leakage Rate (%)</th>
+                  <th>Annual Energy Loss (kWh)</th>
+                  <th>Avoided CO2 / Year (kg)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span t-field="o.leaks_found"/></td>
+                  <td><span t-field="o.leaks_repaired"/></td>
+                  <td><span t-field="o.leakage_rate_percent"/></td>
+                  <td><span t-field="o.annual_loss_kwh"/></td>
+                  <td><span t-field="o.co2_kg_year"/></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h4>Business Case</h4>
+            <table class="table table-sm">
+              <tr><th style="width:40%">Repair Cost</th><td><span t-field="o.repair_cost"/></td></tr>
+              <tr><th>Repair Payback (months)</th><td><span t-field="o.payback_months"/></td></tr>
+            </table>
+
+            <p class="mt32 text-muted" style="font-size:12px;">
+              Generated from Odoo - Compressed Air Network and Leak Management.
+            </p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

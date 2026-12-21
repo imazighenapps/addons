@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_environnement_gestion_dechets_stream_1" model="environnement_gestion_dechets_stream">
+      <field name="name">New</field>
+      <field name="waste_name">Demo Waste Name 1</field>
+      <field name="waste_code">Demo Waste Code (EWC) 1</field>
+      <field name="waste_category">non_hazardous</field>
+      <field name="producer_site">Demo Producer Site 1</field>
+      <field name="storage_location">Demo Storage Location 1</field>
+      <field name="max_storage_days">90</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_environnement_gestion_dechets_pickup_1" model="environnement_gestion_dechets_pickup">
+      <field name="stream_id" ref="demo_environnement_gestion_dechets_stream_1"/>
+      <field name="name">New</field>
+      <field name="carrier_name">Demo Carrier 1</field>
+      <field name="destination">Demo Treatment Destination 1</field>
+      <field name="quantity_kg">10.0</field>
+      <field name="treatment_method">recycling</field>
+      <field name="manifest_number">Demo Waste Manifest Number 1</field>
+      <field name="cost">10.0</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_environnement_gestion_dechets_indicator_1" model="environnement_gestion_dechets_indicator">
+      <field name="name">New</field>
+      <field name="period">Demo Period (YYYY-MM) 1</field>
+      <field name="site">Demo Site 1</field>
+      <field name="total_waste_kg">10.0</field>
+      <field name="recovered_kg">0.0</field>
+      <field name="hazardous_kg">0.0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+  </data>
+</odoo>

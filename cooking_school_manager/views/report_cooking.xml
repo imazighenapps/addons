@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_session_sheet" model="ir.actions.report">
+        <field name="name">Session Sheet</field>
+        <field name="model">cooking.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cooking_school_manager.report_session_sheet</field>
+        <field name="report_file">cooking_school_manager.report_session_sheet</field>
+        <field name="print_report_name">'Session sheet - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_cooking_session"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_participation_certificate" model="ir.actions.report">
+        <field name="name">Participation Certificate</field>
+        <field name="model">cooking.registration</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cooking_school_manager.report_participation_certificate</field>
+        <field name="report_file">cooking_school_manager.report_participation_certificate</field>
+        <field name="print_report_name">'Certificate - %s' % (object.participant_name or object.partner_id.name or '')</field>
+        <field name="binding_model_id" ref="model_cooking_registration"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_session_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Session sheet <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Course</strong>
+                                <div t-field="o.course_id.name"/>
+                                <div>Level: <span t-field="o.course_id.level"/></div>
+                                <div>Chef: <span t-field="o.chef_id.name"/></div>
+                                <div t-if="o.location">Location: <span t-field="o.location"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>When and seats</strong>
+                                <div><span t-field="o.date_start"/> &#8212; <span t-field="o.date_end"/></div>
+                                <div>Booked: <span t-field="o.seats_booked"/> / <span t-field="o.seats_total"/> seats</div>
+                                <div>Waiting list: <span t-field="o.seats_waitlist"/> seat(s)</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3" t-if="o.menu_details">
+                            <strong>Menu of this session</strong>
+                            <div t-field="o.menu_details"/>
+                        </div>
+
+                        <h4 class="mt-4">Participants</h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Participant</th><th class="text-end">Seats</th><th>Status</th><th>Dietary / allergies</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.registration_ids" t-as="r" t-if="r.state != 'cancelled'">
+                                    <td><span t-field="r.participant_name"/></td>
+                                    <td class="text-end"><span t-field="r.seats"/></td>
+                                    <td><span t-field="r.state"/></td>
+                                    <td>
+                                        <span t-if="r.dietary_notes" class="text-danger fw-bold"><span t-field="r.dietary_notes"/></span>
+                                        <span t-else="">-</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Shopping list</h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Ingredient</th><th class="text-end">Qty per person</th><th>Unit</th><th class="text-end">Total quantity</th><th class="text-end">Total cost</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.ingredient_ids" t-as="line">
+                                    <td><span t-field="line.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity_per_person"/></td>
+                                    <td><span t-field="line.unit"/></td>
+                                    <td class="text-end"><span t-field="line.total_quantity"/></td>
+                                    <td class="text-end"><span t-field="line.total_cost"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr><th colspan="4" class="text-end">Total ingredient cost</th><th class="text-end"><span t-field="o.ingredient_cost"/></th></tr>
+                            </tfoot>
+                        </table>
+
+                        <div class="mt-3" t-if="o.notes">
+                            <strong>Chef notes</strong>
+                            <div t-field="o.notes"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_participation_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="text-center mt-5">
+                            <h2>Certificate of participation</h2>
+                            <p class="mt-5">This certificate confirms that</p>
+                            <h3 class="mt-3"><span t-field="o.participant_name"/></h3>
+                            <p class="mt-4">
+                                attended the cooking class
+                                <strong><span t-field="o.session_id.course_id.name"/></strong>
+                                led by <strong><span t-field="o.session_id.chef_id.name"/></strong>
+                                on <strong><span t-field="o.session_id.date_start"/></strong>.
+                            </p>
+                            <div class="row mt-5 text-start">
+                                <div class="col-6"><div class="border-top pt-2">Chef instructor</div></div>
+                                <div class="col-6"><div class="border-top pt-2">Cooking school</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

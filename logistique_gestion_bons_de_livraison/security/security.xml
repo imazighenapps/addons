@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_logistique_gestion_bons_de_livraison_delivery_company" model="ir.rule">
+      <field name="name">Delivery Note multi-company</field>
+      <field name="model_id" ref="model_logistique_gestion_bons_de_livraison_delivery"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_logistique_gestion_bons_de_livraison_line_company" model="ir.rule">
+      <field name="name">Delivery Line multi-company</field>
+      <field name="model_id" ref="model_logistique_gestion_bons_de_livraison_line"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>
