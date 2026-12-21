@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo_1" model="res.partner">
+            <field name="name">Emma Wilson</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900601</field>
+            <field name="email">emma.wilson@example.com</field>
+        </record>
+        <record id="partner_demo_2" model="res.partner">
+            <field name="name">Lucas Meyer</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900602</field>
+            <field name="email">lucas.meyer@example.com</field>
+        </record>
+        <record id="partner_demo_3" model="res.partner">
+            <field name="name">Chloe Dubois</field>
+            <field name="customer_rank">1</field>
+            <field name="phone">+44 7700 900603</field>
+            <field name="email">chloe.dubois@example.com</field>
+        </record>
+
+        <record id="dog_demo_1" model="dog.dog">
+            <field name="name">Rex</field>
+            <field name="breed">German Shepherd</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=730)).date()"/>
+            <field name="sex">male</field>
+            <field name="weight_kg">32.0</field>
+            <field name="owner_id" ref="partner_demo_1"/>
+            <field name="level">basic</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=60)).date()"/>
+            <field name="vet_name">Riverside Veterinary Clinic</field>
+            <field name="reactivity_level">mild</field>
+            <field name="behavior_notes">Pulls strongly on leash, friendly with people, selective with male dogs.</field>
+        </record>
+        <record id="dog_demo_2" model="dog.dog">
+            <field name="name">Bella</field>
+            <field name="breed">Labrador Retriever</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=150)).date()"/>
+            <field name="sex">female</field>
+            <field name="weight_kg">14.5</field>
+            <field name="owner_id" ref="partner_demo_1"/>
+            <field name="level">puppy</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=20)).date()"/>
+            <field name="reactivity_level">none</field>
+            <field name="behavior_notes">Very sociable puppy, jumps on people when excited.</field>
+        </record>
+        <record id="dog_demo_3" model="dog.dog">
+            <field name="name">Rocky</field>
+            <field name="breed">French Bulldog</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=1460)).date()"/>
+            <field name="sex">male</field>
+            <field name="weight_kg">13.0</field>
+            <field name="owner_id" ref="partner_demo_3"/>
+            <field name="level">reactivity</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=300)).date()"/>
+            <field name="reactivity_level">high</field>
+            <field name="muzzle_required">True</field>
+            <field name="behavior_notes">Lunges at other dogs from 10 m, muzzle trained, loves food rewards.</field>
+        </record>
+        <record id="dog_demo_4" model="dog.dog">
+            <field name="name">Milo</field>
+            <field name="breed">Border Collie</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=1095)).date()"/>
+            <field name="sex">male</field>
+            <field name="weight_kg">19.0</field>
+            <field name="owner_id" ref="partner_demo_2"/>
+            <field name="level">intermediate</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=10)).date()"/>
+            <field name="reactivity_level">none</field>
+        </record>
+        <record id="dog_demo_5" model="dog.dog">
+            <field name="name">Coco</field>
+            <field name="breed">Cocker Spaniel</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=120)).date()"/>
+            <field name="sex">female</field>
+            <field name="weight_kg">9.5</field>
+            <field name="owner_id" ref="partner_demo_2"/>
+            <field name="level">puppy</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=45)).date()"/>
+            <field name="reactivity_level">none</field>
+        </record>
+        <record id="dog_demo_6" model="dog.dog">
+            <field name="name">Luna</field>
+            <field name="breed">Golden Retriever</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=180)).date()"/>
+            <field name="sex">female</field>
+            <field name="weight_kg">17.0</field>
+            <field name="owner_id" ref="partner_demo_3"/>
+            <field name="level">puppy</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=90)).date()"/>
+            <field name="reactivity_level">none</field>
+        </record>
+        <record id="dog_demo_7" model="dog.dog">
+            <field name="name">Daisy</field>
+            <field name="breed">Beagle</field>
+            <field name="birth_date" eval="(datetime.now() - timedelta(days=540)).date()"/>
+            <field name="sex">female</field>
+            <field name="weight_kg">11.0</field>
+            <field name="owner_id" ref="partner_demo_2"/>
+            <field name="level">basic</field>
+            <field name="vaccination_expiry" eval="(datetime.now() + timedelta(days=150)).date()"/>
+            <field name="reactivity_level">mild</field>
+            <field name="behavior_notes">Follows her nose, recall is the priority goal.</field>
+        </record>
+
+        <record id="course_demo_puppy" model="dog.course">
+            <field name="name">Puppy Socialization</field>
+            <field name="format">group</field>
+            <field name="level">puppy</field>
+            <field name="sessions_count">6</field>
+            <field name="price">35.0</field>
+            <field name="min_dogs">4</field>
+            <field name="max_dogs">8</field>
+            <field name="description">Socialization, handling, first cues and play with other puppies.</field>
+            <field name="goals">Relaxed puppy that settles, walks on a loose leash and responds to its name.</field>
+            <field name="skill_ids" eval="[
+                (0, 0, {'name': 'Sit on cue', 'sequence': 10}),
+                (0, 0, {'name': 'Loose leash walking', 'sequence': 20}),
+                (0, 0, {'name': 'Recall introduction', 'sequence': 30}),
+                (0, 0, {'name': 'Settle on mat', 'sequence': 40}),
+                (0, 0, {'name': 'Handling and grooming tolerance', 'sequence': 50}),
+            ]"/>
+        </record>
+        <record id="course_demo_basic" model="dog.course">
+            <field name="name">Basic Obedience</field>
+            <field name="format">group</field>
+            <field name="level">basic</field>
+            <field name="sessions_count">8</field>
+            <field name="price">45.0</field>
+            <field name="min_dogs">3</field>
+            <field name="max_dogs">8</field>
+            <field name="description">Core obedience cues in real-life environments with distractions.</field>
+            <field name="goals">Reliable sit/down/stay and recall around mild distractions.</field>
+
+        </record>
+        <record id="course_demo_reactive" model="dog.course">
+            <field name="name">Reactive Dog Rehab</field>
+            <field name="format">private</field>
+            <field name="level">reactivity</field>
+            <field name="sessions_count">6</field>
+            <field name="price">80.0</field>
+            <field name="min_dogs">1</field>
+            <field name="max_dogs">4</field>
+            <field name="description">Private coaching for dogs reacting to other dogs or people.</field>
+            <field name="goals">Engage-disengage at threshold distance, calm passing of other dogs.</field>
+            <field name="skill_ids" eval="[
+                (0, 0, {'name': 'Engage-disengage at distance', 'sequence': 10}),
+                (0, 0, {'name': 'Muzzle conditioning', 'sequence': 20}),
+                (0, 0, {'name': 'Threshold work', 'sequence': 30}),
+                (0, 0, {'name': 'Calm dog passings', 'sequence': 40}),
+            ]"/>
+        </record>
+        <record id="course_demo_board" model="dog.course">
+            <field name="name">Board &amp; Train Intensive</field>
+            <field name="format">board_train</field>
+            <field name="level">basic</field>
+            <field name="sessions_count">14</field>
+            <field name="price">60.0</field>
+            <field name="min_dogs">1</field>
+            <field name="max_dogs">1</field>
+            <field name="description">Two weeks of daily training while the dog boards with us, with a daily report card for the owner.</field>
+            <field name="goals">Foundations installed daily: leash skills, recall and calm behaviour at home.</field>
+        </record>
+
+        <record id="skill_basic_sit" model="dog.skill">
+            <field name="course_id" ref="course_demo_basic"/>
+            <field name="name">Sit</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="skill_basic_down" model="dog.skill">
+            <field name="course_id" ref="course_demo_basic"/>
+            <field name="name">Down</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="skill_basic_stay" model="dog.skill">
+            <field name="course_id" ref="course_demo_basic"/>
+            <field name="name">Stay with duration</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="skill_basic_recall" model="dog.skill">
+            <field name="course_id" ref="course_demo_basic"/>
+            <field name="name">Recall</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="skill_basic_leash" model="dog.skill">
+            <field name="course_id" ref="course_demo_basic"/>
+            <field name="name">Loose leash walking</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="session_demo_puppy" model="dog.session">
+            <field name="course_id" ref="course_demo_puppy"/>
+            <field name="trainer_id" ref="base.user_admin"/>
+            <field name="state">draft</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=2)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=2)).replace(hour=11, minute=0, second=0, microsecond=0)"/>
+            <field name="location">Training centre - puppy room</field>
+            <field name="seats_total">8</field>
+            <field name="price_per_dog">35.0</field>
+            <field name="session_notes">Focus: settle on mat and handling exercises.</field>
+            <field name="registration_ids" eval="[
+                (0, 0, {'dog_id': ref('dog_demo_2'), 'price_per_dog': 35.0, 'state': 'booked'}),
+                (0, 0, {'dog_id': ref('dog_demo_5'), 'price_per_dog': 35.0, 'state': 'booked'}),
+                (0, 0, {'dog_id': ref('dog_demo_6'), 'price_per_dog': 35.0, 'state': 'booked'}),
+            ]"/>
+        </record>
+
+        <record id="session_demo_basic" model="dog.session">
+            <field name="course_id" ref="course_demo_basic"/>
+            <field name="trainer_id" ref="base.user_admin"/>
+            <field name="state">confirmed</field>
+            <field name="date_start" eval="(datetime.now() + timedelta(days=3)).replace(hour=18, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=3)).replace(hour=19, minute=0, second=0, microsecond=0)"/>
+            <field name="location">Training centre - main arena</field>
+            <field name="seats_total">8</field>
+            <field name="price_per_dog">45.0</field>
+            <field name="session_notes">Focus: recall proofing with distractions.</field>
+            <field name="registration_ids" eval="[
+                (0, 0, {'dog_id': ref('dog_demo_1'), 'price_per_dog': 45.0, 'state': 'booked', 'goals_notes': 'Priority: loose leash walking'}),
+                (0, 0, {'dog_id': ref('dog_demo_4'), 'price_per_dog': 45.0, 'state': 'booked'}),
+                (0, 0, {'dog_id': ref('dog_demo_7'), 'price_per_dog': 45.0, 'state': 'booked', 'goals_notes': 'Priority: recall'}),
+            ]"/>
+        </record>
+
+        <record id="session_demo_reactive" model="dog.session">
+            <field name="course_id" ref="course_demo_reactive"/>
+            <field name="trainer_id" ref="base.user_admin"/>
+            <field name="state">completed</field>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=2)).replace(hour=9, minute=0, second=0, microsecond=0)"/>
+            <field name="date_end" eval="(datetime.now() - timedelta(days=2)).replace(hour=10, minute=0, second=0, microsecond=0)"/>
+            <field name="location">Quiet field - private session</field>
+            <field name="seats_total">4</field>
+            <field name="price_per_dog">80.0</field>
+            <field name="session_notes">Threshold work at 15 m, muzzle on for the whole session.</field>
+            <field name="registration_ids" eval="[
+                (0, 0, {'dog_id': ref('dog_demo_3'), 'price_per_dog': 80.0, 'state': 'attended'}),
+            ]"/>
+        </record>
+
+        <record id="assessment_demo_1" model="dog.assessment">
+            <field name="dog_id" ref="dog_demo_1"/>
+            <field name="skill_id" ref="skill_basic_sit"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=4)).date()"/>
+            <field name="result">mastered</field>
+            <field name="trainer_id" ref="base.user_admin"/>
+            <field name="notes">Sit instantly even with distractions.</field>
+        </record>
+        <record id="assessment_demo_2" model="dog.assessment">
+            <field name="dog_id" ref="dog_demo_1"/>
+            <field name="skill_id" ref="skill_basic_recall"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=1)).date()"/>
+            <field name="result">learning</field>
+            <field name="trainer_id" ref="base.user_admin"/>
+            <field name="notes">Good at 5 m, not yet reliable at 15 m.</field>
+        </record>
+        <record id="assessment_demo_3" model="dog.assessment">
+            <field name="dog_id" ref="dog_demo_4"/>
+            <field name="skill_id" ref="skill_basic_stay"/>
+            <field name="date" eval="(datetime.now() - timedelta(days=3)).date()"/>
+            <field name="result">mastered</field>
+            <field name="trainer_id" ref="base.user_admin"/>
+        </record>
+
+        <record id="stay_demo_rex" model="dog.stay">
+            <field name="dog_id" ref="dog_demo_1"/>
+            <field name="course_id" ref="course_demo_board"/>
+            <field name="trainer_id" ref="base.user_admin"/>
+            <field name="state">ongoing</field>
+            <field name="date_start" eval="(datetime.now() - timedelta(days=5)).date()"/>
+            <field name="date_end" eval="(datetime.now() + timedelta(days=9)).date()"/>
+            <field name="price_per_day">60.0</field>
+            <field name="goals">Loose leash walking and reliable recall, calm behaviour at home.</field>
+            <field name="notes">Feeds twice a day, likes his training treats, sleep in the kennel room.</field>
+            <field name="report_line_ids" eval="[
+                (0, 0, {'date': (datetime.now() - timedelta(days=5)).date(), 'trainer_id': ref('base.user_admin'), 'activities': 'Assessment walk, loose leash introduction, name recognition games.', 'appetite': 'good', 'behavior_notes': 'Calm in kennel, pulled hard at first then settled.', 'homework': 'Ten minutes of name-recall games with treats.'}),
+                (0, 0, {'date': (datetime.now() - timedelta(days=3)).date(), 'trainer_id': ref('base.user_admin'), 'activities': 'Leash pressure exercises in the park, recall at 10 m with long line.', 'appetite': 'good', 'behavior_notes': 'Much better focus, ignored two other dogs at distance.', 'homework': 'Short leash walks, reward eye contact.'}),
+                (0, 0, {'date': (datetime.now() - timedelta(days=1)).date(), 'trainer_id': ref('base.user_admin'), 'activities': 'Recall proofing near the playground fence, settle on mat during lunch break.', 'appetite': 'reduced', 'behavior_notes': 'Slightly tired today, settled beautifully on the mat.', 'homework': 'Mat settle practice at home, 5 minutes twice a day.'}),
+            ]"/>
+        </record>
+    </data>
+</odoo>

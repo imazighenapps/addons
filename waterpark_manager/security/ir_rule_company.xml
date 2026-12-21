@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_waterpark_attraction_company" model="ir.rule">
+        <field name="name">waterpark.attraction: own company only</field>
+        <field name="model_id" ref="model_waterpark_attraction"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_checklist_template_company" model="ir.rule">
+        <field name="name">waterpark.checklist.template: own company only</field>
+        <field name="model_id" ref="model_waterpark_checklist_template"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_checklist_template_line_company" model="ir.rule">
+        <field name="name">waterpark.checklist.template.line: own company only</field>
+        <field name="model_id" ref="model_waterpark_checklist_template_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_checklist_execution_company" model="ir.rule">
+        <field name="name">waterpark.checklist.execution: own company only</field>
+        <field name="model_id" ref="model_waterpark_checklist_execution"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_checklist_execution_line_company" model="ir.rule">
+        <field name="name">waterpark.checklist.execution.line: own company only</field>
+        <field name="model_id" ref="model_waterpark_checklist_execution_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_water_parameter_company" model="ir.rule">
+        <field name="name">waterpark.water.parameter: own company only</field>
+        <field name="model_id" ref="model_waterpark_water_parameter"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_water_test_company" model="ir.rule">
+        <field name="name">waterpark.water.test: own company only</field>
+        <field name="model_id" ref="model_waterpark_water_test"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_water_test_line_company" model="ir.rule">
+        <field name="name">waterpark.water.test.line: own company only</field>
+        <field name="model_id" ref="model_waterpark_water_test_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_planning_assignment_company" model="ir.rule">
+        <field name="name">waterpark.planning.assignment: own company only</field>
+        <field name="model_id" ref="model_waterpark_planning_assignment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_planning_assignment_operator" model="ir.rule">
+        <field name="name">waterpark.planning.assignment: operator sees own assignments only</field>
+        <field name="model_id" ref="model_waterpark_planning_assignment"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('waterpark_manager.group_waterpark_operator'))]"/>
+    </record>
+    <record id="rule_waterpark_incident_company" model="ir.rule">
+        <field name="name">waterpark.incident: own company only</field>
+        <field name="model_id" ref="model_waterpark_incident"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_maintenance_order_company" model="ir.rule">
+        <field name="name">waterpark.maintenance.order: own company only</field>
+        <field name="model_id" ref="model_waterpark_maintenance_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_waterpark_daily_closure_company" model="ir.rule">
+        <field name="name">waterpark.daily.closure: own company only</field>
+        <field name="model_id" ref="model_waterpark_daily_closure"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

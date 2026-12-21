@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_logistique_gestion_emplacement_entrepot_location_1" model="logistique_gestion_emplacement_entrepot_location">
+      <field name="name">DEMO-001</field>
+      <field name="warehouse">Demo Warehouse 1</field>
+      <field name="zone">Demo Zone 1</field>
+      <field name="aisle">Demo Aisle 1</field>
+      <field name="rack">Demo Rack 1</field>
+      <field name="level">Demo Level 1</field>
+      <field name="location_type">picking</field>
+      <field name="max_pallets">1</field>
+      <field name="current_pallets">0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_logistique_gestion_emplacement_entrepot_audit_1" model="logistique_gestion_emplacement_entrepot_audit">
+      <field name="location_id" ref="demo_logistique_gestion_emplacement_entrepot_location_1"/>
+      <field name="name">New</field>
+      <field name="counted_pallets">0</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>

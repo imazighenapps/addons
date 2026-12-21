@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groups WITHOUT category_id: `users` is the native Odoo 18 field
+         (see specification §11, house bug already paid). -->
+    <record id="print_fleet_group_user" model="res.groups">
+        <field name="name">Print Fleet User</field>
+        <field name="comment">Enter readings and service visits. Read-only on contracts and billing periods.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="print_fleet_group_manager" model="res.groups">
+        <field name="name">Print Fleet Manager</field>
+        <field name="comment">Full administration of contracts, billing periods, readings and visits.</field>
+        <field name="implied_ids" eval="[(4, ref('print_fleet_manager.print_fleet_group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_garage_repair_order" model="ir.sequence">
+            <field name="name">Repair Order</field>
+            <field name="code">garage.repair.order</field>
+            <field name="prefix">RO/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="cron_estimate_followup" model="ir.cron">
+            <field name="name">Garage: estimate follow-up</field>
+            <field name="model_id" ref="model_garage_repair_order"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_estimate_followup()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=9)).replace(hour=9, minute=0, second=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="cron_delivery_followup" model="ir.cron">
+            <field name="name">Garage: ready-for-delivery follow-up</field>
+            <field name="model_id" ref="model_garage_repair_order"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_delivery_followup()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=9)).replace(hour=9, minute=0, second=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+
+    <data>
+        <record id="check_oil" model="garage.checklist.item">
+            <field name="name">Engine oil level and condition</field>
+            <field name="category">engine</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="check_coolant" model="garage.checklist.item">
+            <field name="name">Coolant level and leaks</field>
+            <field name="category">engine</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="check_brake_fluid" model="garage.checklist.item">
+            <field name="name">Brake fluid level</field>
+            <field name="category">brakes</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="check_belts" model="garage.checklist.item">
+            <field name="name">Drive belts and hoses</field>
+            <field name="category">engine</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="check_battery" model="garage.checklist.item">
+            <field name="name">Battery and charging</field>
+            <field name="category">electrics</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="check_lights" model="garage.checklist.item">
+            <field name="name">Lights and indicators</field>
+            <field name="category">electrics</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="check_wipers" model="garage.checklist.item">
+            <field name="name">Wipers and washer</field>
+            <field name="category">exterior</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="check_tyres" model="garage.checklist.item">
+            <field name="name">Tyre tread and pressure</field>
+            <field name="category">brakes</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="check_brake_pads" model="garage.checklist.item">
+            <field name="name">Brake pads and discs</field>
+            <field name="category">brakes</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="check_suspension" model="garage.checklist.item">
+            <field name="name">Suspension and steering</field>
+            <field name="category">safety</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="check_exhaust" model="garage.checklist.item">
+            <field name="name">Exhaust and emissions</field>
+            <field name="category">safety</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="check_windshield" model="garage.checklist.item">
+            <field name="name">Windshield and mirrors</field>
+            <field name="category">exterior</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="check_body" model="garage.checklist.item">
+            <field name="name">Bodywork and paint</field>
+            <field name="category">exterior</field>
+            <field name="sequence">130</field>
+        </record>
+        <record id="check_interior" model="garage.checklist.item">
+            <field name="name">Interior and upholstery</field>
+            <field name="category">interior</field>
+            <field name="sequence">140</field>
+        </record>
+        <record id="check_seatbelts" model="garage.checklist.item">
+            <field name="name">Seat belts and airbags</field>
+            <field name="category">safety</field>
+            <field name="sequence">150</field>
+        </record>
+        <record id="check_hvac" model="garage.checklist.item">
+            <field name="name">Heating, ventilation and A/C</field>
+            <field name="category">interior</field>
+            <field name="sequence">160</field>
+        </record>
+        <record id="check_fluids" model="garage.checklist.item">
+            <field name="name">Transmission and power steering fluids</field>
+            <field name="category">engine</field>
+            <field name="sequence">170</field>
+        </record>
+        <record id="check_underbody" model="garage.checklist.item">
+            <field name="name">Underbody and corrosion</field>
+            <field name="category">safety</field>
+            <field name="sequence">180</field>
+        </record>
+        <record id="check_roadtest" model="garage.checklist.item">
+            <field name="name">Road test</field>
+            <field name="category">safety</field>
+            <field name="sequence">190</field>
+        </record>
+    </data>
+</odoo>

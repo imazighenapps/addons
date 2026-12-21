@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jeu chemins spec 3.7 / manifest backend actuel : memes xmlids que le jeu consigne front. Ne charger qu un seul jeu dans le manifest. -->
+    <record id="action_waterpark_checklist_execution" model="ir.actions.act_window">
+        <field name="name">Today's Checks</field>
+        <field name="res_model">waterpark.checklist.execution</field>
+        <field name="view_mode">tree,form</field>
+        <field name="target">current</field>
+    </record>
+<!-- ===================== Daily checklist (execution) ===================== -->
+
+    <record id="view_waterpark_checklist_execution_list" model="ir.ui.view">
+        <field name="name">waterpark.checklist.execution.list</field>
+        <field name="model">waterpark.checklist.execution</field>
+        <field name="arch" type="xml">
+            <tree string="Today's Checks">
+                <field name="execution_date"/>
+                <field name="name"/>
+                <field name="attraction_id"/>
+                <field name="template_name_snapshot"/>
+                <field name="state"/>
+                <field name="executor_id"/>
+                <field name="completed_at"/>
+                <field name="conforming_count" optional="hide"/>
+                <field name="non_conforming_count" optional="hide"/>
+                <field name="pending_required_count" optional="hide"/>
+                <field name="blocking_nonconforming_count" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_waterpark_checklist_execution_form" model="ir.ui.view">
+        <field name="name">waterpark.checklist.execution.form</field>
+        <field name="model">waterpark.checklist.execution</field>
+        <field name="arch" type="xml">
+            <form string="Checklist du jour">
+                <header>
+                    <button name="action_complete_checklist" type="object" string="Finish Check"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_closed_motivated" type="object" string="Close Attraction (with reason)"
+                            invisible="state == 'done' or state == 'closed'"/>
+                    <button name="action_reopen_to_draft" type="object" string="Reopen Check"
+                            groups="waterpark_manager.group_waterpark_manager"
+                            invisible="state != 'blocked'"/>
+                    <button name="%(waterpark_manager.report_checklist_sheet)d" type="action"
+                            string="Imprimer la fiche" class="oe_highlight" icon="fa-print"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,done,blocked,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Check"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <group string="Check">
+                            <field name="attraction_id" readonly="state != 'draft'"/>
+                            <field name="template_id" readonly="state != 'draft'"/>
+                            <field name="template_name_snapshot" readonly="1"/>
+                            <field name="execution_date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Result">
+                            <field name="executor_id" readonly="1"/>
+                            <field name="completed_at" readonly="1"/>
+                            <field name="conforming_count" readonly="1"/>
+                            <field name="non_conforming_count" readonly="1"/>
+                            <field name="pending_required_count" readonly="1"/>
+                            <field name="blocking_nonconforming_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Closure with Reason">
+                        <field name="closure_reason_code"
+                               readonly="state == 'done' or state == 'closed'"
+                               required="state == 'closed'"
+                               help="Enter the reason then save before clicking &quot;Close Attraction (with reason)&quot;"/>
+                        <field name="closure_reason"
+                               readonly="state == 'done' or state == 'closed'"
+                               required="state == 'closed'"
+                               help="Fill in then save before clicking &quot;Close Attraction (with reason)&quot;"/>
+                    </group>
+                    <field name="notes" placeholder="General note for the day for this attraction"/>
+                    <div class="text-muted mt-2">
+                        Lines are editable only while the check is "To Do".
+                        Un item bloquant non conforme bloque l'ouverture de l'attraction.
+                    </div>
+                    <field name="line_ids" nolabel="1" readonly="state != 'draft'">
+                        <tree editable="bottom">
+                            <field name="sequence"/>
+                            <field name="name"/>
+                            <field name="instruction" optional="hide"/>
+                            <field name="result"/>
+                            <field name="is_required"/>
+                            <field name="is_blocking"/>
+                            <field name="comment" optional="hide"/>
+                            <field name="photo" optional="hide"/>
+                            <field name="photo_filename" optional="hide"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waterpark_checklist_execution_search" model="ir.ui.view">
+        <field name="name">waterpark.checklist.execution.search</field>
+        <field name="model">waterpark.checklist.execution</field>
+        <field name="arch" type="xml">
+            <search string="Today's Checks">
+                <field name="name"/>
+                <field name="attraction_id"/>
+                <filter string="To Do" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Completed Compliant" name="filter_done" domain="[('state','=','done')]"/>
+                <filter string="Blocked" name="filter_blocked" domain="[('state','=','blocked')]"/>
+                <filter string="Closed with Reason" name="filter_closed" domain="[('state','=','closed')]"/>
+                    <filter string="Attraction" name="group_attraction" context="{'group_by':'attraction_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by':'execution_date'}"/>
+                
+            </search>
+        </field>
+    </record>
+</odoo>

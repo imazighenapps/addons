@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_compteurs_intelligents_meter_list" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_meter.list</field>
+    <field name="model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="arch" type="xml">
+      <tree string="Smart Meter">
+        <field name="name"/>
+        <field name="meter_type"/>
+        <field name="communication"/>
+        <field name="protocol"/>
+        <field name="site"/>
+        <field name="energy_unit"/>
+        <field name="register_count"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_meter_form" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_meter.form</field>
+    <field name="model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="arch" type="xml">
+      <form string="Smart Meter">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'decommissioned'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="meter_type"/>
+            <field name="communication"/>
+            <field name="protocol"/>
+            <field name="site"/>
+            <field name="energy_unit"/>
+            <field name="register_count"/>
+            </group>
+            <group>
+            <field name="reading_frequency_minutes"/>
+            <field name="signal_strength_dbm"/>
+            <field name="ct_ratio"/>
+            <field name="installation_date"/>
+            <field name="last_reading_date"/>
+            <field name="readings_per_day"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_meter_search" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_meter.search</field>
+    <field name="model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="arch" type="xml">
+      <search string="Smart Meter">
+        <field name="name"/>
+        <field name="meter_type"/>
+        <field name="communication"/>
+        <field name="protocol"/>
+        <field name="site"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_commissioned" string="Commissioned" domain="[('state', '=', 'commissioned')]"/>
+        <filter name="state_suspended" string="Suspended" domain="[('state', '=', 'suspended')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_meter_type" string="Meter Type" context="{'group_by': 'meter_type'}"/>
+        <filter name="group_by_installation_date" string="Installation Date" context="{'group_by': 'installation_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_compteurs_intelligents_meter_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_meter.kanban</field>
+    <field name="model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="meter_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="meter_type"/>
+        <field name="register_count"/>
+        <field name="signal_strength_dbm"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Meter Type:</span> <field name="meter_type"/></div>
+              <div><span class="text-muted">Tariff Registers:</span> <field name="register_count"/></div>
+              <div><span class="text-muted">Signal Strength (dBm):</span> <field name="signal_strength_dbm"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_meter_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_meter.graph</field>
+    <field name="model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="arch" type="xml">
+      <graph string="Smart Meter" type="bar">
+        <field name="meter_type"/>
+        <field name="register_count" type="measure"/>
+        <field name="signal_strength_dbm" type="measure"/>
+        <field name="readings_per_day" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_meter_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_meter.pivot</field>
+    <field name="model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="arch" type="xml">
+      <pivot string="Smart Meter">
+        <field name="meter_type" type="row"/>
+        <field name="register_count" type="measure"/>
+        <field name="signal_strength_dbm" type="measure"/>
+        <field name="readings_per_day" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_compteurs_intelligents_meter" model="ir.actions.act_window">
+    <field name="name">Smart Meter</field>
+    <field name="res_model">energie_gestion_compteurs_intelligents_meter</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_reading_list" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_reading.list</field>
+    <field name="model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="arch" type="xml">
+      <tree string="Meter Reading">
+        <field name="name"/>
+        <field name="meter_id"/>
+        <field name="reading_date"/>
+        <field name="index_value"/>
+        <field name="previous_index"/>
+        <field name="consumption"/>
+        <field name="unit"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_reading_form" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_reading.form</field>
+    <field name="model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="arch" type="xml">
+      <form string="Meter Reading">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="meter_id"/>
+            <field name="reading_date"/>
+            <field name="index_value"/>
+            <field name="previous_index"/>
+            <field name="consumption"/>
+            </group>
+            <group>
+            <field name="unit"/>
+            <field name="quality"/>
+            <field name="source"/>
+            <field name="expected_consumption"/>
+            <field name="drift_percent"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_reading_search" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_reading.search</field>
+    <field name="model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="arch" type="xml">
+      <search string="Meter Reading">
+        <field name="name"/>
+        <field name="meter_id"/>
+        <field name="unit"/>
+        <field name="quality"/>
+        <field name="source"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="state_disputed" string="Disputed" domain="[('state', '=', 'disputed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_unit" string="Unit" context="{'group_by': 'unit'}"/>
+        <filter name="group_by_reading_date" string="Reading Date" context="{'group_by': 'reading_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_compteurs_intelligents_reading_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_reading.kanban</field>
+    <field name="model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="unit" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="unit"/>
+        <field name="previous_index"/>
+        <field name="index_value"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Unit:</span> <field name="unit"/></div>
+              <div><span class="text-muted">Previous Index:</span> <field name="previous_index"/></div>
+              <div><span class="text-muted">Cumulative Index:</span> <field name="index_value"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_reading_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_reading.graph</field>
+    <field name="model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="arch" type="xml">
+      <graph string="Meter Reading" type="bar">
+        <field name="unit"/>
+        <field name="previous_index" type="measure"/>
+        <field name="index_value" type="measure"/>
+        <field name="expected_consumption" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_reading_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_reading.pivot</field>
+    <field name="model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="arch" type="xml">
+      <pivot string="Meter Reading">
+        <field name="unit" type="row"/>
+        <field name="previous_index" type="measure"/>
+        <field name="index_value" type="measure"/>
+        <field name="expected_consumption" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_compteurs_intelligents_reading" model="ir.actions.act_window">
+    <field name="name">Meter Reading</field>
+    <field name="res_model">energie_gestion_compteurs_intelligents_reading</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_alert_list" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_alert.list</field>
+    <field name="model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="arch" type="xml">
+      <tree string="Consumption Alert">
+        <field name="name"/>
+        <field name="meter_id"/>
+        <field name="alert_date"/>
+        <field name="alert_type"/>
+        <field name="severity"/>
+        <field name="threshold_percent"/>
+        <field name="observed_value"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_alert_form" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_alert.form</field>
+    <field name="model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="arch" type="xml">
+      <form string="Consumption Alert">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'resolved'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="meter_id"/>
+            <field name="alert_date"/>
+            <field name="alert_type"/>
+            <field name="severity"/>
+            </group>
+            <group>
+            <field name="threshold_percent"/>
+            <field name="observed_value"/>
+            <field name="expected_value"/>
+            <field name="deviation_percent"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Resolution Note">
+              <field name="resolution_note"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_alert_search" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_alert.search</field>
+    <field name="model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="arch" type="xml">
+      <search string="Consumption Alert">
+        <field name="name"/>
+        <field name="meter_id"/>
+        <field name="alert_type"/>
+        <field name="severity"/>
+        <filter name="state_draft" string="New" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_acknowledged" string="Acknowledged" domain="[('state', '=', 'acknowledged')]"/>
+        <filter name="state_resolved" string="Resolved" domain="[('state', '=', 'resolved')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_alert_type" string="Alert Type" context="{'group_by': 'alert_type'}"/>
+        <filter name="group_by_alert_date" string="Alert Date" context="{'group_by': 'alert_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_compteurs_intelligents_alert_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_alert.kanban</field>
+    <field name="model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="alert_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="alert_type"/>
+        <field name="threshold_percent"/>
+        <field name="observed_value"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Alert Type:</span> <field name="alert_type"/></div>
+              <div><span class="text-muted">Threshold (%):</span> <field name="threshold_percent"/></div>
+              <div><span class="text-muted">Observed Value:</span> <field name="observed_value"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_alert_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_alert.graph</field>
+    <field name="model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="arch" type="xml">
+      <graph string="Consumption Alert" type="bar">
+        <field name="alert_type"/>
+        <field name="threshold_percent" type="measure"/>
+        <field name="observed_value" type="measure"/>
+        <field name="expected_value" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_compteurs_intelligents_alert_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_compteurs_intelligents_alert.pivot</field>
+    <field name="model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="arch" type="xml">
+      <pivot string="Consumption Alert">
+        <field name="alert_type" type="row"/>
+        <field name="threshold_percent" type="measure"/>
+        <field name="observed_value" type="measure"/>
+        <field name="expected_value" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_compteurs_intelligents_alert" model="ir.actions.act_window">
+    <field name="name">Consumption Alert</field>
+    <field name="res_model">energie_gestion_compteurs_intelligents_alert</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_energie_gestion_compteurs_intelligents_1" name="Smart Meters" sequence="10"/>
+  <menuitem id="menu_energie_gestion_compteurs_intelligents_2" name="Meter Readings" parent="menu_energie_gestion_compteurs_intelligents_1" action="action_energie_gestion_compteurs_intelligents_reading" sequence="20"/>
+  <menuitem id="menu_energie_gestion_compteurs_intelligents_3" name="Consumption Alerts" parent="menu_energie_gestion_compteurs_intelligents_1" action="action_energie_gestion_compteurs_intelligents_alert" sequence="30"/>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_energie_gestion_fluides_frigogenes_equipment_company" model="ir.rule">
+      <field name="name">Refrigerant Equipment multi-company</field>
+      <field name="model_id" ref="model_energie_gestion_fluides_frigogenes_equipment"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_energie_gestion_fluides_frigogenes_leak_company" model="ir.rule">
+      <field name="name">Refrigerant Leak Record multi-company</field>
+      <field name="model_id" ref="model_energie_gestion_fluides_frigogenes_leak"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_energie_gestion_fluides_frigogenes_intervention_company" model="ir.rule">
+      <field name="name">Refrigerant Intervention multi-company</field>
+      <field name="model_id" ref="model_energie_gestion_fluides_frigogenes_intervention"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

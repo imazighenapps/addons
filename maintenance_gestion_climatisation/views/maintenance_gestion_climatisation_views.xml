@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_maintenance_gestion_climatisation_ac_unit_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_ac_unit.list</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="arch" type="xml">
+      <tree string="Air Conditioning Unit">
+        <field name="name"/>
+        <field name="serial_number"/>
+        <field name="unit_type"/>
+        <field name="site_location"/>
+        <field name="cooling_capacity_kw"/>
+        <field name="refrigerant_type"/>
+        <field name="refrigerant_charge_kg"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_ac_unit_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_ac_unit.form</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="arch" type="xml">
+      <form string="Air Conditioning Unit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'decommissioned'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="serial_number"/>
+            <field name="unit_type"/>
+            <field name="site_location"/>
+            <field name="cooling_capacity_kw"/>
+            <field name="refrigerant_type"/>
+            </group>
+            <group>
+            <field name="refrigerant_charge_kg"/>
+            <field name="co2_equivalent_t"/>
+            <field name="leak_check_frequency"/>
+            <field name="last_leak_check"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_ac_unit_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_ac_unit.search</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="arch" type="xml">
+      <search string="Air Conditioning Unit">
+        <field name="name"/>
+        <field name="serial_number"/>
+        <field name="unit_type"/>
+        <field name="site_location"/>
+        <field name="refrigerant_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_service" string="In Service" domain="[('state', '=', 'in_service')]"/>
+        <filter name="state_under_maintenance" string="Under Maintenance" domain="[('state', '=', 'under_maintenance')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_unit_type" string="Unit Type" context="{'group_by': 'unit_type'}"/>
+        <filter name="group_by_last_leak_check" string="Last Leak Check" context="{'group_by': 'last_leak_check'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_climatisation_ac_unit_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_ac_unit.kanban</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="unit_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="unit_type"/>
+        <field name="co2_equivalent_t"/>
+        <field name="refrigerant_charge_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Unit Type:</span> <field name="unit_type"/></div>
+              <div><span class="text-muted">CO2 Equivalent (t):</span> <field name="co2_equivalent_t"/></div>
+              <div><span class="text-muted">Refrigerant Charge (kg):</span> <field name="refrigerant_charge_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_ac_unit_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_ac_unit.graph</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="arch" type="xml">
+      <graph string="Air Conditioning Unit" type="bar">
+        <field name="unit_type"/>
+        <field name="co2_equivalent_t" type="measure"/>
+        <field name="refrigerant_charge_kg" type="measure"/>
+        <field name="cooling_capacity_kw" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_ac_unit_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_ac_unit.pivot</field>
+    <field name="model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="arch" type="xml">
+      <pivot string="Air Conditioning Unit">
+        <field name="unit_type" type="row"/>
+        <field name="co2_equivalent_t" type="measure"/>
+        <field name="refrigerant_charge_kg" type="measure"/>
+        <field name="cooling_capacity_kw" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_climatisation_ac_unit" model="ir.actions.act_window">
+    <field name="name">Air Conditioning Unit</field>
+    <field name="res_model">maintenance_gestion_climatisation_ac_unit</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_leak_test_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_leak_test.list</field>
+    <field name="model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="arch" type="xml">
+      <tree string="Refrigerant Leak Test">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="test_date"/>
+        <field name="test_method"/>
+        <field name="technician_certificate"/>
+        <field name="detected_leak"/>
+        <field name="leak_rate_g_year"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_leak_test_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_leak_test.form</field>
+    <field name="model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="arch" type="xml">
+      <form string="Refrigerant Leak Test">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="unit_id"/>
+            <field name="test_date"/>
+            <field name="test_method"/>
+            <field name="technician_certificate"/>
+            <field name="detected_leak"/>
+            </group>
+            <group>
+            <field name="leak_rate_g_year"/>
+            <field name="refrigerant_added_kg"/>
+            <field name="co2_added_t"/>
+            <field name="result"/>
+            <field name="next_test_date"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_leak_test_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_leak_test.search</field>
+    <field name="model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="arch" type="xml">
+      <search string="Refrigerant Leak Test">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="test_method"/>
+        <field name="technician_certificate"/>
+        <field name="result"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_performed" string="Performed" domain="[('state', '=', 'performed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_test_method" string="Test Method" context="{'group_by': 'test_method'}"/>
+        <filter name="group_by_test_date" string="Test Date" context="{'group_by': 'test_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_climatisation_leak_test_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_leak_test.kanban</field>
+    <field name="model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="test_method" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="test_method"/>
+        <field name="co2_added_t"/>
+        <field name="leak_rate_g_year"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Test Method:</span> <field name="test_method"/></div>
+              <div><span class="text-muted">CO2 Added (t):</span> <field name="co2_added_t"/></div>
+              <div><span class="text-muted">Leak Rate (g/year):</span> <field name="leak_rate_g_year"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_leak_test_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_leak_test.graph</field>
+    <field name="model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="arch" type="xml">
+      <graph string="Refrigerant Leak Test" type="bar">
+        <field name="test_method"/>
+        <field name="co2_added_t" type="measure"/>
+        <field name="leak_rate_g_year" type="measure"/>
+        <field name="refrigerant_added_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_leak_test_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_leak_test.pivot</field>
+    <field name="model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="arch" type="xml">
+      <pivot string="Refrigerant Leak Test">
+        <field name="test_method" type="row"/>
+        <field name="co2_added_t" type="measure"/>
+        <field name="leak_rate_g_year" type="measure"/>
+        <field name="refrigerant_added_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_climatisation_leak_test" model="ir.actions.act_window">
+    <field name="name">Refrigerant Leak Test</field>
+    <field name="res_model">maintenance_gestion_climatisation_leak_test</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_seasonal_plan_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_seasonal_plan.list</field>
+    <field name="model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="arch" type="xml">
+      <tree string="Seasonal Maintenance Plan">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="season"/>
+        <field name="planned_date"/>
+        <field name="filter_change_required"/>
+        <field name="coil_cleaning_required"/>
+        <field name="drain_check_required"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_seasonal_plan_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_seasonal_plan.form</field>
+    <field name="model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="arch" type="xml">
+      <form string="Seasonal Maintenance Plan">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'planned'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'done'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="unit_id"/>
+            <field name="season"/>
+            <field name="planned_date"/>
+            <field name="filter_change_required"/>
+            </group>
+            <group>
+            <field name="coil_cleaning_required"/>
+            <field name="drain_check_required"/>
+            <field name="task_count"/>
+            <field name="estimated_hours"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Tasks Summary">
+              <field name="tasks_summary"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_seasonal_plan_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_seasonal_plan.search</field>
+    <field name="model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="arch" type="xml">
+      <search string="Seasonal Maintenance Plan">
+        <field name="name"/>
+        <field name="unit_id"/>
+        <field name="season"/>
+        <field name="user_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_season" string="Season" context="{'group_by': 'season'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_climatisation_seasonal_plan_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_seasonal_plan.kanban</field>
+    <field name="model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="season" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="season"/>
+        <field name="estimated_hours"/>
+        <field name="task_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Season:</span> <field name="season"/></div>
+              <div><span class="text-muted">Estimated Hours:</span> <field name="estimated_hours"/></div>
+              <div><span class="text-muted">Task Count:</span> <field name="task_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_seasonal_plan_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_seasonal_plan.graph</field>
+    <field name="model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="arch" type="xml">
+      <graph string="Seasonal Maintenance Plan" type="bar">
+        <field name="season"/>
+        <field name="estimated_hours" type="measure"/>
+        <field name="task_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_climatisation_seasonal_plan_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_climatisation_seasonal_plan.pivot</field>
+    <field name="model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="arch" type="xml">
+      <pivot string="Seasonal Maintenance Plan">
+        <field name="season" type="row"/>
+        <field name="estimated_hours" type="measure"/>
+        <field name="task_count" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_climatisation_seasonal_plan" model="ir.actions.act_window">
+    <field name="name">Seasonal Maintenance Plan</field>
+    <field name="res_model">maintenance_gestion_climatisation_seasonal_plan</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_maintenance_gestion_climatisation_1" name="Air Conditioning" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_climatisation_2" name="Leak Tests" parent="menu_maintenance_gestion_climatisation_1" action="action_maintenance_gestion_climatisation_leak_test" sequence="20"/>
+  <menuitem id="menu_maintenance_gestion_climatisation_3" name="Seasonal Plans" parent="menu_maintenance_gestion_climatisation_1" action="action_maintenance_gestion_climatisation_seasonal_plan" sequence="30"/>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_environnement_gestion_efficacite_energetique_asset_1" model="environnement_gestion_efficacite_energetique_asset">
+      <field name="name">New</field>
+      <field name="asset_name">Demo Asset Name 1</field>
+      <field name="site">Demo Site 1</field>
+      <field name="energy_source">electricity</field>
+      <field name="baseline_kwh">10.0</field>
+      <field name="target_kwh">10.0</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_environnement_gestion_efficacite_energetique_measure_1" model="environnement_gestion_efficacite_energetique_measure">
+      <field name="asset_id" ref="demo_environnement_gestion_efficacite_energetique_asset_1"/>
+      <field name="name">New</field>
+      <field name="consumption_kwh">10.0</field>
+      <field name="production_unit">10.0</field>
+      <field name="cost">10.0</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_environnement_gestion_efficacite_energetique_action_1" model="environnement_gestion_efficacite_energetique_action">
+      <field name="asset_id" ref="demo_environnement_gestion_efficacite_energetique_asset_1"/>
+      <field name="name">New</field>
+      <field name="action_name">Demo Action Name 1</field>
+      <field name="planned_date">2026-01-15</field>
+      <field name="expected_saving_kwh">10.0</field>
+      <field name="actual_saving_kwh">10.0</field>
+      <field name="investment_cost">10.0</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>

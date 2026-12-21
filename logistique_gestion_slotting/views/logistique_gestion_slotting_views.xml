@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_logistique_gestion_slotting_item_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.list</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <tree string="Slotted Item">
+        <field name="name"/>
+        <field name="product_name"/>
+        <field name="sku_code"/>
+        <field name="rotation_class"/>
+        <field name="picks_per_month"/>
+        <field name="current_location"/>
+        <field name="recommended_location"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_item_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.form</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <form string="Slotted Item">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_name"/>
+            <field name="sku_code"/>
+            <field name="rotation_class"/>
+            </group>
+            <group>
+            <field name="picks_per_month"/>
+            <field name="current_location"/>
+            <field name="recommended_location"/>
+            <field name="weight_kg"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_item_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.search</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <search string="Slotted Item">
+        <field name="name"/>
+        <field name="product_name"/>
+        <field name="sku_code"/>
+        <field name="rotation_class"/>
+        <field name="current_location"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_rotation_class" string="Rotation Class" context="{'group_by': 'rotation_class'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_logistique_gestion_slotting_item_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.kanban</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="rotation_class" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="rotation_class"/>
+        <field name="weight_kg"/>
+        <field name="picks_per_month"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Rotation Class:</span> <field name="rotation_class"/></div>
+              <div><span class="text-muted">Weight (kg):</span> <field name="weight_kg"/></div>
+              <div><span class="text-muted">Picks per Month:</span> <field name="picks_per_month"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_item_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.graph</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <graph string="Slotted Item" type="bar">
+        <field name="rotation_class"/>
+        <field name="weight_kg" type="measure"/>
+        <field name="picks_per_month" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_item_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_item.pivot</field>
+    <field name="model">logistique_gestion_slotting_item</field>
+    <field name="arch" type="xml">
+      <pivot string="Slotted Item">
+        <field name="rotation_class" type="row"/>
+        <field name="weight_kg" type="measure"/>
+        <field name="picks_per_month" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_slotting_item" model="ir.actions.act_window">
+    <field name="name">Slotted Item</field>
+    <field name="res_model">logistique_gestion_slotting_item</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.list</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <tree string="Relocation Task">
+        <field name="name"/>
+        <field name="item_id"/>
+        <field name="from_location"/>
+        <field name="to_location"/>
+        <field name="planned_date"/>
+        <field name="reason"/>
+        <field name="completed"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.form</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <form string="Relocation Task">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="item_id"/>
+            <field name="from_location"/>
+            <field name="to_location"/>
+            </group>
+            <group>
+            <field name="planned_date"/>
+            <field name="reason"/>
+            <field name="completed"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.search</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <search string="Relocation Task">
+        <field name="name"/>
+        <field name="item_id"/>
+        <field name="from_location"/>
+        <field name="to_location"/>
+        <field name="reason"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_reason" string="Reason" context="{'group_by': 'reason'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_logistique_gestion_slotting_relocation_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.kanban</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="reason" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="reason"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Reason:</span> <field name="reason"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.graph</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <graph string="Relocation Task" type="bar">
+        <field name="reason"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_slotting_relocation_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_slotting_relocation.pivot</field>
+    <field name="model">logistique_gestion_slotting_relocation</field>
+    <field name="arch" type="xml">
+      <pivot string="Relocation Task">
+        <field name="reason" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_slotting_relocation" model="ir.actions.act_window">
+    <field name="name">Relocation Task</field>
+    <field name="res_model">logistique_gestion_slotting_relocation</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_logistique_gestion_slotting_1" name="Slotting" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_slotting_2" name="Items" parent="menu_logistique_gestion_slotting_1" action="action_logistique_gestion_slotting_item" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_slotting_3" name="Relocations" parent="menu_logistique_gestion_slotting_1" action="action_logistique_gestion_slotting_relocation" sequence="20"/>
+</odoo>

@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_panneaux_solaires_plant_list" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.list</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <tree string="Solar Plant">
+        <field name="name"/>
+        <field name="plant_name"/>
+        <field name="site"/>
+        <field name="commissioning_date"/>
+        <field name="installed_power_kwp"/>
+        <field name="panel_count"/>
+        <field name="inverter_count"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_plant_form" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.form</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <form string="Solar Plant">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'offline'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_name"/>
+            <field name="site"/>
+            <field name="commissioning_date"/>
+            <field name="installed_power_kwp"/>
+            </group>
+            <group>
+            <field name="panel_count"/>
+            <field name="inverter_count"/>
+            <field name="expected_annual_kwh"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_plant_search" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.search</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <search string="Solar Plant">
+        <field name="name"/>
+        <field name="plant_name"/>
+        <field name="site"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_operating" string="Operating" domain="[('state', '=', 'operating')]"/>
+        <filter name="state_maintenance" string="Maintenance" domain="[('state', '=', 'maintenance')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_responsible_id" string="Responsible" context="{'group_by': 'responsible_id'}"/>
+        <filter name="group_by_commissioning_date" string="Commissioning Date" context="{'group_by': 'commissioning_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_panneaux_solaires_plant_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.kanban</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="responsible_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="responsible_id"/>
+        <field name="expected_annual_kwh"/>
+        <field name="panel_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Responsible:</span> <field name="responsible_id"/></div>
+              <div><span class="text-muted">Expected Annual Production (kWh):</span> <field name="expected_annual_kwh"/></div>
+              <div><span class="text-muted">Panel Count:</span> <field name="panel_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_plant_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.graph</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <graph string="Solar Plant" type="bar">
+        <field name="responsible_id"/>
+        <field name="expected_annual_kwh" type="measure"/>
+        <field name="panel_count" type="measure"/>
+        <field name="inverter_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_plant_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_plant.pivot</field>
+    <field name="model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="arch" type="xml">
+      <pivot string="Solar Plant">
+        <field name="responsible_id" type="row"/>
+        <field name="expected_annual_kwh" type="measure"/>
+        <field name="panel_count" type="measure"/>
+        <field name="inverter_count" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_panneaux_solaires_plant" model="ir.actions.act_window">
+    <field name="name">Solar Plant</field>
+    <field name="res_model">energie_gestion_panneaux_solaires_plant</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_list" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.list</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <tree string="Production Reading">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="reading_date"/>
+        <field name="produced_kwh"/>
+        <field name="irradiation_kwh_m2"/>
+        <field name="performance_ratio"/>
+        <field name="self_consumed_kwh"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_form" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.form</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <form string="Production Reading">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_id"/>
+            <field name="reading_date"/>
+            <field name="produced_kwh"/>
+            </group>
+            <group>
+            <field name="irradiation_kwh_m2"/>
+            <field name="performance_ratio"/>
+            <field name="self_consumed_kwh"/>
+            <field name="exported_kwh"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_search" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.search</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <search string="Production Reading">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+        <filter name="state_disputed" string="Disputed" domain="[('state', '=', 'disputed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_plant_id" string="Solar Plant" context="{'group_by': 'plant_id'}"/>
+        <filter name="group_by_reading_date" string="Reading Date" context="{'group_by': 'reading_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_panneaux_solaires_production_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.kanban</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="plant_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="produced_kwh"/>
+        <field name="self_consumed_kwh"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Solar Plant:</span> <field name="plant_id"/></div>
+              <div><span class="text-muted">Produced Energy (kWh):</span> <field name="produced_kwh"/></div>
+              <div><span class="text-muted">Self-Consumed (kWh):</span> <field name="self_consumed_kwh"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.graph</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <graph string="Production Reading" type="bar">
+        <field name="plant_id"/>
+        <field name="produced_kwh" type="measure"/>
+        <field name="self_consumed_kwh" type="measure"/>
+        <field name="irradiation_kwh_m2" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_production_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_production.pivot</field>
+    <field name="model">energie_gestion_panneaux_solaires_production</field>
+    <field name="arch" type="xml">
+      <pivot string="Production Reading">
+        <field name="plant_id" type="row"/>
+        <field name="produced_kwh" type="measure"/>
+        <field name="self_consumed_kwh" type="measure"/>
+        <field name="irradiation_kwh_m2" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_panneaux_solaires_production" model="ir.actions.act_window">
+    <field name="name">Production Reading</field>
+    <field name="res_model">energie_gestion_panneaux_solaires_production</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_list" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.list</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <tree string="Panel Cleaning">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="planned_date"/>
+        <field name="done_date"/>
+        <field name="cleaning_type"/>
+        <field name="soiling_rate_pct"/>
+        <field name="water_used_l"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_form" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.form</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <form string="Panel Cleaning">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="plant_id"/>
+            <field name="planned_date"/>
+            <field name="done_date"/>
+            </group>
+            <group>
+            <field name="cleaning_type"/>
+            <field name="soiling_rate_pct"/>
+            <field name="water_used_l"/>
+            <field name="technician_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_search" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.search</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <search string="Panel Cleaning">
+        <field name="name"/>
+        <field name="plant_id"/>
+        <field name="cleaning_type"/>
+        <field name="technician_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_cleaning_type" string="Cleaning Type" context="{'group_by': 'cleaning_type'}"/>
+        <filter name="group_by_planned_date" string="Planned Date" context="{'group_by': 'planned_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.kanban</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="cleaning_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="cleaning_type"/>
+        <field name="soiling_rate_pct"/>
+        <field name="water_used_l"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Cleaning Type:</span> <field name="cleaning_type"/></div>
+              <div><span class="text-muted">Soiling Rate (%):</span> <field name="soiling_rate_pct"/></div>
+              <div><span class="text-muted">Water Used (L):</span> <field name="water_used_l"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.graph</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <graph string="Panel Cleaning" type="bar">
+        <field name="cleaning_type"/>
+        <field name="soiling_rate_pct" type="measure"/>
+        <field name="water_used_l" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_panneaux_solaires_cleaning_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_panneaux_solaires_cleaning.pivot</field>
+    <field name="model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="arch" type="xml">
+      <pivot string="Panel Cleaning">
+        <field name="cleaning_type" type="row"/>
+        <field name="soiling_rate_pct" type="measure"/>
+        <field name="water_used_l" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_panneaux_solaires_cleaning" model="ir.actions.act_window">
+    <field name="name">Panel Cleaning</field>
+    <field name="res_model">energie_gestion_panneaux_solaires_cleaning</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_1" name="Solar" sequence="10"/>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_2" name="Plants" parent="menu_energie_gestion_panneaux_solaires_1" action="action_energie_gestion_panneaux_solaires_plant" sequence="10"/>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_3" name="Production" parent="menu_energie_gestion_panneaux_solaires_1" action="action_energie_gestion_panneaux_solaires_production" sequence="20"/>
+  <menuitem id="menu_energie_gestion_panneaux_solaires_4" name="Cleaning" parent="menu_energie_gestion_panneaux_solaires_1" action="action_energie_gestion_panneaux_solaires_cleaning" sequence="30"/>
+</odoo>

@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_qualite_gestion_documents_qualite_document_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_document.list</field>
+    <field name="model">qualite_gestion_documents_qualite_document</field>
+    <field name="arch" type="xml">
+      <tree string="Quality Document">
+        <field name="name"/>
+        <field name="document_type"/>
+        <field name="process_area"/>
+        <field name="doc_reference"/>
+        <field name="owner_id"/>
+        <field name="review_interval_months"/>
+        <field name="last_review_date"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_document_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_document.form</field>
+    <field name="model">qualite_gestion_documents_qualite_document</field>
+    <field name="arch" type="xml">
+      <form string="Quality Document">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="document_type"/>
+            <field name="process_area"/>
+            <field name="doc_reference"/>
+            <field name="owner_id"/>
+            </group>
+            <group>
+            <field name="review_interval_months"/>
+            <field name="last_review_date"/>
+            <field name="next_review_date"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Versions">
+              <field name="version_ids"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_document_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_document.search</field>
+    <field name="model">qualite_gestion_documents_qualite_document</field>
+    <field name="arch" type="xml">
+      <search string="Quality Document">
+        <field name="name"/>
+        <field name="document_type"/>
+        <field name="process_area"/>
+        <field name="doc_reference"/>
+        <field name="owner_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="In Approval" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Approved" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_document_type" string="Document Type" context="{'group_by': 'document_type'}"/>
+        <filter name="group_by_last_review_date" string="Last Review Date" context="{'group_by': 'last_review_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_qualite_gestion_documents_qualite_document_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_document.kanban</field>
+    <field name="model">qualite_gestion_documents_qualite_document</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="document_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="document_type"/>
+        <field name="review_interval_months"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Document Type:</span> <field name="document_type"/></div>
+              <div><span class="text-muted">Review Cycle (Months):</span> <field name="review_interval_months"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_document_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_document.graph</field>
+    <field name="model">qualite_gestion_documents_qualite_document</field>
+    <field name="arch" type="xml">
+      <graph string="Quality Document" type="bar">
+        <field name="document_type"/>
+        <field name="review_interval_months" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_document_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_document.pivot</field>
+    <field name="model">qualite_gestion_documents_qualite_document</field>
+    <field name="arch" type="xml">
+      <pivot string="Quality Document">
+        <field name="document_type" type="row"/>
+        <field name="review_interval_months" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_documents_qualite_document" model="ir.actions.act_window">
+    <field name="name">Quality Document</field>
+    <field name="res_model">qualite_gestion_documents_qualite_document</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_version_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_version.list</field>
+    <field name="model">qualite_gestion_documents_qualite_version</field>
+    <field name="arch" type="xml">
+      <tree string="Document Version">
+        <field name="name"/>
+        <field name="document_id"/>
+        <field name="version_label"/>
+        <field name="revision_date"/>
+        <field name="author_id"/>
+        <field name="approver_id"/>
+        <field name="approval_date"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_version_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_version.form</field>
+    <field name="model">qualite_gestion_documents_qualite_version</field>
+    <field name="arch" type="xml">
+      <form string="Document Version">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="document_id"/>
+            <field name="version_label"/>
+            <field name="revision_date"/>
+            <field name="author_id"/>
+            </group>
+            <group>
+            <field name="approver_id"/>
+            <field name="approval_date"/>
+            <field name="is_current"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Change Summary">
+              <field name="change_summary"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_version_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_version.search</field>
+    <field name="model">qualite_gestion_documents_qualite_version</field>
+    <field name="arch" type="xml">
+      <search string="Document Version">
+        <field name="name"/>
+        <field name="document_id"/>
+        <field name="version_label"/>
+        <field name="author_id"/>
+        <field name="approver_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Under Approval" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Approved" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_document_id" string="Document" context="{'group_by': 'document_id'}"/>
+        <filter name="group_by_revision_date" string="Revision Date" context="{'group_by': 'revision_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_qualite_gestion_documents_qualite_version_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_version.kanban</field>
+    <field name="model">qualite_gestion_documents_qualite_version</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="document_id" class="o_kanban_small_column">
+        <field name="version_label"/>
+        <field name="document_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="version_label"/></strong>
+              <div><span class="text-muted">Document:</span> <field name="document_id"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_version_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_version.graph</field>
+    <field name="model">qualite_gestion_documents_qualite_version</field>
+    <field name="arch" type="xml">
+      <graph string="Document Version" type="bar">
+        <field name="document_id"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_version_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_version.pivot</field>
+    <field name="model">qualite_gestion_documents_qualite_version</field>
+    <field name="arch" type="xml">
+      <pivot string="Document Version">
+        <field name="document_id" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_documents_qualite_version" model="ir.actions.act_window">
+    <field name="name">Document Version</field>
+    <field name="res_model">qualite_gestion_documents_qualite_version</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_distribution_list" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_distribution.list</field>
+    <field name="model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="arch" type="xml">
+      <tree string="Document Distribution">
+        <field name="name"/>
+        <field name="version_id"/>
+        <field name="recipient_type"/>
+        <field name="recipient_id"/>
+        <field name="copies"/>
+        <field name="distributed_on"/>
+        <field name="acknowledgment_required"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_distribution_form" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_distribution.form</field>
+    <field name="model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="arch" type="xml">
+      <form string="Document Distribution">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="version_id"/>
+            <field name="recipient_type"/>
+            <field name="recipient_id"/>
+            <field name="copies"/>
+            </group>
+            <group>
+            <field name="distributed_on"/>
+            <field name="acknowledgment_required"/>
+            <field name="acknowledgment_date"/>
+            <field name="is_pending_ack"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_distribution_search" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_distribution.search</field>
+    <field name="model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="arch" type="xml">
+      <search string="Document Distribution">
+        <field name="name"/>
+        <field name="version_id"/>
+        <field name="recipient_type"/>
+        <field name="recipient_id"/>
+        <field name="user_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Issued" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_done" string="Acknowledged" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_recipient_type" string="Recipient Type" context="{'group_by': 'recipient_type'}"/>
+        <filter name="group_by_distributed_on" string="Distribution Date" context="{'group_by': 'distributed_on'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_qualite_gestion_documents_qualite_distribution_kanban" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_distribution.kanban</field>
+    <field name="model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="recipient_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="recipient_type"/>
+        <field name="copies"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Recipient Type:</span> <field name="recipient_type"/></div>
+              <div><span class="text-muted">Number of Copies:</span> <field name="copies"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_distribution_graph" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_distribution.graph</field>
+    <field name="model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="arch" type="xml">
+      <graph string="Document Distribution" type="bar">
+        <field name="recipient_type"/>
+        <field name="copies" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_qualite_gestion_documents_qualite_distribution_pivot" model="ir.ui.view">
+    <field name="name">qualite_gestion_documents_qualite_distribution.pivot</field>
+    <field name="model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="arch" type="xml">
+      <pivot string="Document Distribution">
+        <field name="recipient_type" type="row"/>
+        <field name="copies" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_qualite_gestion_documents_qualite_distribution" model="ir.actions.act_window">
+    <field name="name">Document Distribution</field>
+    <field name="res_model">qualite_gestion_documents_qualite_distribution</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_qualite_gestion_documents_qualite_1" name="Quality Documents" sequence="10"/>
+  <menuitem id="menu_qualite_gestion_documents_qualite_2" name="Versions" parent="menu_qualite_gestion_documents_qualite_1" action="action_qualite_gestion_documents_qualite_version" sequence="20"/>
+  <menuitem id="menu_qualite_gestion_documents_qualite_3" name="Distribution" parent="menu_qualite_gestion_documents_qualite_1" action="action_qualite_gestion_documents_qualite_distribution" sequence="30"/>
+</odoo>

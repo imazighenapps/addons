@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_energie_gestion_fluides_frigogenes_equipment_list" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_equipment.list</field>
+    <field name="model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="arch" type="xml">
+      <tree string="Refrigerant Equipment">
+        <field name="name"/>
+        <field name="equipment_name"/>
+        <field name="location"/>
+        <field name="refrigerant_type"/>
+        <field name="gwp"/>
+        <field name="nominal_charge_kg"/>
+        <field name="current_charge_kg"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_equipment_form" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_equipment.form</field>
+    <field name="model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="arch" type="xml">
+      <form string="Refrigerant Equipment">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'decommissioned'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="equipment_name"/>
+            <field name="location"/>
+            <field name="refrigerant_type"/>
+            <field name="gwp"/>
+            <field name="nominal_charge_kg"/>
+            </group>
+            <group>
+            <field name="current_charge_kg"/>
+            <field name="co2_equivalent_t"/>
+            <field name="leak_test_frequency_months"/>
+            <field name="last_leak_test_date"/>
+            <field name="next_leak_test_date"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_equipment_search" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_equipment.search</field>
+    <field name="model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="arch" type="xml">
+      <search string="Refrigerant Equipment">
+        <field name="name"/>
+        <field name="equipment_name"/>
+        <field name="location"/>
+        <field name="refrigerant_type"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_service" string="In Service" domain="[('state', '=', 'in_service')]"/>
+        <filter name="state_leak_detected" string="Leak Detected" domain="[('state', '=', 'leak_detected')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_refrigerant_type" string="Refrigerant Type" context="{'group_by': 'refrigerant_type'}"/>
+        <filter name="group_by_last_leak_test_date" string="Last Leak Test Date" context="{'group_by': 'last_leak_test_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_fluides_frigogenes_equipment_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_equipment.kanban</field>
+    <field name="model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="refrigerant_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="refrigerant_type"/>
+        <field name="gwp"/>
+        <field name="co2_equivalent_t"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Refrigerant Type:</span> <field name="refrigerant_type"/></div>
+              <div><span class="text-muted">GWP (kg CO2e/kg):</span> <field name="gwp"/></div>
+              <div><span class="text-muted">CO2 Equivalent (tCO2e):</span> <field name="co2_equivalent_t"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_equipment_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_equipment.graph</field>
+    <field name="model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="arch" type="xml">
+      <graph string="Refrigerant Equipment" type="bar">
+        <field name="refrigerant_type"/>
+        <field name="gwp" type="measure"/>
+        <field name="co2_equivalent_t" type="measure"/>
+        <field name="nominal_charge_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_equipment_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_equipment.pivot</field>
+    <field name="model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="arch" type="xml">
+      <pivot string="Refrigerant Equipment">
+        <field name="refrigerant_type" type="row"/>
+        <field name="gwp" type="measure"/>
+        <field name="co2_equivalent_t" type="measure"/>
+        <field name="nominal_charge_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_fluides_frigogenes_equipment" model="ir.actions.act_window">
+    <field name="name">Refrigerant Equipment</field>
+    <field name="res_model">energie_gestion_fluides_frigogenes_equipment</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_leak_list" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_leak.list</field>
+    <field name="model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="arch" type="xml">
+      <tree string="Refrigerant Leak Record">
+        <field name="name"/>
+        <field name="equipment_id"/>
+        <field name="detection_date"/>
+        <field name="repair_date"/>
+        <field name="leak_location"/>
+        <field name="leaked_kg"/>
+        <field name="recovered_kg"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_leak_form" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_leak.form</field>
+    <field name="model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="arch" type="xml">
+      <form string="Refrigerant Leak Record">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'closed'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="equipment_id"/>
+            <field name="detection_date"/>
+            <field name="repair_date"/>
+            <field name="leak_location"/>
+            </group>
+            <group>
+            <field name="leaked_kg"/>
+            <field name="recovered_kg"/>
+            <field name="net_loss_kg"/>
+            <field name="severity"/>
+            <field name="technician_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Root Cause">
+              <field name="cause"/>
+            </page>
+            <page string="Corrective Action">
+              <field name="corrective_action"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_leak_search" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_leak.search</field>
+    <field name="model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="arch" type="xml">
+      <search string="Refrigerant Leak Record">
+        <field name="name"/>
+        <field name="equipment_id"/>
+        <field name="leak_location"/>
+        <field name="severity"/>
+        <field name="technician_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+        <filter name="state_repaired" string="Repaired" domain="[('state', '=', 'repaired')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_severity" string="Severity" context="{'group_by': 'severity'}"/>
+        <filter name="group_by_detection_date" string="Detection Date" context="{'group_by': 'detection_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_fluides_frigogenes_leak_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_leak.kanban</field>
+    <field name="model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="severity" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="severity"/>
+        <field name="net_loss_kg"/>
+        <field name="recovered_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Severity:</span> <field name="severity"/></div>
+              <div><span class="text-muted">Net Loss (kg):</span> <field name="net_loss_kg"/></div>
+              <div><span class="text-muted">Recovered Quantity (kg):</span> <field name="recovered_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_leak_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_leak.graph</field>
+    <field name="model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="arch" type="xml">
+      <graph string="Refrigerant Leak Record" type="bar">
+        <field name="severity"/>
+        <field name="net_loss_kg" type="measure"/>
+        <field name="recovered_kg" type="measure"/>
+        <field name="leaked_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_leak_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_leak.pivot</field>
+    <field name="model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="arch" type="xml">
+      <pivot string="Refrigerant Leak Record">
+        <field name="severity" type="row"/>
+        <field name="net_loss_kg" type="measure"/>
+        <field name="recovered_kg" type="measure"/>
+        <field name="leaked_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_fluides_frigogenes_leak" model="ir.actions.act_window">
+    <field name="name">Refrigerant Leak Record</field>
+    <field name="res_model">energie_gestion_fluides_frigogenes_leak</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_intervention_list" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_intervention.list</field>
+    <field name="model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="arch" type="xml">
+      <tree string="Refrigerant Intervention">
+        <field name="name"/>
+        <field name="equipment_id"/>
+        <field name="intervention_type"/>
+        <field name="intervention_date"/>
+        <field name="technician_id"/>
+        <field name="quantity_added_kg"/>
+        <field name="quantity_recovered_kg"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_intervention_form" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_intervention.form</field>
+    <field name="model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="arch" type="xml">
+      <form string="Refrigerant Intervention">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="equipment_id"/>
+            <field name="intervention_type"/>
+            <field name="intervention_date"/>
+            <field name="technician_id"/>
+            </group>
+            <group>
+            <field name="quantity_added_kg"/>
+            <field name="quantity_recovered_kg"/>
+            <field name="leak_detected"/>
+            <field name="certificate_number"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Notes">
+              <field name="notes"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_intervention_search" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_intervention.search</field>
+    <field name="model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="arch" type="xml">
+      <search string="Refrigerant Intervention">
+        <field name="name"/>
+        <field name="equipment_id"/>
+        <field name="intervention_type"/>
+        <field name="technician_id"/>
+        <field name="certificate_number"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_intervention_type" string="Intervention Type" context="{'group_by': 'intervention_type'}"/>
+        <filter name="group_by_intervention_date" string="Intervention Date" context="{'group_by': 'intervention_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_energie_gestion_fluides_frigogenes_intervention_kanban" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_intervention.kanban</field>
+    <field name="model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="intervention_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="intervention_type"/>
+        <field name="quantity_recovered_kg"/>
+        <field name="quantity_added_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Intervention Type:</span> <field name="intervention_type"/></div>
+              <div><span class="text-muted">Quantity Recovered (kg):</span> <field name="quantity_recovered_kg"/></div>
+              <div><span class="text-muted">Quantity Added (kg):</span> <field name="quantity_added_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_intervention_graph" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_intervention.graph</field>
+    <field name="model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="arch" type="xml">
+      <graph string="Refrigerant Intervention" type="bar">
+        <field name="intervention_type"/>
+        <field name="quantity_recovered_kg" type="measure"/>
+        <field name="quantity_added_kg" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_energie_gestion_fluides_frigogenes_intervention_pivot" model="ir.ui.view">
+    <field name="name">energie_gestion_fluides_frigogenes_intervention.pivot</field>
+    <field name="model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="arch" type="xml">
+      <pivot string="Refrigerant Intervention">
+        <field name="intervention_type" type="row"/>
+        <field name="quantity_recovered_kg" type="measure"/>
+        <field name="quantity_added_kg" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_energie_gestion_fluides_frigogenes_intervention" model="ir.actions.act_window">
+    <field name="name">Refrigerant Intervention</field>
+    <field name="res_model">energie_gestion_fluides_frigogenes_intervention</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_energie_gestion_fluides_frigogenes_1" name="Refrigerants" sequence="10"/>
+  <menuitem id="menu_energie_gestion_fluides_frigogenes_2" name="Equipment" parent="menu_energie_gestion_fluides_frigogenes_1" action="action_energie_gestion_fluides_frigogenes_equipment" sequence="10"/>
+  <menuitem id="menu_energie_gestion_fluides_frigogenes_3" name="Leaks" parent="menu_energie_gestion_fluides_frigogenes_1" action="action_energie_gestion_fluides_frigogenes_leak" sequence="20"/>
+  <menuitem id="menu_energie_gestion_fluides_frigogenes_4" name="Interventions" parent="menu_energie_gestion_fluides_frigogenes_1" action="action_energie_gestion_fluides_frigogenes_intervention" sequence="30"/>
+</odoo>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Règles d'enregistrement (spec §7.3) : une règle par modèle et
+         par situation. Les règles d'un même groupe sont en OU :
+         company ET visibilité technicien sont portés par la même
+         règle technicien. Le manager voit tout via sa règle company
+         propre ; il n'est pas membre implicite du groupe technicien. -->
+    <record id="rule_work_order_manager" model="ir.rule">
+        <field name="name">FTTH Ordres — manager (société)</field>
+        <field name="model_id" ref="model_ftth_work_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_manager'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+    <record id="rule_work_order_technician" model="ir.rule">
+        <field name="name">FTTH Ordres — technicien (ses ordres)</field>
+        <field name="model_id" ref="model_ftth_work_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_technician'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+
+    <record id="rule_report_manager" model="ir.rule">
+        <field name="name">FTTH Rapports — manager (société)</field>
+        <field name="model_id" ref="model_ftth_installation_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_manager'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+    <record id="rule_report_technician" model="ir.rule">
+        <field name="name">FTTH Rapports — technicien (ordres propres)</field>
+        <field name="model_id" ref="model_ftth_installation_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('work_order_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_technician'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+
+    <record id="rule_act_rate_company" model="ir.rule">
+        <field name="name">FTTH Grilles — manager et technicien (société)</field>
+        <field name="model_id" ref="model_ftth_act_rate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_technician')), (4, ref('group_manager'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+    <record id="rule_failure_reason_company" model="ir.rule">
+        <field name="name">FTTH Motifs d'échec — manager et technicien (société)</field>
+        <field name="model_id" ref="model_ftth_failure_reason"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_technician')), (4, ref('group_manager'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+
+    <record id="rule_import_wizard_manager" model="ir.rule">
+        <field name="name">FTTH Import CSV — manager (société)</field>
+        <field name="model_id" ref="model_ftth_import_wizard"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_manager'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+    <record id="rule_route_sheet_wizard_manager" model="ir.rule">
+        <field name="name">FTTH Feuille de route — manager (société)</field>
+        <field name="model_id" ref="model_ftth_route_sheet_wizard"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_manager'))]"/>
+        <field name="global" eval="False"/>
+    </record>
+</odoo>

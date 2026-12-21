@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_logistique_gestion_quais_dock_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_dock.list</field>
+    <field name="model">logistique_gestion_quais_dock</field>
+    <field name="arch" type="xml">
+      <tree string="Loading Dock">
+        <field name="name"/>
+        <field name="dock_name"/>
+        <field name="warehouse"/>
+        <field name="direction"/>
+        <field name="equipment"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_dock_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_dock.form</field>
+    <field name="model">logistique_gestion_quais_dock</field>
+    <field name="arch" type="xml">
+      <form string="Loading Dock">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'maintenance'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="dock_name"/>
+            <field name="warehouse"/>
+            </group>
+            <group>
+            <field name="direction"/>
+            <field name="equipment"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_dock_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_dock.search</field>
+    <field name="model">logistique_gestion_quais_dock</field>
+    <field name="arch" type="xml">
+      <search string="Loading Dock">
+        <field name="name"/>
+        <field name="dock_name"/>
+        <field name="warehouse"/>
+        <field name="direction"/>
+        <field name="equipment"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_available" string="Available" domain="[('state', '=', 'available')]"/>
+        <filter name="state_occupied" string="Occupied" domain="[('state', '=', 'occupied')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_direction" string="Direction" context="{'group_by': 'direction'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_logistique_gestion_quais_dock_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_dock.kanban</field>
+    <field name="model">logistique_gestion_quais_dock</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="direction" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="direction"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Direction:</span> <field name="direction"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_dock_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_dock.graph</field>
+    <field name="model">logistique_gestion_quais_dock</field>
+    <field name="arch" type="xml">
+      <graph string="Loading Dock" type="bar">
+        <field name="direction"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_dock_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_dock.pivot</field>
+    <field name="model">logistique_gestion_quais_dock</field>
+    <field name="arch" type="xml">
+      <pivot string="Loading Dock">
+        <field name="direction" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_quais_dock" model="ir.actions.act_window">
+    <field name="name">Loading Dock</field>
+    <field name="res_model">logistique_gestion_quais_dock</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_logistique_gestion_quais_booking_list" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_booking.list</field>
+    <field name="model">logistique_gestion_quais_booking</field>
+    <field name="arch" type="xml">
+      <tree string="Dock Booking">
+        <field name="name"/>
+        <field name="dock_id"/>
+        <field name="carrier_name"/>
+        <field name="vehicle_plate"/>
+        <field name="start_datetime"/>
+        <field name="end_datetime"/>
+        <field name="pallet_count"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_booking_form" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_booking.form</field>
+    <field name="model">logistique_gestion_quais_booking</field>
+    <field name="arch" type="xml">
+      <form string="Dock Booking">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_start" string="Start" type="object" invisible="state != 'planned'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'done')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="dock_id"/>
+            <field name="carrier_name"/>
+            <field name="vehicle_plate"/>
+            <field name="start_datetime"/>
+            </group>
+            <group>
+            <field name="end_datetime"/>
+            <field name="pallet_count"/>
+            <field name="operation_type"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_booking_search" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_booking.search</field>
+    <field name="model">logistique_gestion_quais_booking</field>
+    <field name="arch" type="xml">
+      <search string="Dock Booking">
+        <field name="name"/>
+        <field name="dock_id"/>
+        <field name="carrier_name"/>
+        <field name="vehicle_plate"/>
+        <field name="operation_type"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+        <filter name="state_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_operation_type" string="Operation Type" context="{'group_by': 'operation_type'}"/>
+        <filter name="group_by_start_datetime" string="Start" context="{'group_by': 'start_datetime'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_logistique_gestion_quais_booking_kanban" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_booking.kanban</field>
+    <field name="model">logistique_gestion_quais_booking</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="operation_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="operation_type"/>
+        <field name="pallet_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Operation Type:</span> <field name="operation_type"/></div>
+              <div><span class="text-muted">Pallet Count:</span> <field name="pallet_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_booking_graph" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_booking.graph</field>
+    <field name="model">logistique_gestion_quais_booking</field>
+    <field name="arch" type="xml">
+      <graph string="Dock Booking" type="bar">
+        <field name="operation_type"/>
+        <field name="pallet_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_logistique_gestion_quais_booking_pivot" model="ir.ui.view">
+    <field name="name">logistique_gestion_quais_booking.pivot</field>
+    <field name="model">logistique_gestion_quais_booking</field>
+    <field name="arch" type="xml">
+      <pivot string="Dock Booking">
+        <field name="operation_type" type="row"/>
+        <field name="pallet_count" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_logistique_gestion_quais_booking" model="ir.actions.act_window">
+    <field name="name">Dock Booking</field>
+    <field name="res_model">logistique_gestion_quais_booking</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_logistique_gestion_quais_1" name="Docks" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_quais_2" name="Dock List" parent="menu_logistique_gestion_quais_1" action="action_logistique_gestion_quais_dock" sequence="10"/>
+  <menuitem id="menu_logistique_gestion_quais_3" name="Bookings" parent="menu_logistique_gestion_quais_1" action="action_logistique_gestion_quais_booking" sequence="20"/>
+</odoo>

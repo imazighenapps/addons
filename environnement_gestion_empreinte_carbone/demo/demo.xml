@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_environnement_gestion_empreinte_carbone_product_1" model="environnement_gestion_empreinte_carbone_product">
+      <field name="name">New</field>
+      <field name="product_name">Demo Product Name 1</field>
+      <field name="functional_unit">Demo Functional Unit 1</field>
+      <field name="lifecycle_scope">cradle_to_gate</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_environnement_gestion_empreinte_carbone_line_1" model="environnement_gestion_empreinte_carbone_line">
+      <field name="product_id" ref="demo_environnement_gestion_empreinte_carbone_product_1"/>
+      <field name="name">DEMO-001</field>
+      <field name="sequence">10</field>
+      <field name="stage">materials</field>
+      <field name="quantity">10.0</field>
+      <field name="unit">Demo Unit 1</field>
+      <field name="emission_factor">10.0</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

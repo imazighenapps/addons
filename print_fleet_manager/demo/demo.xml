@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_demo" model="res.partner">
+            <field name="name">Cabinet Dupont</field>
+            <field name="is_company">True</field>
+            <field name="email">contact@cabinet-dupont.example</field>
+            <field name="phone">+33 4 78 00 00 00</field>
+        </record>
+        <record id="site_demo" model="print.site">
+            <field name="name">Cabinet Dupont</field>
+            <field name="code">CAB001</field>
+            <field name="partner_id" ref="partner_demo"/>
+            <field name="contact_partner_id" ref="partner_demo"/>
+            <field name="zone">Round A</field>
+        </record>
+        <record id="device_demo_1" model="print.device">
+            <field name="name">Reception</field>
+            <field name="serial_number">CAN-001</field>
+            <field name="brand">Canon</field>
+            <field name="model">i-SENSYS C525</field>
+            <field name="site_id" ref="site_demo"/>
+            <field name="status">active</field>
+            <field name="initial_index_bw">12450</field>
+            <field name="initial_index_color">3200</field>
+        </record>
+        <record id="device_demo_2" model="print.device">
+            <field name="name">CAN-002</field>
+            <field name="serial_number">CAN-002</field>
+            <field name="brand">Canon</field>
+            <field name="model">iR-ADV C3922</field>
+            <field name="site_id" ref="site_demo"/>
+            <field name="status">active</field>
+            <field name="initial_index_bw">48900</field>
+            <field name="initial_index_color">21400</field>
+        </record>
+        <record id="device_demo_3" model="print.device">
+            <field name="name">XER-010</field>
+            <field name="serial_number">XER-010</field>
+            <field name="brand">Xerox</field>
+            <field name="model">VersaLink C415</field>
+            <field name="site_id" ref="site_demo"/>
+            <field name="status">active</field>
+            <field name="initial_index_bw">7800</field>
+            <field name="initial_index_color">1150</field>
+        </record>
+        <record id="contract_demo_1" model="print.contract">
+            <field name="device_id" ref="device_demo_1"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_date" eval="((datetime.now().replace(day=1) - timedelta(days=1)).replace(day=1)).date()"/>
+            <field name="state">active</field>
+            <field name="price_per_page_bw">0.0080</field>
+            <field name="price_per_page_color">0.0450</field>
+            <field name="minimum_monthly_amount">25.0</field>
+        </record>
+        <record id="contract_demo_2" model="print.contract">
+            <field name="device_id" ref="device_demo_2"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="start_date" eval="((datetime.now().replace(day=1) - timedelta(days=1)).replace(day=1)).date()"/>
+            <field name="state">active</field>
+            <field name="price_per_page_bw">0.0065</field>
+            <field name="price_per_page_color">0.0380</field>
+            <field name="minimum_monthly_amount">40.0</field>
+        </record>
+        <record id="reading_demo_1_prev" model="print.meter.reading">
+            <field name="device_id" ref="device_demo_1"/>
+            <field name="contract_id" ref="contract_demo_1"/>
+            <field name="reading_date" eval="(datetime.now().replace(day=1) - timedelta(days=1)).date()"/>
+            <field name="index_bw">13950</field>
+            <field name="index_color">3550</field>
+        </record>
+        <record id="reading_demo_2_prev" model="print.meter.reading">
+            <field name="device_id" ref="device_demo_2"/>
+            <field name="contract_id" ref="contract_demo_2"/>
+            <field name="reading_date" eval="(datetime.now().replace(day=1) - timedelta(days=1)).date()"/>
+            <field name="index_bw">50100</field>
+            <field name="index_color">21900</field>
+        </record>
+        <record id="reading_demo_1_curr" model="print.meter.reading">
+            <field name="device_id" ref="device_demo_1"/>
+            <field name="contract_id" ref="contract_demo_1"/>
+            <field name="reading_date" eval="datetime.now().date()"/>
+            <field name="index_bw">14100</field>
+            <field name="index_color">3650</field>
+        </record>
+        <record id="visit_demo" model="print.service.visit">
+            <field name="device_id" ref="device_demo_1"/>
+            <field name="technician_id" ref="base.user_admin"/>
+            <field name="visit_type">toner</field>
+            <field name="state">done</field>
+            <field name="done_date" eval="datetime.now()"/>
+            <field name="problem_description">Toner empty warning on the colour station.</field>
+            <field name="resolution">Black toner cartridge replaced, test pages OK.</field>
+            <field name="part_line_ids" eval="[(0, 0, {'description': 'Toner cartridge', 'quantity': 1.0, 'unit_price': 59.0})]"/>
+        </record>
+    </data>
+</odoo>

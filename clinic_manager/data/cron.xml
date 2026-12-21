@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_clinic_appointment_reminders" model="ir.cron">
+        <field name="name">Send appointment reminders (D-1)</field>
+        <field name="model_id" ref="model_clinic_appointment"/>
+        <field name="state">code</field>
+        <field name="code">model.action_send_appointment_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="cron_clinic_vaccination_reminders" model="ir.cron">
+        <field name="name">Send vaccination due reminders</field>
+        <field name="model_id" ref="model_clinic_vaccination"/>
+        <field name="state">code</field>
+        <field name="code">model.action_send_vaccination_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+</odoo>

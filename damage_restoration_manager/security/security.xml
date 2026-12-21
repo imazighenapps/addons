@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groups are created WITHOUT category_id (house standard); on
+         Odoo 18 the members field of res.groups is "users". -->
+    <record id="group_restoration_user" model="res.groups">
+        <field name="name">Utilisateur restauration</field>
+        <field name="comment">Créer et suivre dossiers, visites, placements, relevés et lignes ; lire la flotte.</field>
+    </record>
+
+    <record id="group_restoration_manager" model="res.groups">
+        <field name="name">Manager restauration</field>
+        <field name="implied_ids" eval="[(4, ref('group_restoration_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Gérer la flotte, approuver/refuser les lignes, rouvrir les dossiers clôturés.</field>
+    </record>
+</odoo>

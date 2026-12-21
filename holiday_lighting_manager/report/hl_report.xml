@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Holiday Lighting Manager - PDF reports (specification
+         section 19). Both reports MUST be loaded before the views
+         (Print buttons reference them by XML id).
+         Template ids are the exact report_name suffixes frozen
+         by the specification:
+           report_holiday_lighting_contract
+           report_holiday_lighting_installation_sheet
+         Hard rules honoured here: span t-field for formatted
+         fields, t-out for expressions, list comprehensions instead
+         of recordset domain filtering, plain loops only.
+         Photos are referenced by attachment name only (V1, E10).
+         ============================================================ -->
+
+    <!-- ==================== 1. Season contract + inventory ==================== -->
+    <record id="action_report_holiday_lighting_contract" model="ir.actions.report">
+        <field name="name">Contrat de saison + inventaire</field>
+        <field name="model">hl.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">holiday_lighting_manager.report_holiday_lighting_contract</field>
+        <field name="report_file">holiday_lighting_manager/report/hl_report</field>
+        <field name="binding_model_id" ref="model_hl_contract"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or 'Holiday Lighting contract'</field>
+    </record>
+
+    <template id="report_holiday_lighting_contract">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Contrat de saison — Décorations lumineuses</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            <strong><t t-out="doc.name"/></strong> —
+                            Saison <span t-field="doc.season_year"/> —
+                            <span t-field="doc.state"/>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Client facturé</h4>
+                                <div><strong><t t-out="doc.partner_id.name"/></strong></div>
+                                <div><t t-out="doc.partner_id.street"/> <t t-out="doc.partner_id.street2"/></div>
+                                <div><t t-out="doc.partner_id.zip"/> <t t-out="doc.partner_id.city"/> <t t-out="doc.partner_id.country_id.name"/></div>
+                                <div t-if="doc.partner_id.phone">Tél. : <t t-out="doc.partner_id.phone"/></div>
+                                <div t-if="doc.partner_id.email">E-mail : <t t-out="doc.partner_id.email"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Propriété</h4>
+                                <div><strong><t t-out="doc.property_id.name"/></strong> (<span t-field="doc.property_id.property_type"/>)</div>
+                                <div><t t-out="doc.property_id.street"/> <t t-out="doc.property_id.street2"/></div>
+                                <div><t t-out="doc.property_id.zip"/> <t t-out="doc.property_id.city"/> <t t-out="doc.property_id.country_id.name"/></div>
+                                <div t-if="doc.property_id.contact_name">Contact sur place : <t t-out="doc.property_id.contact_name"/></div>
+                                <div t-if="doc.property_id.contact_phone">Tél. : <t t-out="doc.property_id.contact_phone"/></div>
+                                <div t-if="doc.property_id.contact_email">E-mail : <t t-out="doc.property_id.contact_email"/></div>
+                                <div>Accès : <span t-field="doc.property_id.access_type"/></div>
+                                <div t-if="doc.property_id.access_notes"><t t-out="doc.property_id.access_notes"/></div>
+                            </div>
+                        </div>
+
+                        <h4>Formule du contrat</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr class="bg-light"><th>Prestation</th><th style="width:15%;">Incluse</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Pose des décorations (installation)</td>
+                                    <td><t t-if="doc.include_installation">Oui</t><t t-else="">Non</t></td>
+                                </tr>
+                                <tr>
+                                    <td>Entretien et dépannage pendant la saison</td>
+                                    <td><t t-if="doc.include_maintenance">Oui</t><t t-else="">Non</t></td>
+                                </tr>
+                                <tr>
+                                    <td>Démontage en fin de saison</td>
+                                    <td><t t-if="doc.include_removal">Oui</t><t t-else="">Non</t></td>
+                                </tr>
+                                <tr>
+                                    <td>Stockage des biens du client jusqu'à la saison suivante</td>
+                                    <td><t t-if="doc.include_storage">Oui</t><t t-else="">Non</t></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Dates</h4>
+                                <div>Pose cible : <span t-field="doc.install_target_date"/></div>
+                                <div>Démontage cible : <span t-field="doc.removal_target_date"/></div>
+                                <div>Fin de saison effective : <span t-field="doc.effective_season_end"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Plan d'installation référencé</h4>
+                                <t t-if="doc.install_plan_id">
+                                    <div><strong><t t-out="doc.install_plan_id.code"/></strong> — <t t-out="doc.install_plan_id.name"/></div>
+                                    <div>État du plan : <span t-field="doc.install_plan_id.state"/></div>
+                                    <div t-if="doc.install_plan_id.validated_by_name">Validé par le client : <t t-out="doc.install_plan_id.validated_by_name"/></div>
+                                    <div t-if="doc.install_plan_id.validated_at">Validé le : <span t-field="doc.install_plan_id.validated_at"/></div>
+                                </t>
+                                <div t-else="">Aucun plan référencé</div>
+                            </div>
+                        </div>
+
+                        <h4>Jalons financiers</h4>
+                        <table class="table table-sm table-bordered mb-4">
+                            <tbody>
+                                <tr>
+                                    <td style="width:40%;">Montant total du contrat</td>
+                                    <td><span t-field="doc.total_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Pourcentage d'acompte</td>
+                                    <td><span t-field="doc.deposit_percent"/> %</td>
+                                </tr>
+                                <tr>
+                                    <td>Acompte (à la confirmation)</td>
+                                    <td><span t-field="doc.deposit_amount"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Solde (à la pose)</td>
+                                    <td><span t-field="doc.balance_amount"/></td>
+                                </tr>
+                                <tr t-if="doc.product_id">
+                                    <td>Produit facturé</td>
+                                    <td><t t-out="doc.product_id.name"/></td>
+                                </tr>
+                                <tr t-if="doc.deposit_invoice_id">
+                                    <td>Facture d'acompte</td>
+                                    <td><t t-out="doc.deposit_invoice_id.display_name"/> — <span t-field="doc.deposit_invoice_id.state"/></td>
+                                </tr>
+                                <tr t-if="doc.balance_invoice_id">
+                                    <td>Facture de solde</td>
+                                    <td><t t-out="doc.balance_invoice_id.display_name"/> — <span t-field="doc.balance_invoice_id.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>Inventaire des biens du client à stocker</h4>
+                        <p>Les cartons ci-dessous appartiennent au client et lui restent acquis. L'entreprise les stocke jusqu'à la saison suivante, selon la formule du contrat.</p>
+                        <t t-foreach="doc.property_id.box_ids" t-as="box">
+                            <t t-if="box.active">
+                                <p class="mb-1 mt-3">
+                                    <strong>Carton <t t-out="box.code"/></strong>
+                                    <span t-if="box.label"> — <t t-out="box.label"/></span>
+                                    — <span t-field="box.box_state"/>
+                                    <span t-if="box.storage_location"> — <t t-out="box.storage_location"/></span>
+                                </p>
+                                <table class="table table-sm table-bordered mb-3">
+                                    <thead>
+                                        <tr class="bg-light">
+                                            <th>Zone</th>
+                                            <th>Couleur</th>
+                                            <th>Description</th>
+                                            <th style="width:12%;" class="text-end">Quantité</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="box.line_ids" t-as="line">
+                                            <tr>
+                                                <td><t t-if="line.zone_id"><t t-out="line.zone_id.name"/></t><t t-else="">—</t></td>
+                                                <td><t t-out="line.color"/></td>
+                                                <td><t t-out="line.description"/></td>
+                                                <td class="text-end"><t t-out="line.quantity"/></td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="len(box.line_ids) == 0">
+                                            <td colspan="4" class="text-muted">Aucune ligne de contenu</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </t>
+                        <p class="text-muted" t-if="len(doc.property_id.box_ids) == 0">Aucun carton enregistré pour cette propriété.</p>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <h4>Pour le client</h4>
+                                <div><t t-out="doc.partner_id.name"/></div>
+                                <div style="border-bottom:1px solid #333;height:48px;margin-top:24px;"/>
+                                <div class="text-muted">Signature et date</div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Pour l'entreprise</h4>
+                                <div><t t-out="doc.company_id.name"/></div>
+                                <div style="border-bottom:1px solid #333;height:48px;margin-top:24px;"/>
+                                <div class="text-muted">Signature et date</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ==================== 2. Installation sheet ==================== -->
+    <record id="action_report_holiday_lighting_installation_sheet" model="ir.actions.report">
+        <field name="name">Fiche d'installation</field>
+        <field name="model">hl.visit</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">holiday_lighting_manager.report_holiday_lighting_installation_sheet</field>
+        <field name="report_file">holiday_lighting_manager/report/hl_report</field>
+        <field name="binding_model_id" ref="model_hl_visit"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or 'Holiday Lighting installation sheet'</field>
+    </record>
+
+    <template id="report_holiday_lighting_installation_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <t t-if="doc.visit_type == 'installation'">
+                            <h2 style="margin-bottom:2px;">Fiche d'installation</h2>
+                            <p class="text-muted" style="margin-top:0;">
+                                <strong><t t-out="doc.name"/></strong> —
+                                <span t-field="doc.date_planned"/> —
+                                <span t-field="doc.state"/>
+                            </p>
+                            <div class="mb-3">
+                                <div t-if="len(doc.team_ids) > 0">Équipe :
+                                    <t t-foreach="doc.team_ids" t-as="member"><t t-out="member.name"/>; </t>
+                                </div>
+                                <div t-else="">Équipe : aucune équipe assignée</div>
+                                <div>Ordre de tournée : <t t-out="doc.sequence_order"/></div>
+                                <div t-if="doc.date_done">Clôturée le : <span t-field="doc.date_done"/></div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-6">
+                                    <h4>Client et propriété</h4>
+                                    <div><strong><t t-out="doc.partner_id.name"/></strong></div>
+                                    <div t-if="doc.partner_id.phone">Tél. : <t t-out="doc.partner_id.phone"/></div>
+                                    <div><strong><t t-out="doc.property_id.name"/></strong> (<span t-field="doc.property_id.property_type"/>)</div>
+                                    <div><t t-out="doc.property_id.street"/> <t t-out="doc.property_id.street2"/></div>
+                                    <div><t t-out="doc.property_id.zip"/> <t t-out="doc.property_id.city"/> <t t-out="doc.property_id.country_id.name"/></div>
+                                    <div t-if="doc.property_id.contact_name">Contact sur place : <t t-out="doc.property_id.contact_name"/></div>
+                                    <div t-if="doc.property_id.contact_phone">Tél. : <t t-out="doc.property_id.contact_phone"/></div>
+                                    <div>Accès : <span t-field="doc.property_id.access_type"/></div>
+                                    <div t-if="doc.property_id.access_notes"><t t-out="doc.property_id.access_notes"/></div>
+                                </div>
+                                <div class="col-6">
+                                    <h4>Contrat référencé</h4>
+                                    <div><strong><t t-out="doc.contract_id.name"/></strong> — Saison <span t-field="doc.contract_id.season_year"/></div>
+                                    <div>Pose : <t t-if="doc.contract_id.include_installation">Oui</t><t t-else="">Non</t>
+                                        — Entretien / dépannage : <t t-if="doc.contract_id.include_maintenance">Oui</t><t t-else="">Non</t></div>
+                                    <div>Démontage : <t t-if="doc.contract_id.include_removal">Oui</t><t t-else="">Non</t>
+                                        — Stockage : <t t-if="doc.contract_id.include_storage">Oui</t><t t-else="">Non</t></div>
+                                    <div>Date cible de pose : <span t-field="doc.contract_id.install_target_date"/></div>
+                                    <div>Date cible de démontage : <span t-field="doc.contract_id.removal_target_date"/></div>
+                                </div>
+                            </div>
+
+                            <h4>Plan d'installation par zone</h4>
+                            <t t-if="doc.contract_id.install_plan_id">
+                                <div class="mb-2">Plan : <strong><t t-out="doc.contract_id.install_plan_id.code"/></strong> — <t t-out="doc.contract_id.install_plan_id.name"/></div>
+                                <table class="table table-sm table-bordered mb-3">
+                                    <thead>
+                                        <tr class="bg-light">
+                                            <th>Zone</th>
+                                            <th>Type de zone</th>
+                                            <th>Description des travaux</th>
+                                            <th style="width:16%;" class="text-end">Quantité estimée</th>
+                                            <th>Couleur</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="doc.contract_id.install_plan_id.line_ids" t-as="line">
+                                            <tr>
+                                                <td>
+                                                    <t t-if="line.zone_id"><t t-out="line.zone_id.name"/></t>
+                                                    <t t-elif="line.zone_label"><t t-out="line.zone_label"/></t>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                                <td>
+                                                    <t t-if="line.zone_id"><span t-field="line.zone_id.zone_type"/></t>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                                <td><t t-out="line.description"/></td>
+                                                <td class="text-end"><span t-field="line.quantity_estimated"/> <span t-field="line.unit"/></td>
+                                                <td><t t-out="line.color"/></td>
+                                            </tr>
+                                            <tr t-if="line.notes">
+                                                <td colspan="5" class="text-muted"><t t-out="line.notes"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                                <div class="text-muted mb-3">
+                                    Photos modèle du plan (noms des pièces jointes, images non embarquées) :
+                                    <t t-foreach="doc.contract_id.install_plan_id.attachment_ids" t-as="att"><t t-out="att.name"/>; </t>
+                                    <t t-foreach="doc.contract_id.install_plan_id.line_ids" t-as="pline">
+                                        <t t-foreach="pline.attachment_ids" t-as="patt"><t t-out="patt.name"/>; </t>
+                                    </t>
+                                </div>
+                            </t>
+                            <div class="mb-3" t-else="">Aucun plan référencé au contrat</div>
+
+                            <h4>Cartons à sortir</h4>
+                            <t t-foreach="doc.box_ids" t-as="box">
+                                <t t-set="out_moves" t-value="[m for m in doc.storage_move_ids if m.box_id == box and m.move_type == 'out']"/>
+                                <p class="mb-1 mt-3">
+                                    <strong>Carton <t t-out="box.code"/></strong>
+                                    <span t-if="box.label"> — <t t-out="box.label"/></span>
+                                    — <t t-if="len(out_moves) > 0">Sorti</t><t t-else="">Non sorti</t>
+                                </p>
+                                <table class="table table-sm table-bordered mb-3">
+                                    <thead>
+                                        <tr class="bg-light">
+                                            <th>Zone</th>
+                                            <th>Couleur</th>
+                                            <th>Description</th>
+                                            <th style="width:12%;" class="text-end">Quantité</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="box.line_ids" t-as="bline">
+                                            <tr>
+                                                <td><t t-if="bline.zone_id"><t t-out="bline.zone_id.name"/></t><t t-else="">—</t></td>
+                                                <td><t t-out="bline.color"/></td>
+                                                <td><t t-out="bline.description"/></td>
+                                                <td class="text-end"><t t-out="bline.quantity"/></td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="len(box.line_ids) == 0">
+                                            <td colspan="4" class="text-muted">Aucune ligne de contenu</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <p class="text-muted" t-if="len(doc.box_ids) == 0">Aucun carton attendu sur cette visite.</p>
+
+                            <h4>Checklist de la visite</h4>
+                            <table class="table table-sm table-bordered mb-4">
+                                <tbody>
+                                    <t t-foreach="doc.checklist_line_ids" t-as="step">
+                                        <tr>
+                                            <td style="width:6%;text-align:center;font-size:15px;">
+                                                <t t-if="step.is_done">☑</t><t t-else="">☐</t>
+                                            </td>
+                                            <td>
+                                                <t t-out="step.description"/>
+                                                <span class="text-muted" t-if="step.is_required">(requise)</span>
+                                            </td>
+                                            <td style="width:32%;">
+                                                <t t-if="step.is_done and step.completed_by_id">
+                                                    <t t-out="step.completed_by_id.name"/> — <span t-field="step.completed_at"/>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <h4>Photos avant / après</h4>
+                            <p class="text-muted">Photos jointes dans Odoo — noms référencés, images non embarquées (V1).</p>
+                            <table class="table table-sm table-bordered mb-4" t-if="len(doc.attachment_ids) > 0">
+                                <tbody>
+                                    <t t-foreach="doc.attachment_ids" t-as="att">
+                                        <tr>
+                                            <td><t t-out="att.name"/></td>
+                                            <td style="width:30%;"><span t-field="att.create_date"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <p class="text-muted" t-if="len(doc.attachment_ids) == 0">Aucune photo jointe à cette visite.</p>
+
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <h4>Signatures</h4>
+                                    <div>Équipe :
+                                        <t t-foreach="doc.team_ids" t-as="member"><t t-out="member.name"/>; </t>
+                                    </div>
+                                    <div t-if="doc.signed_by_user_id">Clôturée par : <t t-out="doc.signed_by_user_id.name"/></div>
+                                    <div t-if="doc.client_signed_by_name">Client signataire (déclaration saisie) : <t t-out="doc.client_signed_by_name"/></div>
+                                    <div t-if="doc.client_signed_at">Signé le : <span t-field="doc.client_signed_at"/></div>
+                                    <div style="border-bottom:1px solid #333;height:40px;margin-top:20px;"/>
+                                    <div class="text-muted">Signature du client</div>
+                                </div>
+                                <div class="col-6">
+                                    <h4>Compte-rendu terrain</h4>
+                                    <div t-if="doc.completion_notes"><t t-out="doc.completion_notes"/></div>
+                                    <div t-if="doc.discrepancy_reason"><strong>Écart :</strong> <t t-out="doc.discrepancy_reason"/></div>
+                                    <div t-if="doc.instructions"><strong>Consignes :</strong> <t t-out="doc.instructions"/></div>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <h2>Fiche d'installation</h2>
+                            <p>Fiche réservée aux visites d'installation</p>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

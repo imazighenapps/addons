@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_camper_rental" model="ir.sequence">
+            <field name="name">Camper Rental</field>
+            <field name="code">camper.rental</field>
+            <field name="prefix">RENT/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="cron_expire_holds" model="ir.cron">
+            <field name="name">Camper: expire holds</field>
+            <field name="model_id" ref="model_camper_rental"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_expire_holds()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=9)).replace(hour=9, minute=0, second=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="cron_pickup_reminders" model="ir.cron">
+            <field name="name">Camper: pickup reminders</field>
+            <field name="model_id" ref="model_camper_rental"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_pickup_reminders()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=9)).replace(hour=9, minute=0, second=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="cron_return_reminders" model="ir.cron">
+            <field name="name">Camper: return reminders</field>
+            <field name="model_id" ref="model_camper_rental"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_return_reminders()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=9)).replace(hour=9, minute=0, second=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="cron_overdue_alerts" model="ir.cron">
+            <field name="name">Camper: overdue return alerts</field>
+            <field name="model_id" ref="model_camper_rental"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_overdue_alerts()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=10)).replace(hour=10, minute=0, second=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+
+    <data>
+        <record id="item_bodywork" model="camper.checklist.item">
+            <field name="name">Bodywork, mirrors and lights</field>
+            <field name="category">exterior</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="item_tyres" model="camper.checklist.item">
+            <field name="name">Tyres and wheel trims</field>
+            <field name="category">exterior</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="item_awning" model="camper.checklist.item">
+            <field name="name">Awning and outdoor chairs</field>
+            <field name="category">exterior</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="item_bike_rack" model="camper.checklist.item">
+            <field name="name">Bike rack and straps</field>
+            <field name="category">exterior</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="item_fresh_water" model="camper.checklist.item">
+            <field name="name">Fresh water tank level</field>
+            <field name="category">habitation</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="item_grey_water" model="camper.checklist.item">
+            <field name="name">Grey water tank empty</field>
+            <field name="category">habitation</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="item_gas" model="camper.checklist.item">
+            <field name="name">Gas bottles and regulator</field>
+            <field name="category">habitation</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="item_fridge_heating" model="camper.checklist.item">
+            <field name="name">Fridge and heating working</field>
+            <field name="category">habitation</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="item_electric" model="camper.checklist.item">
+            <field name="name">Leisure battery and hook-up cable</field>
+            <field name="category">habitation</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="item_kitchen_kit" model="camper.checklist.item">
+            <field name="name">Kitchen kit complete</field>
+            <field name="category">interior</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="item_bedding_kit" model="camper.checklist.item">
+            <field name="name">Bedding kit complete</field>
+            <field name="category">interior</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="item_cleanliness" model="camper.checklist.item">
+            <field name="name">Interior cleanliness</field>
+            <field name="category">interior</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="item_toilet" model="camper.checklist.item">
+            <field name="name">Toilet cassette empty and clean</field>
+            <field name="category">interior</field>
+            <field name="sequence">130</field>
+        </record>
+        <record id="item_registration_docs" model="camper.checklist.item">
+            <field name="name">Registration and insurance documents</field>
+            <field name="category">documents</field>
+            <field name="sequence">140</field>
+        </record>
+        <record id="item_triangle_vest" model="camper.checklist.item">
+            <field name="name">Warning triangle and high-vis vest</field>
+            <field name="category">documents</field>
+            <field name="sequence">150</field>
+        </record>
+        <record id="item_keys_manual" model="camper.checklist.item">
+            <field name="name">Keys and vehicle handbook</field>
+            <field name="category">documents</field>
+            <field name="sequence">160</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_risques_professionnels_area_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_area.list</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="arch" type="xml">
+      <tree string="Work Area">
+        <field name="name"/>
+        <field name="area_name"/>
+        <field name="location"/>
+        <field name="manager_id"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_area_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_area.form</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="arch" type="xml">
+      <form string="Work Area">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state in ('closed', 'cancelled')"/>
+          <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'closed')"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="area_name"/>
+            </group>
+            <group>
+            <field name="location"/>
+            <field name="manager_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_area_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_area.search</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="arch" type="xml">
+      <search string="Work Area">
+        <field name="name"/>
+        <field name="area_name"/>
+        <field name="location"/>
+        <field name="manager_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="state_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_manager_id" string="Manager" context="{'group_by': 'manager_id'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_risques_professionnels_area_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_area.kanban</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="manager_id" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="manager_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Manager:</span> <field name="manager_id"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_area_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_area.graph</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="arch" type="xml">
+      <graph string="Work Area" type="bar">
+        <field name="manager_id"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_area_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_area.pivot</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="arch" type="xml">
+      <pivot string="Work Area">
+        <field name="manager_id" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_risques_professionnels_area" model="ir.actions.act_window">
+    <field name="name">Work Area</field>
+    <field name="res_model">sante_securite_gestion_risques_professionnels_area</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_risk_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_risk.list</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="arch" type="xml">
+      <tree string="Occupational Risk">
+        <field name="name"/>
+        <field name="area_id"/>
+        <field name="hazard"/>
+        <field name="risk_type"/>
+        <field name="probability"/>
+        <field name="severity"/>
+        <field name="priority"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_risk_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_risk.form</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="arch" type="xml">
+      <form string="Occupational Risk">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'closed'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="area_id"/>
+            <field name="hazard"/>
+            <field name="risk_type"/>
+            <field name="probability"/>
+            </group>
+            <group>
+            <field name="severity"/>
+            <field name="priority"/>
+            <field name="responsible_id"/>
+            <field name="due_date"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Preventive Measure">
+              <field name="preventive_measure"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_risk_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_risk.search</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="arch" type="xml">
+      <search string="Occupational Risk">
+        <field name="name"/>
+        <field name="area_id"/>
+        <field name="hazard"/>
+        <field name="risk_type"/>
+        <field name="responsible_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_identified" string="Identified" domain="[('state', '=', 'identified')]"/>
+        <filter name="state_controlled" string="Controlled" domain="[('state', '=', 'controlled')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_risk_type" string="Risk Type" context="{'group_by': 'risk_type'}"/>
+        <filter name="group_by_due_date" string="Due Date" context="{'group_by': 'due_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_risques_professionnels_risk_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_risk.kanban</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="risk_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="risk_type"/>
+        <field name="severity"/>
+        <field name="probability"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Risk Type:</span> <field name="risk_type"/></div>
+              <div><span class="text-muted">Severity (1-5):</span> <field name="severity"/></div>
+              <div><span class="text-muted">Probability (1-5):</span> <field name="probability"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_risk_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_risk.graph</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="arch" type="xml">
+      <graph string="Occupational Risk" type="bar">
+        <field name="risk_type"/>
+        <field name="severity" type="measure"/>
+        <field name="probability" type="measure"/>
+        <field name="priority" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_risques_professionnels_risk_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_risques_professionnels_risk.pivot</field>
+    <field name="model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="arch" type="xml">
+      <pivot string="Occupational Risk">
+        <field name="risk_type" type="row"/>
+        <field name="severity" type="measure"/>
+        <field name="probability" type="measure"/>
+        <field name="priority" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_risques_professionnels_risk" model="ir.actions.act_window">
+    <field name="name">Occupational Risk</field>
+    <field name="res_model">sante_securite_gestion_risques_professionnels_risk</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_risques_professionnels_1" name="Occupational Risks" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_risques_professionnels_2" name="Work Areas" parent="menu_sante_securite_gestion_risques_professionnels_1" action="action_sante_securite_gestion_risques_professionnels_area" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_risques_professionnels_3" name="Risks" parent="menu_sante_securite_gestion_risques_professionnels_1" action="action_sante_securite_gestion_risques_professionnels_risk" sequence="20"/>
+</odoo>

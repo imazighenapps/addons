@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_qualite_gestion_echantillonnage_plan_company" model="ir.rule">
+      <field name="name">Sampling Plan multi-company</field>
+      <field name="model_id" ref="model_qualite_gestion_echantillonnage_plan"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_qualite_gestion_echantillonnage_lot_company" model="ir.rule">
+      <field name="name">Received Lot multi-company</field>
+      <field name="model_id" ref="model_qualite_gestion_echantillonnage_lot"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_qualite_gestion_echantillonnage_sample_company" model="ir.rule">
+      <field name="name">Sample Withdrawal multi-company</field>
+      <field name="model_id" ref="model_qualite_gestion_echantillonnage_sample"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

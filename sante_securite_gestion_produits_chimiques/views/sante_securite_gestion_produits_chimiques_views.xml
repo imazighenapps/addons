@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_sante_securite_gestion_produits_chimiques_product_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_product.list</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="arch" type="xml">
+      <tree string="Chemical Product">
+        <field name="name"/>
+        <field name="product_name"/>
+        <field name="cas_number"/>
+        <field name="manufacturer"/>
+        <field name="hazard_class"/>
+        <field name="ghs_pictograms"/>
+        <field name="sds_available"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_product_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_product.form</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="arch" type="xml">
+      <form string="Chemical Product">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'approved'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_name"/>
+            <field name="cas_number"/>
+            <field name="manufacturer"/>
+            <field name="hazard_class"/>
+            </group>
+            <group>
+            <field name="ghs_pictograms"/>
+            <field name="sds_available"/>
+            <field name="sds_date"/>
+            <field name="storage_location"/>
+            <field name="quantity_l"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_product_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_product.search</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="arch" type="xml">
+      <search string="Chemical Product">
+        <field name="name"/>
+        <field name="product_name"/>
+        <field name="cas_number"/>
+        <field name="manufacturer"/>
+        <field name="hazard_class"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+        <filter name="state_phased_out" string="Phased Out" domain="[('state', '=', 'phased_out')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_hazard_class" string="Hazard Class" context="{'group_by': 'hazard_class'}"/>
+        <filter name="group_by_sds_date" string="SDS Date" context="{'group_by': 'sds_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_produits_chimiques_product_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_product.kanban</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="hazard_class" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="hazard_class"/>
+        <field name="quantity_l"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Hazard Class:</span> <field name="hazard_class"/></div>
+              <div><span class="text-muted">Quantity (L/kg):</span> <field name="quantity_l"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_product_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_product.graph</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="arch" type="xml">
+      <graph string="Chemical Product" type="bar">
+        <field name="hazard_class"/>
+        <field name="quantity_l" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_product_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_product.pivot</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="arch" type="xml">
+      <pivot string="Chemical Product">
+        <field name="hazard_class" type="row"/>
+        <field name="quantity_l" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_produits_chimiques_product" model="ir.actions.act_window">
+    <field name="name">Chemical Product</field>
+    <field name="res_model">sante_securite_gestion_produits_chimiques_product</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_exposure_list" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_exposure.list</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="arch" type="xml">
+      <tree string="Exposure Record">
+        <field name="name"/>
+        <field name="product_id"/>
+        <field name="assessment_date"/>
+        <field name="workstation"/>
+        <field name="exposure_route"/>
+        <field name="risk_level"/>
+        <field name="responsible_id"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_exposure_form" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_exposure.form</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="arch" type="xml">
+      <form string="Exposure Record">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'controlled'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="product_id"/>
+            <field name="assessment_date"/>
+            <field name="workstation"/>
+            </group>
+            <group>
+            <field name="exposure_route"/>
+            <field name="risk_level"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Required PPE">
+              <field name="ppe_required"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_exposure_search" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_exposure.search</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="arch" type="xml">
+      <search string="Exposure Record">
+        <field name="name"/>
+        <field name="product_id"/>
+        <field name="workstation"/>
+        <field name="exposure_route"/>
+        <field name="risk_level"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_assessed" string="Assessed" domain="[('state', '=', 'assessed')]"/>
+        <filter name="state_controlled" string="Controlled" domain="[('state', '=', 'controlled')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_exposure_route" string="Exposure Route" context="{'group_by': 'exposure_route'}"/>
+        <filter name="group_by_assessment_date" string="Assessment Date" context="{'group_by': 'assessment_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_sante_securite_gestion_produits_chimiques_exposure_kanban" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_exposure.kanban</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="exposure_route" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="exposure_route"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Exposure Route:</span> <field name="exposure_route"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_exposure_graph" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_exposure.graph</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="arch" type="xml">
+      <graph string="Exposure Record" type="bar">
+        <field name="exposure_route"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_sante_securite_gestion_produits_chimiques_exposure_pivot" model="ir.ui.view">
+    <field name="name">sante_securite_gestion_produits_chimiques_exposure.pivot</field>
+    <field name="model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="arch" type="xml">
+      <pivot string="Exposure Record">
+        <field name="exposure_route" type="row"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_sante_securite_gestion_produits_chimiques_exposure" model="ir.actions.act_window">
+    <field name="name">Exposure Record</field>
+    <field name="res_model">sante_securite_gestion_produits_chimiques_exposure</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_sante_securite_gestion_produits_chimiques_1" name="Chemicals" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_produits_chimiques_2" name="Products" parent="menu_sante_securite_gestion_produits_chimiques_1" action="action_sante_securite_gestion_produits_chimiques_product" sequence="10"/>
+  <menuitem id="menu_sante_securite_gestion_produits_chimiques_3" name="Exposure Assessments" parent="menu_sante_securite_gestion_produits_chimiques_1" action="action_sante_securite_gestion_produits_chimiques_exposure" sequence="20"/>
+</odoo>

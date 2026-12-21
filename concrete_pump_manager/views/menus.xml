@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Loaded last, after the dashboard client action.
+        Menu action attributes use plain xmlids (no percent expansion).
+    -->
+    <menuitem id="menu_root" name="Concrete Pumps" sequence="90"
+        web_icon="concrete_pump_manager,static/description/icon.png"/>
+
+    <menuitem id="menu_concrete_pump_dashboard" name="Dashboard" parent="menu_root"
+        action="action_concrete_pump_dashboard" sequence="5"/>
+
+    <menuitem id="menu_concrete_booking_dispatch" name="Dispatch" parent="menu_root"
+        action="action_concrete_booking_dispatch" sequence="10"/>
+
+    <menuitem id="menu_concrete_booking" name="Bookings" parent="menu_root"
+        action="action_concrete_booking" sequence="20"/>
+
+    <menuitem id="menu_concrete_intervention" name="Interventions" parent="menu_root"
+        action="action_concrete_intervention" sequence="30"/>
+
+    <menuitem id="menu_concrete_pump" name="Pumps" parent="menu_root"
+        action="action_concrete_pump" sequence="40"/>
+</odoo>

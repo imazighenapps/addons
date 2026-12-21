@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_logistique_gestion_emplacement_entrepot_location_company" model="ir.rule">
+      <field name="name">Warehouse Location multi-company</field>
+      <field name="model_id" ref="model_logistique_gestion_emplacement_entrepot_location"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_logistique_gestion_emplacement_entrepot_audit_company" model="ir.rule">
+      <field name="name">Location Audit multi-company</field>
+      <field name="model_id" ref="model_logistique_gestion_emplacement_entrepot_audit"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

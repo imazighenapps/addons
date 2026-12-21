@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_sante_securite_gestion_document_unique_unit_1" model="sante_securite_gestion_document_unique_unit">
+      <field name="name">New</field>
+      <field name="unit_name">Demo Work Unit Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="manager_id" ref="base.user_admin"/>
+      <field name="employee_count">1</field>
+      <field name="active">True</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_sante_securite_gestion_document_unique_risk_1" model="sante_securite_gestion_document_unique_risk">
+      <field name="unit_id" ref="demo_sante_securite_gestion_document_unique_unit_1"/>
+      <field name="name">New</field>
+      <field name="hazard">Demo Hazard 1</field>
+      <field name="risk_family">physical</field>
+      <field name="severity">1</field>
+      <field name="frequency">1</field>
+      <field name="control_level">1</field>
+      <field name="existing_measures">Demo Existing Measures 1</field>
+      <field name="planned_measures">Demo Planned Measures 1</field>
+      <field name="review_date">2026-01-15</field>
+      <field name="active">True</field>
+    </record>
+  </data>
+</odoo>

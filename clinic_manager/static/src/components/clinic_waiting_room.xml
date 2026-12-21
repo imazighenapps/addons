@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="clinic.WaitingRoom">
+        <div class="o_clinic_waiting_room min-vh-100 d-flex flex-column" style="background:linear-gradient(135deg,#052e33 0%,#0d9488 55%,#14b8a6 100%);color:#fff;font-family:sans-serif;">
+            <header class="d-flex justify-content-between align-items-center px-5 py-4" style="border-bottom:1px solid rgba(255,255,255,.25);">
+                <div>
+                    <div class="fw-bold" style="font-size:2rem;letter-spacing:.5px;" t-esc="state.company or state.labels.welcome"/>
+                    <div style="opacity:.85;font-size:1.1rem;"><t t-esc="state.labels.title"/> &#8212; <t t-esc="state.date"/></div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold" style="font-size:2.6rem;line-height:1;" t-esc="state.clock"/>
+                    <div style="opacity:.85;"><t t-esc="state.labels.estimated"/></div>
+                </div>
+            </header>
+
+            <main class="flex-grow-1 d-flex flex-column align-items-center justify-content-center px-5 py-4 text-center">
+                <div style="letter-spacing:4px;font-size:1.2rem;opacity:.9;text-transform:uppercase;" t-esc="state.labels.now_serving"/>
+                <t t-if="state.now_serving">
+                    <div class="fw-bold my-3" style="font-size:6rem;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.35);" t-esc="state.now_serving.ticket"/>
+                    <div style="font-size:2.2rem;" t-esc="state.now_serving.patient"/>
+                    <div style="font-size:1.3rem;opacity:.9;">Dr <t t-esc="state.now_serving.doctor"/></div>
+                </t>
+                <t t-else="">
+                    <div class="my-4" style="font-size:1.8rem;opacity:.85;" t-esc="state.labels.no_one"/>
+                </t>
+            </main>
+
+            <footer class="px-5 pb-5">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="fw-bold mb-3" style="letter-spacing:3px;font-size:1.05rem;text-transform:uppercase;opacity:.9;" t-esc="state.labels.next_patients"/>
+                    <t t-if="!state.waiting.length">
+                        <div style="font-size:1.3rem;opacity:.8;" t-esc="state.labels.no_waiting"/>
+                    </t>
+                    <div class="d-flex flex-wrap justify-content-center gap-3" t-if="state.waiting.length">
+                        <div t-foreach="state.waiting" t-as="appt" t-key="appt.id" class="rounded-4 px-5 py-4 text-center" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);min-width:240px;">
+                            <div class="fw-bold" style="font-size:2.6rem;line-height:1;" t-esc="appt.ticket"/>
+                            <div style="font-size:1.5rem;" t-esc="appt.patient"/>
+                            <div style="font-size:1.05rem;opacity:.85;">Dr <t t-esc="appt.doctor"/> &#8212; <t t-esc="appt.time"/></div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_maintenance_gestion_ascenseurs_lift_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_lift.list</field>
+    <field name="model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="arch" type="xml">
+      <tree string="Lift Unit">
+        <field name="name"/>
+        <field name="serial_number"/>
+        <field name="manufacturer"/>
+        <field name="drive_type"/>
+        <field name="rated_load_kg"/>
+        <field name="speed_m_s"/>
+        <field name="installation_date"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_lift_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_lift.form</field>
+    <field name="model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="arch" type="xml">
+      <form string="Lift Unit">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'retired'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="serial_number"/>
+            <field name="manufacturer"/>
+            <field name="drive_type"/>
+            <field name="rated_load_kg"/>
+            <field name="speed_m_s"/>
+            </group>
+            <group>
+            <field name="installation_date"/>
+            <field name="last_inspection_date"/>
+            <field name="next_inspection_date"/>
+            <field name="max_persons"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_lift_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_lift.search</field>
+    <field name="model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="arch" type="xml">
+      <search string="Lift Unit">
+        <field name="name"/>
+        <field name="serial_number"/>
+        <field name="manufacturer"/>
+        <field name="drive_type"/>
+        <field name="user_id"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_in_service" string="In Service" domain="[('state', '=', 'in_service')]"/>
+        <filter name="state_out_of_service" string="Out of Service" domain="[('state', '=', 'out_of_service')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_drive_type" string="Drive Type" context="{'group_by': 'drive_type'}"/>
+        <filter name="group_by_installation_date" string="Installation Date" context="{'group_by': 'installation_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_ascenseurs_lift_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_lift.kanban</field>
+    <field name="model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="drive_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="drive_type"/>
+        <field name="speed_m_s"/>
+        <field name="rated_load_kg"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Drive Type:</span> <field name="drive_type"/></div>
+              <div><span class="text-muted">Rated Speed (m/s):</span> <field name="speed_m_s"/></div>
+              <div><span class="text-muted">Rated Load (kg):</span> <field name="rated_load_kg"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_lift_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_lift.graph</field>
+    <field name="model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="arch" type="xml">
+      <graph string="Lift Unit" type="bar">
+        <field name="drive_type"/>
+        <field name="speed_m_s" type="measure"/>
+        <field name="rated_load_kg" type="measure"/>
+        <field name="max_persons" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_lift_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_lift.pivot</field>
+    <field name="model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="arch" type="xml">
+      <pivot string="Lift Unit">
+        <field name="drive_type" type="row"/>
+        <field name="speed_m_s" type="measure"/>
+        <field name="rated_load_kg" type="measure"/>
+        <field name="max_persons" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_ascenseurs_lift" model="ir.actions.act_window">
+    <field name="name">Lift Unit</field>
+    <field name="res_model">maintenance_gestion_ascenseurs_lift</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_inspection_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_inspection.list</field>
+    <field name="model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="arch" type="xml">
+      <tree string="Lift Inspection">
+        <field name="name"/>
+        <field name="lift_id"/>
+        <field name="inspection_type"/>
+        <field name="inspection_body"/>
+        <field name="inspection_date"/>
+        <field name="next_due_date"/>
+        <field name="result"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_inspection_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_inspection.form</field>
+    <field name="model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="arch" type="xml">
+      <form string="Lift Inspection">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'validated'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="lift_id"/>
+            <field name="inspection_type"/>
+            <field name="inspection_body"/>
+            <field name="inspection_date"/>
+            </group>
+            <group>
+            <field name="next_due_date"/>
+            <field name="result"/>
+            <field name="certificate_reference"/>
+            <field name="defect_count"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Defects">
+              <field name="defect_ids"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_inspection_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_inspection.search</field>
+    <field name="model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="arch" type="xml">
+      <search string="Lift Inspection">
+        <field name="name"/>
+        <field name="lift_id"/>
+        <field name="inspection_type"/>
+        <field name="inspection_body"/>
+        <field name="result"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_scheduled" string="Scheduled" domain="[('state', '=', 'scheduled')]"/>
+        <filter name="state_performed" string="Performed" domain="[('state', '=', 'performed')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_inspection_type" string="Inspection Type" context="{'group_by': 'inspection_type'}"/>
+        <filter name="group_by_inspection_date" string="Inspection Date" context="{'group_by': 'inspection_date'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_ascenseurs_inspection_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_inspection.kanban</field>
+    <field name="model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="inspection_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="inspection_type"/>
+        <field name="defect_count"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Inspection Type:</span> <field name="inspection_type"/></div>
+              <div><span class="text-muted">Defect Count:</span> <field name="defect_count"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_inspection_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_inspection.graph</field>
+    <field name="model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="arch" type="xml">
+      <graph string="Lift Inspection" type="bar">
+        <field name="inspection_type"/>
+        <field name="defect_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_inspection_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_inspection.pivot</field>
+    <field name="model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="arch" type="xml">
+      <pivot string="Lift Inspection">
+        <field name="inspection_type" type="row"/>
+        <field name="defect_count" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_ascenseurs_inspection" model="ir.actions.act_window">
+    <field name="name">Lift Inspection</field>
+    <field name="res_model">maintenance_gestion_ascenseurs_inspection</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_defect_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_defect.list</field>
+    <field name="model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="arch" type="xml">
+      <tree string="Lift Defect">
+        <field name="name"/>
+        <field name="lift_id"/>
+        <field name="inspection_id"/>
+        <field name="defect_category"/>
+        <field name="severity"/>
+        <field name="detected_at"/>
+        <field name="resolved_at"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_defect_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_defect.form</field>
+    <field name="model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="arch" type="xml">
+      <form string="Lift Defect">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'closed'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="lift_id"/>
+            <field name="inspection_id"/>
+            <field name="defect_category"/>
+            <field name="severity"/>
+            </group>
+            <group>
+            <field name="detected_at"/>
+            <field name="resolved_at"/>
+            <field name="downtime_hours"/>
+            <field name="requires_shutdown"/>
+            <field name="user_id"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Root Cause">
+              <field name="root_cause"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_defect_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_defect.search</field>
+    <field name="model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="arch" type="xml">
+      <search string="Lift Defect">
+        <field name="name"/>
+        <field name="lift_id"/>
+        <field name="inspection_id"/>
+        <field name="defect_category"/>
+        <field name="severity"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_open" string="Open" domain="[('state', '=', 'open')]"/>
+        <filter name="state_repaired" string="Repaired" domain="[('state', '=', 'repaired')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_defect_category" string="Defect Category" context="{'group_by': 'defect_category'}"/>
+        <filter name="group_by_detected_at" string="Detected At" context="{'group_by': 'detected_at'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_ascenseurs_defect_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_defect.kanban</field>
+    <field name="model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="defect_category" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="defect_category"/>
+        <field name="downtime_hours"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Defect Category:</span> <field name="defect_category"/></div>
+              <div><span class="text-muted">Downtime (hours):</span> <field name="downtime_hours"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_defect_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_defect.graph</field>
+    <field name="model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="arch" type="xml">
+      <graph string="Lift Defect" type="bar">
+        <field name="defect_category"/>
+        <field name="downtime_hours" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_ascenseurs_defect_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_ascenseurs_defect.pivot</field>
+    <field name="model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="arch" type="xml">
+      <pivot string="Lift Defect">
+        <field name="defect_category" type="row"/>
+        <field name="downtime_hours" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_ascenseurs_defect" model="ir.actions.act_window">
+    <field name="name">Lift Defect</field>
+    <field name="res_model">maintenance_gestion_ascenseurs_defect</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_maintenance_gestion_ascenseurs_1" name="Lifts" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_ascenseurs_2" name="Inspections" parent="menu_maintenance_gestion_ascenseurs_1" action="action_maintenance_gestion_ascenseurs_inspection" sequence="20"/>
+  <menuitem id="menu_maintenance_gestion_ascenseurs_3" name="Defects" parent="menu_maintenance_gestion_ascenseurs_1" action="action_maintenance_gestion_ascenseurs_defect" sequence="30"/>
+</odoo>

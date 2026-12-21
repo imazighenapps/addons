@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <record id="demo_environnement_gestion_biodiversite_site_1" model="environnement_gestion_biodiversite_site">
+      <field name="name">New</field>
+      <field name="site_name">Demo Site Name 1</field>
+      <field name="location">Demo Location 1</field>
+      <field name="area_ha">10.0</field>
+      <field name="habitat_type">forest</field>
+      <field name="protection_status">none</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+      <field name="state">draft</field>
+    </record>
+    <record id="demo_environnement_gestion_biodiversite_observation_1" model="environnement_gestion_biodiversite_observation">
+      <field name="site_id" ref="demo_environnement_gestion_biodiversite_site_1"/>
+      <field name="name">New</field>
+      <field name="species_name">Demo Species Name 1</field>
+      <field name="species_group">flora</field>
+      <field name="individual_count">1</field>
+      <field name="conservation_status">lc</field>
+      <field name="active">True</field>
+    </record>
+    <record id="demo_environnement_gestion_biodiversite_action_1" model="environnement_gestion_biodiversite_action">
+      <field name="site_id" ref="demo_environnement_gestion_biodiversite_site_1"/>
+      <field name="name">New</field>
+      <field name="action_type">restoration</field>
+      <field name="planned_date">2026-01-15</field>
+      <field name="completion_date">2026-01-15</field>
+      <field name="budget">10.0</field>
+      <field name="progress_pct">10.0</field>
+      <field name="active">True</field>
+      <field name="notes">Demo Notes 1</field>
+    </record>
+  </data>
+</odoo>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="ftth_install_manager.FtthDashboard">
+        <div class="o_ftth_dashboard p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0" t-out="state.labels.title"/>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted" t-if="state.data">
+                        <t t-out="state.labels.generated_at"/>: <t t-out="state.data.generated_at"/>
+                    </span>
+                    <button class="btn btn-primary btn-sm" t-on-click="() => this.load()" t-out="state.labels.refresh"/>
+                </div>
+            </div>
+
+            <p class="text-muted" t-if="state.loading" t-out="state.labels.loading"/>
+            <p class="text-danger" t-elif="!state.data" t-out="state.labels.load_failed"/>
+
+            <t t-else="">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100" style="border-left:4px solid #d97706;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.pending_validation"/>
+                            <div class="fw-bold fs-4" t-out="state.data.kpi.pending_validation_count"/>
+                            <div class="small text-muted">
+                                <t t-out="state.labels.pending_amount"/>: <t t-out="state.data.kpi.pending_amount_label"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100" style="border-left:4px solid #059669;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.first_visit_rate"/>
+                            <div class="fw-bold fs-4"><t t-out="state.data.kpi.rate_label"/> %</div>
+                            <div class="small text-muted">
+                                <t t-out="state.data.kpi.first_visit_numerator"/>
+                                <t t-out="state.labels.first_visit_detail"/>
+                                <t t-out="state.data.kpi.first_visit_denominator"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100" style="border-left:4px solid #dc2626;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.overdue"/>
+                            <div class="fw-bold fs-4" t-out="state.data.kpi.overdue_count"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100" style="border-left:4px solid #0369a1;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.invoiced_month"/>
+                            <div class="fw-bold fs-4" t-out="state.data.kpi.invoiced_label"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100" style="border-left:4px solid #7c3aed;">
+                            <div class="text-muted small text-uppercase" t-out="state.labels.total_orders"/>
+                            <div class="fw-bold fs-4" t-out="state.data.total_orders"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-6">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-out="state.labels.by_state"/>
+                            <div class="py-1 border-bottom" t-foreach="state.data.by_state" t-as="item" t-key="item.state">
+                                <div class="d-flex justify-content-between">
+                                    <span t-out="item.label"/>
+                                    <span><t t-out="item.count_label"/> <t t-out="state.labels.orders"/> (<t t-out="item.share_label"/> %)</span>
+                                </div>
+                                <div class="progress mt-1" style="height:6px;">
+                                    <div class="progress-bar bg-primary" t-att-style="'width:' + item.share_bar + '%;'"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-out="state.labels.by_failure_reason"/>
+                            <div class="text-muted small" t-if="!state.data.by_failure_reason.length" t-out="state.labels.no_failure"/>
+                            <table class="table table-sm mb-0" t-if="state.data.by_failure_reason.length">
+                                <thead>
+                                    <tr>
+                                        <th t-out="state.labels.code"/>
+                                        <th t-out="state.labels.failure_reason"/>
+                                        <th t-out="state.labels.imputability"/>
+                                        <th class="text-end" t-out="state.labels.count"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.by_failure_reason" t-as="reason" t-key="reason.reason_key">
+                                        <td t-out="reason.code_label"/>
+                                        <td t-out="reason.label_label"/>
+                                        <td t-out="reason.imputability_label"/>
+                                        <td class="text-end" t-out="reason.count_label"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-6">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-out="state.labels.by_technician"/>
+                            <div class="text-muted small" t-if="!state.data.by_technician.length" t-out="state.labels.no_technician"/>
+                            <table class="table table-sm mb-0" t-if="state.data.by_technician.length">
+                                <thead>
+                                    <tr>
+                                        <th t-out="state.labels.technician"/>
+                                        <th class="text-end" t-out="state.labels.assigned"/>
+                                        <th class="text-end" t-out="state.labels.completed"/>
+                                        <th class="text-end" t-out="state.labels.failed"/>
+                                        <th class="text-end" t-out="state.labels.validated"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.by_technician" t-as="tech" t-key="tech.tech_key">
+                                        <td t-out="tech.name_label"/>
+                                        <td class="text-end" t-out="tech.assigned_label"/>
+                                        <td class="text-end" t-out="tech.completed_label"/>
+                                        <td class="text-end" t-out="tech.failed_label"/>
+                                        <td class="text-end" t-out="tech.validated_label"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="bg-white rounded-3 p-3 shadow-sm h-100">
+                            <div class="fw-bold mb-2" t-out="state.labels.overdue_orders"/>
+                            <div class="text-muted small" t-if="!state.data.overdue_orders.length" t-out="state.labels.no_overdue"/>
+                            <table class="table table-sm mb-0" t-if="state.data.overdue_orders.length">
+                                <thead>
+                                    <tr>
+                                        <th t-out="state.labels.order_name"/>
+                                        <th t-out="state.labels.reference"/>
+                                        <th t-out="state.labels.scheduled_date"/>
+                                        <th t-out="state.labels.user_name"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.overdue_orders" t-as="order" t-key="order.id" style="cursor:pointer;" t-on-click="() => this.openWorkOrder(order.id)">
+                                        <td class="fw-bold" t-out="order.name"/>
+                                        <td t-out="order.operator_ref"/>
+                                        <td t-out="order.scheduled_label"/>
+                                        <td t-out="order.user_label"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_rent_generate_monthly" model="ir.cron">
+        <field name="name">Generate monthly rent receipts</field>
+        <field name="model_id" ref="model_rent_lease"/>
+        <field name="state">code</field>
+        <field name="code">model.action_generate_monthly_receipts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="cron_rent_overdue_reminders" model="ir.cron">
+        <field name="name">Send overdue rent reminders</field>
+        <field name="model_id" ref="model_rent_receipt"/>
+        <field name="state">code</field>
+        <field name="code">model.action_send_overdue_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+</odoo>

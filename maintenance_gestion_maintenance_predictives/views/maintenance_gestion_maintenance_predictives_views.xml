@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_maintenance_gestion_maintenance_predictives_asset_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_asset.list</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="arch" type="xml">
+      <tree string="Monitored Asset">
+        <field name="name"/>
+        <field name="asset_name"/>
+        <field name="location"/>
+        <field name="sensor_type"/>
+        <field name="warning_threshold"/>
+        <field name="critical_threshold"/>
+        <field name="unit"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_asset_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_asset.form</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="arch" type="xml">
+      <form string="Monitored Asset">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'stopped'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="asset_name"/>
+            <field name="location"/>
+            <field name="sensor_type"/>
+            </group>
+            <group>
+            <field name="warning_threshold"/>
+            <field name="critical_threshold"/>
+            <field name="unit"/>
+            <field name="responsible_id"/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_asset_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_asset.search</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="arch" type="xml">
+      <search string="Monitored Asset">
+        <field name="name"/>
+        <field name="asset_name"/>
+        <field name="location"/>
+        <field name="sensor_type"/>
+        <field name="unit"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_monitoring" string="Monitoring" domain="[('state', '=', 'monitoring')]"/>
+        <filter name="state_alert" string="Alert" domain="[('state', '=', 'alert')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_sensor_type" string="Sensor Type" context="{'group_by': 'sensor_type'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_maintenance_predictives_asset_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_asset.kanban</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="sensor_type" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="sensor_type"/>
+        <field name="warning_threshold"/>
+        <field name="critical_threshold"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Sensor Type:</span> <field name="sensor_type"/></div>
+              <div><span class="text-muted">Warning Threshold:</span> <field name="warning_threshold"/></div>
+              <div><span class="text-muted">Critical Threshold:</span> <field name="critical_threshold"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_asset_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_asset.graph</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="arch" type="xml">
+      <graph string="Monitored Asset" type="bar">
+        <field name="sensor_type"/>
+        <field name="warning_threshold" type="measure"/>
+        <field name="critical_threshold" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_asset_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_asset.pivot</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="arch" type="xml">
+      <pivot string="Monitored Asset">
+        <field name="sensor_type" type="row"/>
+        <field name="warning_threshold" type="measure"/>
+        <field name="critical_threshold" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_maintenance_predictives_asset" model="ir.actions.act_window">
+    <field name="name">Monitored Asset</field>
+    <field name="res_model">maintenance_gestion_maintenance_predictives_asset</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_reading_list" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_reading.list</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="arch" type="xml">
+      <tree string="Sensor Reading">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="reading_datetime"/>
+        <field name="value"/>
+        <field name="status"/>
+        <field name="company_id"/>
+        <field name="active"/>
+        <field name="state" widget="badge"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_reading_form" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_reading.form</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="arch" type="xml">
+      <form string="Sensor Reading">
+        <header>
+          <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+          <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state == 'critical'"/>
+          <button name="action_reset" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Reference"/></h1>
+          </div>
+          <group>
+            <group>
+            <field name="name"/>
+            <field name="asset_id"/>
+            <field name="reading_datetime"/>
+            </group>
+            <group>
+            <field name="value"/>
+            <field name="status"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Recommendation">
+              <field name="recommendation"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_ids"/>
+          <field name="activity_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_reading_search" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_reading.search</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="arch" type="xml">
+      <search string="Sensor Reading">
+        <field name="name"/>
+        <field name="asset_id"/>
+        <field name="status"/>
+        <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+        <filter name="state_normal" string="Normal" domain="[('state', '=', 'normal')]"/>
+        <filter name="state_warning" string="Warning" domain="[('state', '=', 'warning')]"/>
+        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+        <filter name="group_by_reading_datetime" string="Reading Date/Time" context="{'group_by': 'reading_datetime'}"/>
+      </search>
+    </field>
+  </record>
+  
+  <record id="view_maintenance_gestion_maintenance_predictives_reading_kanban" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_reading.kanban</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="status" class="o_kanban_small_column">
+        <field name="name"/>
+        <field name="status"/>
+        <field name="value"/>
+        <templates>
+          <t t-name="card">
+            <div class="oe_kanban_global_click">
+              <strong><field name="name"/></strong>
+              <div><span class="text-muted">Status:</span> <field name="status"/></div>
+              <div><span class="text-muted">Measured Value:</span> <field name="value"/></div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_reading_graph" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_reading.graph</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="arch" type="xml">
+      <graph string="Sensor Reading" type="bar">
+        <field name="status"/>
+        <field name="value" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_maintenance_gestion_maintenance_predictives_reading_pivot" model="ir.ui.view">
+    <field name="name">maintenance_gestion_maintenance_predictives_reading.pivot</field>
+    <field name="model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="arch" type="xml">
+      <pivot string="Sensor Reading">
+        <field name="status" type="row"/>
+        <field name="value" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+<record id="action_maintenance_gestion_maintenance_predictives_reading" model="ir.actions.act_window">
+    <field name="name">Sensor Reading</field>
+    <field name="res_model">maintenance_gestion_maintenance_predictives_reading</field>
+    <field name="view_mode">tree,kanban,form,graph,pivot</field>
+  </record>
+  <menuitem id="menu_maintenance_gestion_maintenance_predictives_1" name="Predictive Maintenance" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_maintenance_predictives_2" name="Assets" parent="menu_maintenance_gestion_maintenance_predictives_1" action="action_maintenance_gestion_maintenance_predictives_asset" sequence="10"/>
+  <menuitem id="menu_maintenance_gestion_maintenance_predictives_3" name="Readings" parent="menu_maintenance_gestion_maintenance_predictives_1" action="action_maintenance_gestion_maintenance_predictives_reading" sequence="20"/>
+</odoo>

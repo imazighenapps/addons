@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_energie_gestion_bornes_recharge_ve_session" model="ir.actions.report">
+    <field name="name">Charging Session Report</field>
+    <field name="model">energie_gestion_bornes_recharge_ve_session</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">energie_gestion_bornes_recharge_ve.report_energie_gestion_bornes_recharge_ve_session_document</field>
+    <field name="report_file">energie_gestion_bornes_recharge_ve.report_energie_gestion_bornes_recharge_ve_session_document</field>
+    <field name="print_report_name">'Charging Session - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_energie_gestion_bornes_recharge_ve_session"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_energie_gestion_bornes_recharge_ve_session_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Charging Session</h2>
+            <p class="text-muted">EV Charging Station Operations</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Connector:</strong> <span t-field="o.connector_id"/><br/>                <strong>Vehicle Plate:</strong> <span t-field="o.vehicle_plate"/><br/>                <strong>End Time:</strong> <span t-field="o.end_time"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Driver Account:</strong> <span t-field="o.partner_id"/><br/>                <strong>Start Time:</strong> <span t-field="o.start_time"/><br/>                <strong>Energy Delivered (kWh):</strong> <span t-field="o.energy_kwh"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Energy Delivered (kWh)</th><th>Price (per kWh)</th><th>Session Amount</th></tr></thead>
+              <tbody><tr><td><span t-field="o.energy_kwh"/></td><td><span t-field="o.price_per_kwh"/></td><td><span t-field="o.amount_total"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - EV Charging Station Operations.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

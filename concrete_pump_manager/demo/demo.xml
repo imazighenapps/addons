@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Single service product.product (template auto-created). -->
+        <record id="product_demo_service" model="product.product">
+            <field name="name">Location pompe béton + opérateur</field>
+            <field name="type">service</field>
+            <field name="list_price">185.0</field>
+            <field name="default_code">CP-DEMO-SVC</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="partner_demo_client" model="res.partner">
+            <field name="name">Client BTP Démo</field>
+            <field name="is_company" eval="True"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="customer_rank">1</field>
+            <field name="email">client-btp-demo@example.com</field>
+        </record>
+
+        <record id="partner_demo_depot" model="res.partner">
+            <field name="name">Dépôt Central Démo</field>
+            <field name="is_company" eval="True"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="user_operator_demo" model="res.users">
+            <field name="name">Marc Opérateur</field>
+            <field name="login">marc.operator</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="company_ids" eval="[(6, 0, [ref('base.main_company')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('concrete_pump_manager.group_operator')])]"/>
+        </record>
+
+        <record id="pump_demo_boom_01" model="concrete.pump">
+            <field name="name">PUMP-BOOM-01</field>
+            <field name="type">boom</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="depot_id" ref="partner_demo_depot"/>
+            <field name="max_reach_m">58.0</field>
+            <field name="nominal_flow_m3h">120.0</field>
+            <field name="vehicle_registration">AB-123-CD</field>
+            <field name="status">on_job</field>
+            <field name="current_engine_hours">1822.5</field>
+            <field name="maintenance_threshold_hours">2000.0</field>
+            <field name="hourly_rate">185.0</field>
+            <field name="min_billable_hours">4.0</field>
+            <field name="billable_rounding_hours">0.25</field>
+            <field name="waiting_rate_per_hour">85.0</field>
+            <field name="waiting_free_minutes">30</field>
+            <field name="transport_rate_per_km">1.6</field>
+            <field name="cleaning_fee_outside_depot">75.0</field>
+            <field name="night_surcharge_pct">15.0</field>
+            <field name="weekend_surcharge_pct">25.0</field>
+            <field name="night_start_hour">22</field>
+            <field name="night_end_hour">6</field>
+            <field name="service_product_id" ref="product_demo_service"/>
+        </record>
+
+        <record id="pump_demo_line_01" model="concrete.pump">
+            <field name="name">PUMP-LINE-01</field>
+            <field name="type">line</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="depot_id" ref="partner_demo_depot"/>
+            <field name="max_reach_m">30.0</field>
+            <field name="nominal_flow_m3h">60.0</field>
+            <field name="current_engine_hours">920.0</field>
+            <field name="maintenance_threshold_hours">1000.0</field>
+            <field name="hourly_rate">120.0</field>
+            <field name="min_billable_hours">3.0</field>
+            <field name="billable_rounding_hours">0.25</field>
+            <field name="waiting_rate_per_hour">60.0</field>
+            <field name="waiting_free_minutes">15</field>
+            <field name="transport_rate_per_km">1.2</field>
+            <field name="cleaning_fee_outside_depot">50.0</field>
+            <field name="night_surcharge_pct">10.0</field>
+            <field name="weekend_surcharge_pct">20.0</field>
+            <field name="night_start_hour">22</field>
+            <field name="night_end_hour">6</field>
+            <field name="service_product_id" ref="product_demo_service"/>
+        </record>
+
+        <!-- B-signé : lundi de la semaine courante 07:00–11:00. -->
+        <record id="booking_demo_signed" model="concrete.booking">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Tour A — Démo</field>
+            <field name="site_address">1 allée des Tours, démo</field>
+            <field name="scheduled_start" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+            <field name="scheduled_end" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=11, minute=0, second=0, microsecond=0)"/>
+            <field name="estimated_volume_m3">45.0</field>
+            <field name="pump_id" ref="pump_demo_boom_01"/>
+            <field name="operator_id" ref="user_operator_demo"/>
+            <field name="state">completed</field>
+        </record>
+
+        <!-- Ticket signé : d'abord créé brouillon avec son segment
+             d'attente, puis figé (snapshots) par le second record
+             de même xmlid — les segments signés sont verrouillés. -->
+        <record id="intervention_demo_signed" model="concrete.intervention">
+            <field name="booking_id" ref="booking_demo_signed"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="arrival_time" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=7, minute=30, second=0, microsecond=0)"/>
+            <field name="pumping_start" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="pumping_end" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=10, minute=30, second=0, microsecond=0)"/>
+            <field name="return_depot_time" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=11, minute=0, second=0, microsecond=0)"/>
+            <field name="pumped_volume_m3">42.5</field>
+            <field name="transport_distance_km">12.0</field>
+            <field name="cleaning_location">site</field>
+            <field name="engine_hours_start">1820.0</field>
+            <field name="engine_hours_end">1822.5</field>
+            <field name="operator_signature_name">Marc Opérateur</field>
+            <field name="site_signature_name">Chef chantier Démo</field>
+            <field name="operator_signature_at" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="site_signature_at" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="waiting_line_ids" eval="[(0, 0, {'start_datetime': (datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=8, minute=45, second=0, microsecond=0), 'end_datetime': (datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=9, minute=45, second=0, microsecond=0), 'cause': 'site', 'note': 'Attente démo — rotation toupies'})]"/>
+        </record>
+        <record id="intervention_demo_signed" model="concrete.intervention">
+            <field name="state">signed</field>
+            <field name="signed_billable_hours">4.0</field>
+            <field name="signed_waiting_billable_hours">0.5</field>
+            <field name="signed_billable_amount">740.0</field>
+            <field name="signed_waiting_amount">42.5</field>
+            <field name="signed_transport_amount">19.2</field>
+            <field name="signed_cleaning_amount">75.0</field>
+            <field name="signed_surcharge_amount">0.0</field>
+            <field name="signed_surcharge_kind"/>
+            <field name="signed_surcharge_pct">0.0</field>
+            <field name="signed_total_amount">876.7</field>
+            <field name="signed_pricing_summary">Durée réelle de pompage : 2.50 h
+Arrondi par tranche commencée (pas 0.25 h) : 2.50 h
+Minimum facturable : 4.00 h — appliqué : oui
+Heures facturées : 4.00 h × 185.00 €/h = 740.00 €
+Attente totale : 1.00 h — franchise 30 min — facturée : 0.50 h × 85.00 €/h = 42.50 €
+Transport aller-retour : 12.00 km × 1.60 €/km = 19.20 €
+Nettoyage (chantier) : 75.00 €
+Supplément aucun : 0.00 % (fuseau UTC) = 0.00 €
+Total : 876.70 €</field>
+            <field name="signed_at" eval="(datetime.now() - timedelta(days=datetime.now().weekday())).replace(hour=10, minute=30, second=0, microsecond=0)"/>
+            <field name="signed_by_id" ref="user_operator_demo"/>
+        </record>
+
+        <!-- B-courant : confirmé, en cours, ticket brouillon -->
+        <record id="booking_demo_current" model="concrete.booking">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Immeuble B — Démo</field>
+            <field name="site_address">2 rue des Immeubles, démo</field>
+            <field name="scheduled_start" eval="datetime.now() - timedelta(hours=1)"/>
+            <field name="scheduled_end" eval="datetime.now() + timedelta(hours=3)"/>
+            <field name="estimated_volume_m3">38.0</field>
+            <field name="pump_id" ref="pump_demo_boom_01"/>
+            <field name="operator_id" ref="user_operator_demo"/>
+            <field name="state">confirmed</field>
+        </record>
+
+        <record id="intervention_demo_current" model="concrete.intervention">
+            <field name="booking_id" ref="booking_demo_current"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="arrival_time" eval="datetime.now() - timedelta(minutes=30)"/>
+            <field name="pumping_start" eval="datetime.now()"/>
+            <field name="engine_hours_start">1822.5</field>
+            <field name="engine_hours_end">1824.0</field>
+        </record>
+
+        <!-- B-demain : confirmé, LINE-01 -->
+        <record id="booking_demo_tomorrow" model="concrete.booking">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Parking C — Démo</field>
+            <field name="site_address">3 parking des Dépos, démo</field>
+            <field name="scheduled_start" eval="datetime.now() + timedelta(days=1, hours=1)"/>
+            <field name="scheduled_end" eval="datetime.now() + timedelta(days=1, hours=5)"/>
+            <field name="estimated_volume_m3">30.0</field>
+            <field name="pump_id" ref="pump_demo_line_01"/>
+            <field name="operator_id" ref="user_operator_demo"/>
+            <field name="state">confirmed</field>
+        </record>
+
+        <!-- B-brouillon : sans opérateur -->
+        <record id="booking_demo_draft" model="concrete.booking">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Entrepôt D — Démo</field>
+            <field name="site_address">4 zone entrepôts, démo</field>
+            <field name="scheduled_start" eval="datetime.now() + timedelta(days=2)"/>
+            <field name="scheduled_end" eval="datetime.now() + timedelta(days=2, hours=4)"/>
+            <field name="estimated_volume_m3">25.0</field>
+            <field name="pump_id" ref="pump_demo_boom_01"/>
+        </record>
+
+        <!-- B-annulé : hier -->
+        <record id="booking_demo_cancelled" model="concrete.booking">
+            <field name="partner_id" ref="partner_demo_client"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="site_name">Bureau E — Démo</field>
+            <field name="site_address">5 boulevard des Bureaux, démo</field>
+            <field name="scheduled_start" eval="datetime.now() - timedelta(days=1)"/>
+            <field name="scheduled_end" eval="datetime.now() - timedelta(days=1) + timedelta(hours=4)"/>
+            <field name="estimated_volume_m3">18.0</field>
+            <field name="pump_id" ref="pump_demo_line_01"/>
+            <field name="operator_id" ref="user_operator_demo"/>
+            <field name="state">cancelled</field>
+        </record>
+    </data>
+</odoo>

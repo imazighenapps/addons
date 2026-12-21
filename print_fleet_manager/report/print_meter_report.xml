@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Monthly meter report anchored on print.billing.period (spec 9.1).
+         Template id suffix = report_name suffix: print_meter_report. -->
+    <record id="report_print_meter_report" model="ir.actions.report">
+        <field name="name">Meter Readings and Click Billing</field>
+        <field name="model">print.billing.period</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">print_fleet_manager.print_meter_report</field>
+        <field name="report_file">print_fleet_manager/report/print_meter_report</field>
+        <field name="binding_model_id" ref="model_print_billing_period"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">object.name or 'meter report'</field>
+    </record>
+
+    <template id="print_meter_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px;">
+                        <h2 style="margin-bottom:2px;">Meter Readings and Click Billing</h2>
+                        <p class="text-muted" style="margin-top:0;">
+                            Period <strong><t t-out="doc.period"/></strong>
+                            <t t-if="doc.period_start">
+                                (<span t-field="doc.period_start" t-options='{"widget": "date"}'/>
+                                - <span t-field="doc.period_end" t-options='{"widget": "date"}'/>)
+                            </t>
+                        </p>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h4>Site</h4>
+                                <div><strong><t t-out="doc.site_id.name"/></strong></div>
+                                <div>Code: <t t-out="doc.site_id.code"/></div>
+                                <div t-if="doc.site_id.zone">Zone: <t t-out="doc.site_id.zone"/></div>
+                            </div>
+                            <div class="col-6">
+                                <h4>Billed Partner</h4>
+                                <div><strong><t t-out="doc.partner_id.name"/></strong></div>
+                                <div t-if="doc.partner_id.street">
+                                    <t t-out="doc.partner_id.street"/>
+                                </div>
+                                <div>
+                                    <span t-if="doc.partner_id.zip"><t t-out="doc.partner_id.zip"/></span>
+                                    <span t-if="doc.partner_id.city"><t t-out="doc.partner_id.city"/></span>
+                                    <span t-if="doc.partner_id.country_id">
+                                        - <t t-out="doc.partner_id.country_id.name"/>
+                                    </span>
+                                </div>
+                                <div t-if="doc.site_id.contact_partner_id">
+                                    Contact: <t t-out="doc.site_id.contact_partner_id.name"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-danger" t-if="doc.state == 'incomplete'">
+                            <strong>Incomplete period:</strong>
+                            <span t-out="doc.missing_device_count"/> device(s) without a reading.
+                            <span t-if="doc.incomplete_reason" t-out="doc.incomplete_reason"/>
+                        </div>
+
+                        <t t-set="period_readings"
+                           t-value="[r for d in doc.site_id.device_ids for r in d.reading_ids if r.period == doc.period]"/>
+                        <t t-set="total_pages_bw" t-value="sum(r.pages_bw for r in period_readings)"/>
+                        <t t-set="total_pages_color" t-value="sum(r.pages_color for r in period_readings)"/>
+                        <t t-set="total_billed" t-value="sum(r.amount_billed for r in period_readings)"/>
+                        <t t-set="anomalies_nb" t-value="sum(1 for r in period_readings if r.is_anomaly)"/>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Serial / Machine</th>
+                                    <th class="text-end">Index Before B&amp;W</th>
+                                    <th class="text-end">Index After B&amp;W</th>
+                                    <th class="text-end">Pages B&amp;W</th>
+                                    <th class="text-end">Index Before Color</th>
+                                    <th class="text-end">Index After Color</th>
+                                    <th class="text-end">Pages Color</th>
+                                    <th class="text-end">Price B&amp;W</th>
+                                    <th class="text-end">Price Color</th>
+                                    <th class="text-end">Amount B&amp;W</th>
+                                    <th class="text-end">Amount Color</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.site_id.device_ids" t-as="device">
+                                    <t t-foreach="device.reading_ids" t-as="reading">
+                                        <t t-if="reading.period == doc.period">
+                                            <tr t-att-class="'table-warning' if reading.minimum_applied else ''">
+                                                <td>
+                                                    <strong><t t-out="device.serial_number"/></strong><br/>
+                                                    <span class="text-muted"><t t-out="device.brand_model"/></span>
+                                                    <span class="badge text-bg-danger ms-1"
+                                                          t-if="reading.is_anomaly">Anomaly</span>
+                                                </td>
+                                                <td class="text-end"><t t-out="reading.previous_index_bw"/></td>
+                                                <td class="text-end"><t t-out="reading.index_bw"/></td>
+                                                <td class="text-end"><t t-out="reading.pages_bw"/></td>
+                                                <td class="text-end"><t t-out="reading.previous_index_color"/></td>
+                                                <td class="text-end"><t t-out="reading.index_color"/></td>
+                                                <td class="text-end"><t t-out="reading.pages_color"/></td>
+                                                <td class="text-end">
+                                                    <t t-if="reading.price_bw_snapshot">
+                                                        <span t-out="reading.price_bw_snapshot" t-options='{"widget": "float", "digits": [16, 4]}'/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span t-out="reading.price_per_page_bw" t-options='{"widget": "float", "digits": [16, 4]}'/>
+                                                    </t>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-if="reading.price_color_snapshot">
+                                                        <span t-out="reading.price_color_snapshot" t-options='{"widget": "float", "digits": [16, 4]}'/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span t-out="reading.price_per_page_color" t-options='{"widget": "float", "digits": [16, 4]}'/>
+                                                    </t>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-field="reading.amount_bw" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-field="reading.amount_color" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong>
+                                                        <span t-field="reading.amount_billed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                    </strong>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="reading.minimum_applied"
+                                                class="table-warning">
+                                                <td colspan="11">
+                                                    Monthly minimum applied for
+                                                    <strong><t t-out="device.serial_number"/></strong>:
+                                                    minimum
+                                                    <t t-if="reading.minimum_snapshot">
+                                                        <span t-field="reading.minimum_snapshot" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span t-field="reading.minimum_monthly_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                    </t>
+                                                    - billed
+                                                    <span t-field="reading.amount_billed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-field="reading.amount_billed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-light">
+                                    <th>Total period <t t-out="doc.period"/></th>
+                                    <th></th><th></th>
+                                    <th class="text-end"><t t-out="total_pages_bw"/></th>
+                                    <th></th><th></th>
+                                    <th class="text-end"><t t-out="total_pages_color"/></th>
+                                    <th></th><th></th>
+                                    <th></th><th></th>
+                                    <th class="text-end">
+                                        <span t-out="total_billed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <span t-if="anomalies_nb">
+                                    <strong>Anomalies detected:</strong>
+                                    <span t-out="anomalies_nb"/> reading(s) flagged.
+                                </span>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div>
+                                    Generated at:
+                                    <span t-if="doc.generated_at" t-field="doc.generated_at"/>
+                                    <span t-if="not doc.generated_at" t-out="doc.period_end"/>
+                                </div>
+                                <div t-if="doc.invoice_id">
+                                    Invoice: <strong><t t-out="doc.invoice_id.name"/></strong>
+                                    <t t-if="doc.invoice_id.ref">
+                                        (<t t-out="doc.invoice_id.ref"/>)
+                                    </t>
+                                    - Amount excl. tax:
+                                    <span t-field="doc.invoice_id.amount_untaxed"
+                                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted mt-4" style="font-size:11px;">
+                            Amounts are tax excluded. Click prices are those frozen at
+                            invoicing when available, otherwise the current contract prices.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="rule_energie_gestion_panneaux_solaires_plant_company" model="ir.rule">
+      <field name="name">Solar Plant multi-company</field>
+      <field name="model_id" ref="model_energie_gestion_panneaux_solaires_plant"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_energie_gestion_panneaux_solaires_production_company" model="ir.rule">
+      <field name="name">Production Reading multi-company</field>
+      <field name="model_id" ref="model_energie_gestion_panneaux_solaires_production"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_energie_gestion_panneaux_solaires_cleaning_company" model="ir.rule">
+      <field name="name">Panel Cleaning multi-company</field>
+      <field name="model_id" ref="model_energie_gestion_panneaux_solaires_cleaning"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+  </data>
+</odoo>

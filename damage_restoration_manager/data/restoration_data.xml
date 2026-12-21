@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequences: company_id False makes the sequence a fallback
+             for every company (per-company sequences would require one
+             sequence record per company). -->
+        <record id="seq_restoration_job" model="ir.sequence">
+            <field name="name">Restauration — dossier sinistre</field>
+            <field name="code">restoration.job</field>
+            <field name="prefix">DRM/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_restoration_visit" model="ir.sequence">
+            <field name="name">Restauration — visite</field>
+            <field name="code">restoration.visit</field>
+            <field name="prefix">VIS/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Daily crons, Odoo 18 schema: no legacy call-count fields,
+             relative nextcall, internal root user. -->
+        <record id="ir_cron_restoration_unassigned_alert" model="ir.cron">
+            <field name="name">Restoration — alertes urgences non assignées</field>
+            <field name="model_id" ref="model_restoration_job"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_alert_unassigned_urgent_jobs()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(hours=7)).replace(hour=7, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_restoration_reading_alert" model="ir.cron">
+            <field name="name">Restoration — alertes relevés en retard</field>
+            <field name="model_id" ref="model_restoration_placement"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_alert_reading_overdue_placements()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(datetime.now() + timedelta(hours=8)).replace(hour=8, minute=0, second=0, microsecond=0)"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

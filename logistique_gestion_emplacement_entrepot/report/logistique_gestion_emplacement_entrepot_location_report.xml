@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_logistique_gestion_emplacement_entrepot_location" model="ir.actions.report">
+    <field name="name">Warehouse Location Report</field>
+    <field name="model">logistique_gestion_emplacement_entrepot_location</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">logistique_gestion_emplacement_entrepot.report_logistique_gestion_emplacement_entrepot_location_document</field>
+    <field name="report_file">logistique_gestion_emplacement_entrepot.report_logistique_gestion_emplacement_entrepot_location_document</field>
+    <field name="print_report_name">'Warehouse Location - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_logistique_gestion_emplacement_entrepot_location"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_logistique_gestion_emplacement_entrepot_location_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Warehouse Location</h2>
+            <p class="text-muted">Warehouse Location Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                <strong>Warehouse:</strong> <span t-field="o.warehouse"/><br/>                <strong>Aisle:</strong> <span t-field="o.aisle"/><br/>                <strong>Level:</strong> <span t-field="o.level"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Zone:</strong> <span t-field="o.zone"/><br/>                <strong>Rack:</strong> <span t-field="o.rack"/><br/>                <strong>Location Type:</strong> <span t-field="o.location_type"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Occupancy (%)</th><th>Max Pallets</th><th>Current Pallets</th></tr></thead>
+              <tbody><tr><td><span t-field="o.occupancy_pct"/></td><td><span t-field="o.max_pallets"/></td><td><span t-field="o.current_pallets"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Warehouse Location Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

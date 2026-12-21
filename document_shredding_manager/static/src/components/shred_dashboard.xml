@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="shred.Dashboard">
+        <div class="o_shred_dashboard p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">
+                    <t t-esc="state.labels.title"/>
+                    <small class="text-muted ms-2"><t t-esc="state.date"/></small>
+                </h2>
+                <button class="btn btn-secondary" t-on-click="() => this.refresh()">
+                    <t t-esc="state.labels.refresh"/>
+                </button>
+            </div>
+            <p class="text-muted small mb-2" t-if="state.company">
+                <t t-esc="state.companyLabel"/>: <t t-esc="state.company"/>
+            </p>
+            <div class="alert alert-warning" t-if="state.error">
+                <t t-esc="state.labels.error"/>
+            </div>
+            <p class="text-muted" t-if="state.loading">
+                <t t-esc="state.labels.loading"/>
+            </p>
+
+            <div class="row mb-3">
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.counts.routes_today"/>
+                        <div class="text-muted small"><t t-esc="state.labels.routes_today"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.counts.collections_today"/>
+                        <div class="text-muted small"><t t-esc="state.labels.collections_today"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.counts.overdue"/>
+                        <div class="text-muted small"><t t-esc="state.labels.overdue"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.counts.containers_at_customers"/>
+                        <div class="text-muted small"><t t-esc="state.labels.containers_at_customers"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold text-danger" t-esc="state.counts.seal_mismatches"/>
+                        <div class="text-muted small"><t t-esc="state.labels.seal_mismatches"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.counts.batches_pending"/>
+                        <div class="text-muted small"><t t-esc="state.labels.batches_pending"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-2 col-sm-4 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-3 fw-bold" t-esc="state.counts.certificates_month"/>
+                        <div class="text-muted small"><t t-esc="state.labels.certificates_month"/></div>
+                    </div></div>
+                </div>
+                <div class="col-md-4 col-sm-6 mb-2">
+                    <div class="card h-100 text-center"><div class="card-body">
+                        <div class="fs-4 fw-bold" t-esc="state.revenueLabel"/>
+                        <div class="text-muted small"><t t-esc="state.labels.revenue_month"/></div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-12 mb-3">
+                    <div class="card">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.activity_14"/></div>
+                        <div class="card-body">
+                            <p class="text-muted mb-0" t-if="!state.activity.length">
+                                <t t-esc="state.labels.no_activity"/>
+                            </p>
+                            <div class="d-flex align-items-end gap-2" style="height:130px;" t-if="state.activity.length">
+                                <div t-foreach="state.activity" t-as="day" t-key="day.key" class="flex-grow-1 text-center">
+                                    <div class="bg-primary rounded-top w-100" t-att-style="day.heightStyle" t-att-title="day.title"/>
+                                    <div class="small text-muted mt-1" t-esc="day.label"/>
+                                    <div class="small" t-esc="day.count"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.today_collections"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.todayCollections.length">
+                                <t t-esc="state.labels.no_today"/>
+                            </p>
+                            <table class="table table-hover table-sm mb-0" t-if="state.todayCollections.length">
+                                <thead><tr>
+                                    <th><t t-esc="state.labels.collection"/></th>
+                                    <th><t t-esc="state.labels.site"/></th>
+                                    <th><t t-esc="state.labels.customer"/></th>
+                                    <th><t t-esc="state.labels.status"/></th>
+                                    <th></th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="state.todayCollections" t-as="item" t-key="item.key">
+                                        <td><t t-esc="item.name"/></td>
+                                        <td><t t-esc="item.site"/></td>
+                                        <td><t t-esc="item.partner"/></td>
+                                        <td><span class="badge text-bg-secondary" t-esc="item.statusLabel"/></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.openCollection(item.id)">
+                                                <t t-esc="state.labels.open"/>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold text-danger"><t t-esc="state.labels.seal_alerts"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.sealAlerts.length">
+                                <t t-esc="state.labels.no_seal_alerts"/>
+                            </p>
+                            <table class="table table-sm mb-0" t-if="state.sealAlerts.length">
+                                <tbody>
+                                    <tr t-foreach="state.sealAlerts" t-as="alert" t-key="alert.key">
+                                        <td>
+                                            <t t-esc="alert.collection"/><br/>
+                                            <small class="text-muted"><t t-esc="alert.site"/></small>
+                                        </td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-danger" t-on-click="() => this.openCollection(alert.id)">
+                                                <t t-esc="state.labels.open"/>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header fw-bold"><t t-esc="state.labels.pending_batches"/></div>
+                        <div class="card-body p-2">
+                            <p class="text-muted mb-0" t-if="!state.pendingBatches.length">
+                                <t t-esc="state.labels.no_batches"/>
+                            </p>
+                            <table class="table table-sm mb-0" t-if="state.pendingBatches.length">
+                                <thead><tr>
+                                    <th><t t-esc="state.labels.batch"/></th>
+                                    <th><t t-esc="state.labels.date_label"/></th>
+                                    <th></th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="state.pendingBatches" t-as="batch" t-key="batch.key">
+                                        <td><t t-esc="batch.name"/></td>
+                                        <td><t t-esc="batch.date"/></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.openBatch(batch.id)">
+                                                <t t-esc="state.labels.open"/>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

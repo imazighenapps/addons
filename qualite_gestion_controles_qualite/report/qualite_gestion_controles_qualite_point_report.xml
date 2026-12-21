@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_report_qualite_gestion_controles_qualite_point" model="ir.actions.report">
+    <field name="name">Control Point Report</field>
+    <field name="model">qualite_gestion_controles_qualite_point</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">qualite_gestion_controles_qualite.report_qualite_gestion_controles_qualite_point_document</field>
+    <field name="report_file">qualite_gestion_controles_qualite.report_qualite_gestion_controles_qualite_point_document</field>
+    <field name="print_report_name">'Control Point - %s' % (object.characteristic)</field>
+    <field name="binding_model_id" ref="model_qualite_gestion_controles_qualite_point"/>
+    <field name="binding_type">report</field>
+  </record>
+
+  <template id="report_qualite_gestion_controles_qualite_point_document">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Control Point</h2>
+            <p class="text-muted">Quality Controls Management</p>
+            <div class="row mt16 mb16">
+              <div class="col-6">
+                <strong>Reference:</strong> <span t-field="o.characteristic"/><br/>
+                <strong>Reference:</strong> <span t-field="o.name"/><br/>                <strong>Characteristic Type:</strong> <span t-field="o.characteristic_type"/><br/>                <strong>Lower Tolerance (Min):</strong> <span t-field="o.lower_tolerance"/><br/>
+              </div>
+              <div class="col-6">
+                <strong>Control Plan:</strong> <span t-field="o.plan_id"/><br/>                <strong>Nominal Value:</strong> <span t-field="o.nominal_value"/><br/>                <strong>Upper Tolerance (Max):</strong> <span t-field="o.upper_tolerance"/><br/>
+              </div>
+            </div>
+            <h4>Key Metrics</h4>
+            <table class="table table-sm o_main_table">
+              <thead><tr><th>Upper Tolerance (Max)</th><th>Nominal Value</th><th>Lower Tolerance (Min)</th></tr></thead>
+              <tbody><tr><td><span t-field="o.upper_tolerance"/></td><td><span t-field="o.nominal_value"/></td><td><span t-field="o.lower_tolerance"/></td></tr></tbody>
+            </table>
+            <p class="mt32 text-muted" style="font-size:12px;">Generated from Odoo - Quality Controls Management.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

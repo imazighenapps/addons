@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="invoice_ocr_capture.Validation">
+        <div class="o_ocr_validation d-flex flex-column h-100" style="background:#f8fafc;">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-white border-bottom flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="mb-0" t-esc="state.labels.title"/>
+                    <span t-if="current" class="badge rounded-pill" t-att-class="current.state === 'validated' ? 'text-bg-success' : (current.state === 'error' ? 'text-bg-danger' : 'text-bg-warning')" t-esc="current.state"/>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <select class="form-select form-select-sm" style="min-width:320px;" t-on-change="onCaptureChange">
+                        <option t-if="!state.captures.length" t-esc="state.labels.none"/>
+                        <option t-foreach="state.captures" t-as="cap" t-key="cap.id" t-att-value="cap.id" t-att-selected="cap.id === state.currentId" t-esc="cap.name + ' — ' + cap.supplier"/>
+                    </select>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.loadCaptures()" t-esc="state.labels.refresh"/>
+                </div>
+            </div>
+
+            <t t-if="state.loading"><div class="p-4 text-muted">…</div></t>
+            <t t-elif="!current"><div class="p-5 text-center text-muted" t-esc="state.labels.none"/></t>
+            <div t-else="" class="d-flex flex-grow-1 overflow-hidden">
+                <div class="d-flex flex-column" style="width:52%;border-right:1px solid #e5e7eb;background:#eef2f7;">
+                    <div class="d-flex justify-content-between align-items-center px-3 py-2 small text-muted">
+                        <span class="text-truncate" t-if="current.attachment" t-esc="current.attachment.name"/>
+                        <a t-if="state.docUrl" t-att-href="state.docUrl" target="_blank" class="ms-2 text-nowrap" t-esc="state.labels.open"/>
+                    </div>
+                    <div class="flex-grow-1 overflow-auto p-2">
+                        <t t-if="!state.docUrl">
+                            <div class="text-center text-muted p-5" t-esc="state.labels.docmissing"/>
+                        </t>
+                        <t t-elif="state.isImage">
+                            <img t-att-src="state.docUrl" style="max-width:100%;display:block;margin:0 auto;box-shadow:0 4px 18px rgba(15,23,42,.18);border-radius:.4rem;"/>
+                        </t>
+                        <iframe t-else="" t-att-src="state.docUrl" style="width:100%;height:100%;border:0;background:#fff;border-radius:.4rem;"/>
+                    </div>
+                </div>
+
+                <div class="flex-grow-1 overflow-auto p-3" style="background:#fff;">
+                    <div t-if="current.error" class="alert alert-danger py-2 small">
+                        <strong>Extraction error:</strong> <t t-esc="current.error"/>
+                    </div>
+                    <div t-if="current.bill_id" class="alert alert-success py-2 small d-flex justify-content-between align-items-center">
+                        <span><t t-esc="state.labels.billdone"/>: <strong t-esc="current.bill_name"/></span>
+                        <button class="btn btn-sm btn-outline-success" t-on-click="openBill"><t t-esc="state.labels.billdone"/></button>
+                    </div>
+
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <label class="form-label small mb-1" t-esc="state.labels.supplier"/>
+                            <input class="form-control form-control-sm" data-field="supplier_name" t-att-value="current.supplier_name" t-on-input="onField"/>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small mb-1" t-esc="state.labels.vat"/>
+                            <input class="form-control form-control-sm" data-field="supplier_vat" t-att-value="current.supplier_vat" t-on-input="onField"/>
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small mb-1" t-esc="state.labels.partner"/>
+                            <div class="d-flex gap-2">
+                                <input class="form-control form-control-sm" readonly="readonly" t-att-value="current.partner_name"/>
+                                <button class="btn btn-sm btn-outline-primary text-nowrap" t-on-click="matchPartner" t-att-disabled="state.busy" t-esc="state.labels.match"/>
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small mb-1" t-esc="state.labels.number"/>
+                            <input class="form-control form-control-sm" data-field="invoice_number" t-att-value="current.invoice_number" t-on-input="onField"/>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1" t-esc="state.labels.date"/>
+                            <input type="date" class="form-control form-control-sm" data-field="invoice_date" t-att-value="current.invoice_date" t-on-input="onField"/>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1" t-esc="state.labels.due"/>
+                            <input type="date" class="form-control form-control-sm" data-field="due_date" t-att-value="current.due_date" t-on-input="onField"/>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small mb-1" t-esc="state.labels.currency"/>
+                            <input class="form-control form-control-sm" data-field="currency" t-att-value="current.currency" t-on-input="onField" style="text-transform:uppercase;"/>
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label small mb-1" t-esc="state.labels.untaxed"/>
+                            <input type="number" step="0.01" class="form-control form-control-sm text-end" data-field="amount_untaxed" t-att-value="current.amount_untaxed" t-on-input="onField"/>
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label small mb-1" t-esc="state.labels.tax"/>
+                            <input type="number" step="0.01" class="form-control form-control-sm text-end" data-field="amount_tax" t-att-value="current.amount_tax" t-on-input="onField"/>
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label small mb-1" t-esc="state.labels.total"/>
+                            <input type="number" step="0.01" class="form-control form-control-sm text-end fw-bold" data-field="amount_total" t-att-value="current.amount_total" t-on-input="onField"/>
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label small mb-1">&#160;</label>
+                            <div class="small text-muted pt-2" t-if="current.confidence">AI <t t-esc="current.confidence"/>%</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3"/>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong><t t-esc="state.labels.lines"/></strong>
+                        <button class="btn btn-sm btn-link p-0" t-on-click="addLine">+ <t t-esc="state.labels.addline"/></button>
+                    </div>
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th><t t-esc="state.labels.description"/></th>
+                                <th style="width:80px;" class="text-end"><t t-esc="state.labels.qty"/></th>
+                                <th style="width:110px;" class="text-end"><t t-esc="state.labels.price"/></th>
+                                <th style="width:36px;"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.lines" t-as="line" t-key="line_index">
+                                <td><input class="form-control form-control-sm border-0 bg-transparent" t-att-value="line.description" t-on-input="(ev) => this.onLine('description', line_index, ev)"/></td>
+                                <td><input type="number" step="0.01" class="form-control form-control-sm text-end" t-att-value="line.quantity" t-on-input="(ev) => this.onLine('quantity', line_index, ev)"/></td>
+                                <td><input type="number" step="0.01" class="form-control form-control-sm text-end" t-att-value="line.price_unit" t-on-input="(ev) => this.onLine('price_unit', line_index, ev)"/></td>
+                                <td><button class="btn btn-sm btn-link text-danger p-0" t-on-click="() => this.removeLine(line_index)">×</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="!state.lines.length" class="text-muted small mb-2">—</div>
+
+                    <div class="d-flex flex-wrap gap-2 border-top pt-3 mt-2">
+                        <button class="btn btn-primary" t-on-click="save" t-att-disabled="state.busy" t-esc="state.labels.save"/>
+                        <button class="btn btn-success" t-on-click="createBill" t-att-disabled="state.busy or current.bill_id" t-esc="state.labels.bill"/>
+                        <button class="btn btn-outline-secondary" t-on-click="extract" t-att-disabled="state.busy" t-esc="state.labels.extract"/>
+                        <button class="btn btn-outline-danger ms-auto" t-on-click="reject" t-att-disabled="state.busy" t-esc="state.labels.reject"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

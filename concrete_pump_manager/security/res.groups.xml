@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Groups WITHOUT category_id (house standard); on Odoo 18 the
+         members field of res.groups is "users".  The manager group
+         is assigned to base.user_admin and implies dispatcher and
+         operator.  Order matters: implied groups first. -->
+    <record id="group_dispatcher" model="res.groups">
+        <field name="name">Concrete Pump Dispatcher</field>
+        <field name="comment">Dispatch quotidien : crée et confirme les bookings, saisit les tickets d'intervention.</field>
+    </record>
+
+    <record id="group_operator" model="res.groups">
+        <field name="name">Concrete Pump Operator</field>
+        <field name="comment">Chauffeur-opérateur : voit ses propres bookings et saisit ses tickets.</field>
+    </record>
+
+    <record id="group_manager" model="res.groups">
+        <field name="name">Concrete Pump Manager</field>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="implied_ids" eval="[(4, ref('group_dispatcher')), (4, ref('group_operator'))]"/>
+        <field name="comment">Tout gérer, supprimer l'historique non signé, corriger les compteurs.</field>
+    </record>
+</odoo>
